@@ -8,7 +8,9 @@ Provenance: copied from the project document `2x6_holdouts_500000_500500.txt` (t
 * Lines 1 to 24 equal an independent copy of the strings recorded in the earlier analyses (`tests/known.py`).
 * All 501 machines run identically in three independent simulators for 2e6 steps (`python3 tests/run.py --list`), and none halts. This detects a typo that changes behaviour inside 2e6 steps; it does not prove the file equals the original.
 
-Not checked: that the file equals the original line for line, beyond line 24. To check, compare on the original file:
+* Re-read from the project on 2026-10-31 and transcribed a second time from scratch: the two copies are byte-identical (same SHA-256). Both copies were made by the same assistant from the same tool output, so this catches random copying slips, not a systematic one.
+
+Not checked mechanically: equality with the original file (the project tool returns the text inline and cannot write it to disk). To check, compare on the original file:
 
 ```
 wc -l 2x6_holdouts_500000_500500.txt
