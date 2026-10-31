@@ -1,0 +1,169 @@
+{
+ "id": 500127,
+ "string": "1RB1LB4LB5RB1LA0LA_2LA0RA3RB5RB3RA---",
+ "version": "stage2-1",
+ "tier": "quick",
+ "verdict": "Proved",
+ "secs": 0.01,
+ "attempts": [
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 85,
+   "secs": 0.001,
+   "n": 2,
+   "hist": 0,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 2,
+    "hist": 0,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 664,
+   "secs": 0.01,
+   "n": 3,
+   "hist": 0,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 3,
+    "hist": 0,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 4005,
+   "secs": 0.099,
+   "n": 4,
+   "hist": 0,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 4,
+    "hist": 0,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 87,
+   "secs": 0.001,
+   "n": 2,
+   "hist": 1,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 2,
+    "hist": 1,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 711,
+   "secs": 0.007,
+   "n": 3,
+   "hist": 1,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 3,
+    "hist": 1,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 226,
+   "secs": 0.006,
+   "n": 2,
+   "hist": 2,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 2,
+    "hist": 2,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 12539,
+   "secs": 0.487,
+   "n": 2,
+   "hist": 12,
+   "lru": true,
+   "decider": "ngram",
+   "params": {
+    "n": 2,
+    "hist": 12,
+    "lru": true,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 1261,
+   "secs": 0.016,
+   "n": 3,
+   "hist": 2,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 3,
+    "hist": 2,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "PROVED_NONHALT",
+   "contexts": 3962,
+   "secs": 0.85,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "check": {
+    "ok": true,
+    "msg": "closed: 3962 contexts, 426 left and 367 right n-grams, 153 symbols, no halting context"
+   },
+   "decider": "ngram",
+   "params": {
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  }
+ ],
+ "text": "Proved non-halting by n-gram CPS (n=3, history=12 LRU); certificate re-checked independently: closed: 3962 contexts, 426 left and 367 right n-grams, 153 symbols, no halting context",
+ "cert_file": "cert_ngram_cps.json.gz"
+}

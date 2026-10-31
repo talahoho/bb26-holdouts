@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Stage 2: deciders with certificates.
+
+usage: decide.py <id> [--tier quick|standard|deep] [--no-external] [--force] [--string S]
+       decide.py --list [--tier quick] [--jobs 2] [--out list/slice_decide_quick.tsv] [--first N]
+
+Runs a ladder of deciders from cheap to expensive on one machine and stops at the first verified proof.
+  * our own n-gram CPS (plain and with per-cell history), certificates re-checked by deciders/certcheck.py: **Proved**
+  * external deciders (Ligocki's CPS): results are only **Claimed** until a checker for them exists
+Writes machines/<id>/auto/stage2.json (+ cert_*.json.gz on success, stage2.md).  Every attempt is cached in
+.cache/stage2/ by (machine string, decider, parameters, code versions), so nothing runs twice.
+A failure of the ladder proves nothing: the verdict is then "undecided by the ladder up to <last rung>".
+
+Soundness guards: a certificate is always re-checked before it is reported; if stage 1 recorded a halt for the
+machine, any non-halting claim raises SOUNDNESS ALERT instead of being reported.
+"""
+import os, sys, json, gzip, time, hashlib, argparse
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'deciders'))
+import tm, ngram_cps, certcheck, external
+
+VERSION = 'stage2-1'
+CACHE = os.path.join(tm.ROOT, '.cache', 'stage2')
+
+# (name, kwargs).  Ordered by expected cost.  secs / max_ctx are per attempt.
+def _ng(n, hist=0, lru=False, secs=20, max_ctx=200_000):
+    return ('ngram', dict(n=n, hist=hist, lru=lru, secs=secs, max_ctx=max_ctx))
+
+def _cps(**kw):
+    return ('ligocki_cps', kw)
+
+def _ctl(kind, cutoff, block, offset, secs=60):
+    return ('ligocki_ctl', dict(kind=kind, cutoff=cutoff, block_size=block, offset=offset, secs=secs))
+
+_CTLS = [_ctl(k, c, b, o) for (c, b, o) in ((100, 1, 0), (200, 2, 0), (200, 2, 1)) for k in (1, 2, 3, 4)]
+
+TIERS = {
+    'quick': [_ng(2), _ng(3), _ng(4), _ng(2, 1), _ng(3, 1), _ng(2, 2), _ng(2, 12, True), _ng(3, 2), _ng(3, 12, True)],
+    'standard': [_ng(2), _ng(3), _ng(4), _ng(5, secs=60, max_ctx=400_000), _ng(2, 1), _ng(3, 1), _ng(2, 2), _ng(2, 12, True), _ng(3, 2), _ng(3, 12, True),
+                 _ng(4, 1, secs=60, max_ctx=400_000), _ng(4, 12, True, secs=60, max_ctx=400_000), _ng(3, 3), _ng(5, 1, secs=120, max_ctx=800_000),
+                 _cps(max_block=6, secs=60), _cps(max_block=6, lru=True, secs=120), _cps(max_block=4, fixed_history=2, secs=120)] + _CTLS,
+    'deep': [_ng(n, h, l, secs=600, max_ctx=3_000_000) for n, h, l in ((5, 0, False), (6, 0, False), (4, 2, False), (4, 12, True), (5, 12, True), (6, 1, False))]
+            + [_cps(max_block=10, secs=600), _cps(max_block=10, lru=True, secs=1200), _cps(max_block=8, fixed_history=3, secs=1200)]
+            + [_ctl(k, c, b, o, secs=300) for (c, b, o) in ((500, 3, 0), (500, 4, 0), (1000, 4, 1)) for k in (1, 2, 3, 4)],
+}
+
+
+def _key(string, name, kw):
+    blob = json.dumps([string, name, kw, ngram_cps.VERSION, certcheck.VERSION, external.VERSION, external.LIGOCKI['commit']], sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()[:24]
+
+
+def attempt(string, name, kw, force=False):
+    os.makedirs(CACHE, exist_ok=True)
+    p = os.path.join(CACHE, _key(string, name, kw) + '.json.gz')
+    if not force and os.path.exists(p):
+        d = json.load(gzip.open(p, 'rt')); d['cached'] = True
+        return d
+    if name == 'ngram':
+        d = ngram_cps.decide(string, **kw)
+        if d['result'] == 'PROVED_NONHALT':
+            ok, msg, st = certcheck.check(string, d['cert'])
+            d['check'] = {'ok': ok, 'msg': msg}
+            if not ok:
+                d['result'] = 'CERTIFICATE_REJECTED'
+    elif name == 'ligocki_cps':
+        d = external.run_cps(string, **kw)
+    elif name == 'ligocki_ctl':
+        d = external.run_ctl(string, **kw)
+    else:
+        raise ValueError(name)
+    d['decider'] = name; d['params'] = kw
+    json.dump(d, gzip.open(p, 'wt'))
+    d['cached'] = False
+    return d
+
+
+def ladder(string, tier='quick', use_external=True, force=False, stage1_halted=False, log=None):
+    t0 = time.time()
+    attempts = []
+    verdict = None; cert = None; claim = None
+    for name, kw in TIERS[tier]:
+        if name != 'ngram' and not use_external:
+            continue
+        d = attempt(string, name, kw, force)
+        cert_d = d.pop('cert', None)
+        rec = {k: v for k, v in d.items()}
+        attempts.append(rec)
+        if log: log(rec)
+        if d['result'] in ('PROVED_NONHALT', 'CLAIMED_NONHALT') and stage1_halted:
+            raise RuntimeError('SOUNDNESS ALERT: %s %s says non-halting but stage 1 saw the machine halt' % (name, kw))
+        if d['result'] == 'CERTIFICATE_REJECTED':
+            raise RuntimeError('SOUNDNESS ALERT: the search produced a certificate the checker rejects (%s) for %s %s' % (d['check']['msg'], name, kw))
+        if d['result'] == 'PROVED_NONHALT':
+            verdict = 'Proved'; cert = cert_d
+            break
+        if d['result'] == 'CLAIMED_NONHALT' and claim is None:
+            claim = rec
+    if verdict is None:
+        verdict = 'Claimed (external, unverified)' if claim else 'Undecided'
+    return {'verdict': verdict, 'attempts': attempts, 'claim': claim, 'cert': cert, 'secs': round(time.time() - t0, 2)}
+
+
+def describe(r, tier):
+    if r['verdict'] == 'Proved':
+        a = r['attempts'][-1]
+        return 'Proved non-halting by n-gram CPS (n=%d, history=%s%s); certificate re-checked independently: %s' % (
+            a['n'], a['hist'], ' LRU' if a['lru'] else '', a['check']['msg'])
+    if r['verdict'].startswith('Claimed'):
+        return 'External decider claims non-halting (%s %s). Not verified by our checker, so NOT Proved.' % (r['claim']['decider'], r['claim']['argv'])
+    last = r['attempts'][-1] if r['attempts'] else None
+    return 'Undecided: %d attempts in tier "%s" (%.1f s), none succeeded. This says nothing about the machine.' % (len(r['attempts']), tier, r['secs'])
+
+
+def run(mid, tier='quick', use_external=True, force=False, string=None, write=True):
+    s = tm.validate(string) if string else tm.from_list(mid)
+    mdir = os.path.join(tm.ROOT, 'machines', str(mid))
+    s1 = None
+    p1 = os.path.join(mdir, 'auto', 'stage1.json')
+    if os.path.exists(p1):
+        s1 = json.load(open(p1))
+        if s1.get('string') and s1['string'] != s:
+            raise RuntimeError('stage1.json belongs to a different machine string')
+    halted = bool(s1 and s1.get('result', {}).get('halted'))
+    r = ladder(s, tier, use_external, force, halted)
+    out = {'id': mid, 'string': s, 'version': VERSION, 'tier': tier, 'verdict': r['verdict'], 'secs': r['secs'], 'attempts': r['attempts'], 'text': describe(r, tier)}
+    if write:
+        ad = os.path.join(mdir, 'auto'); os.makedirs(ad, exist_ok=True)
+        if r['cert'] is not None:
+            cf = 'cert_ngram_cps.json.gz'
+            json.dump(r['cert'], gzip.open(os.path.join(ad, cf), 'wt'))
+            out['cert_file'] = cf
+        json.dump(out, open(os.path.join(ad, 'stage2.json'), 'w'), indent=1)
+        with open(os.path.join(ad, 'stage2.md'), 'w') as f:
+            f.write('# Stage 2 (deciders): machine %s\n\n`%s`\n\n**%s.** %s\n\n| decider | parameters | result | secs |\n|---|---|---|---|\n' % (mid, s, r['verdict'], out['text']))
+            for a in r['attempts']:
+                pr = ' '.join('%s=%s' % kv for kv in a['params'].items() if kv[0] not in ('secs', 'max_ctx'))
+                f.write('| %s | %s | %s | %s |\n' % (a['decider'], pr, a['result'], a.get('secs', '')))
+    return out
+
+
+def _one(args):
+    mid, s, tier, ext = args
+    try:
+        o = run(mid, tier, ext, string=s, write=False)
+        return {'id': mid, 'verdict': o['verdict'], 'secs': o['secs'], 'n_attempts': len(o['attempts'])}
+    except RuntimeError as e:
+        return {'id': mid, 'verdict': 'ALERT', 'secs': 0, 'n_attempts': 0, 'err': str(e)}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('id', type=int, nargs='?')
+    ap.add_argument('--tier', default='quick', choices=list(TIERS))
+    ap.add_argument('--no-external', action='store_true')
+    ap.add_argument('--force', action='store_true')
+    ap.add_argument('--string')
+    ap.add_argument('--list', action='store_true')
+    ap.add_argument('--jobs', type=int, default=2)
+    ap.add_argument('--out')
+    ap.add_argument('--first', type=int, default=0)
+    a = ap.parse_args()
+    if a.list:
+        from multiprocessing import Pool
+        L = tm.read_list()
+        items = [(tm.LIST_BASE_ID + i, s, a.tier, not a.no_external) for i, s in enumerate(L)]
+        if a.first: items = items[:a.first]
+        with Pool(a.jobs) as p:
+            rows = p.map(_one, items, chunksize=2)
+        txt = 'id\tverdict\tsecs\tattempts\n' + ''.join('%d\t%s\t%s\t%d\n' % (r['id'], r['verdict'], r['secs'], r['n_attempts']) for r in rows)
+        if a.out: open(a.out, 'w').write(txt)
+        from collections import Counter
+        print(dict(Counter(r['verdict'] for r in rows)), 'total %.0f s' % sum(r['secs'] for r in rows))
+        for r in rows:
+            if r['verdict'] != 'Undecided': print(r)
+        return
+    if a.id is None and not a.string:
+        ap.error('machine id required')
+    mid = a.id if a.id is not None else 0
+    o = run(mid, a.tier, not a.no_external, a.force, a.string, write=a.string is None)
+    print(o['verdict'], '|', o['text'])
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,65 @@
+# Migration ledger, gaps and optimisation notes (stage 2, 2026-10-31)
+
+"Stage 2" is taken to mean stage 2 of `PROCESS.md` (deciders with certificates); the project documents contain no separate migration plan, so this was inferred from the repo, where stages 0 and 1 are done. If a different stage 2 was meant, this file is where to correct it.
+
+## 1. Ledger: project tools and where they went
+
+| Project file | Repo location | State |
+|---|---|---|
+| `claude/tools/fast.c` | `tools/fast.c` | already there; sha256 identical to the project manifest |
+| `claude/tools/sim.py` | superseded by `tm.run_ref` (stage 1 cross-check) | not copied (redundant); hash in the project manifest |
+| `claude/tools/selfcheck.py`, `MANIFEST.sha256` | superseded by `tests/run.py` | not copied |
+| `claude/tools/ngramcps.py` | `tools/legacy/ngramcps_v0.py` | copied verbatim, sha256 matches the manifest; superseded by `tools/deciders/ngram_cps.py` (agrees with it on 120 machines x n = 2, 3; `tests/stage2.py`) |
+| `claude/tools/std_taxonomy.py` | `tools/std_taxonomy.py`, output `data/std_classes.json` | copied verbatim, sha256 matches the manifest. `std_classes.json` was regenerated, not byte-compared with the project copy. Belongs to stage 3 (classification); not wired in yet |
+| `claude/build.py`, `claude/tools/gen_master.py`, `master_tpl.html`, `machines_master.json`, `MASTER_INDEX.*`, `LEADERBOARD.md` | **not migrated** | stage 5 (registry / grades). About 60 KB of code returned inline by the project tool; no tool in these sessions writes a project document to disk, so a copy would be retyped, which this repo's rules forbid. Needs the files uploaded or attached |
+| `claude/machines/*` (FINDINGS, SCRIPTS, 14 Lean files, `bb27/`), `ZOOLOGY_REVIEW.md`, `AUDIT.md`, `PROJECT.md` checklist | **not migrated** | stages 3/4 material and history; same blocker for the long ones |
+| `hl.py`, `macro.py`, `indacc.py`/`indnum.py`, `fastsim.c`, `accel.py` | **do not exist** | the project already records that their sources were lost; nothing to migrate |
+
+New in stage 2 (all in the repo): `tools/deciders/{ngram_cps,certcheck,external}.py`, `tools/decide.py`, `tools/verify_cert.py`, `tests/stage2.py` (wired into `tests/run.py`), `list/slice_decide_quick.tsv`, `machines/500127/`.
+
+## 2. What stage 2 found
+
+* **Whole list, quick tier** (9 rungs: n-gram CPS n = 2..4 plain, fixed history 1 and 2, LRU history; 501 machines, 4 min 39 s on 2 cores): **1 machine decided, 500127** (LRU history, n = 3), 500 undecided. See `machines/500127/NOTES.md` for the evidence and the caveats. Table: `list/slice_decide_quick.tsv`.
+* **Standard tier on the 24 machines already analysed in the project (500000-500023):** all undecided; see section 2a for the exact rungs. The cubic bells 500009, 500014, 500015 and the proved counters 500019, 500020 are undecided too, so these deciders do not recover the project's hand proofs; they only find the machines that happen to have a small regular certificate.
+* `tests/stage2.py` (16 + 2 checks): positive controls (368 of 400 random machines proved, every certificate accepted), corrupted certificates rejected, no halting machine proved (150 random halters for our CPS, 40 for Ligocki CPS, 30 for CTL1-4), agreement with the legacy tool, the recorded negative results for 500019/500020/500023 reproduced, 500013 (halts) not proved, soundness alert when stage 1 saw a halt.
+
+### 2a. Standard tier, machines 500000-500023
+
+Standard tier = 29 rungs (our n-gram CPS up to n = 5 and history variants, Ligocki CPS with block sizes up to 6 and LRU / fixed history, CTL1-4 with three parameter sets). Result: **24 of 24 undecided** (`list/slice_decide_standard_500000_500023.tsv`). Rungs that did not finish: our n = 4 plain hit the context cap on 500008 and 500013; Ligocki CPS block 6 timed out on 500013 and 500016. Two caveats about this run:
+
+* it was run twice: the first time (before CTL was added) 500010 also showed a CPS timeout, the second time the same rung finished with "inconclusive". Wall-clock timeouts under a loaded 2-core machine are not reproducible, so a TIMEOUT means "no answer in the time", never more (improvement 5 below: use a step limit);
+* the per-machine seconds in the table are the sum over rungs actually executed in that run; the two runs together took about 25 minutes wall-clock for 24 machines.
+
+## 3. What we do not have yet (gaps), in suggested order
+
+| # | Gap | Why it matters / notes |
+|---|---|---|
+| G1 | **A checker that is not ours.** `certcheck.py` is Python by the same author as the search. A Lean 4 checker for the CPS certificate format (or a second implementation by someone else) would make "Proved by certificate" unconditional, and would let the 500127 result be reported as a Lean-backed non-halting proof | the README label for decider proofs needs this to be strong. Also: a converter from Ligocki's `--savask-cert` output into our format, so his successes can be verified rather than only claimed |
+| G2 | **RepWL for k symbols** with a certificate and checker | the wiki credits RepWL with settling BB(5) machines; the project's list of targets (500010 with block lengths 111/222, 500006, 500008, 500016, 188190, 500007, line 1, 500022) was chosen for it. The bbchallenge Python version is 2-symbol only, so this is a rewrite (about 400 lines in the reproduction) |
+| G3 | **FAR / WFAR for k symbols** (DFA/NFA search + checker) | same reason; bbchallenge's solver hard-codes `range(2)`. Its verifier idea (check an NFA is closed under the machine) ports directly |
+| G4 | **Bouncer decider for k symbols** | the sqrt-width machines (500006, 500010, 500016, 500022) have the shape it targets; the reproduction is Rust and 2-symbol |
+| G5 | **Block (macro-cell) CPS with certificates** of our own | block sizes 2..10 currently exist only inside Ligocki's CPS (claims only) |
+| G6 | **Backward reasoning / halting-segment style deciders** (prove the one or two halting cells unreachable) | the machines here have one or two halting cells (`stage0.json`), which makes backward search cheap to try; Ligocki's `Backtracking_Filter.py` is alphabet-general and not wrapped yet |
+| G7 | Ligocki's `Enumerate.py` at higher parameters (`--block-mult`, max-block-size, max-loops), `Quick_Sim.py` / `Macro_Simulator.py` / `Proof_System.py` | not wrapped. `Quick_Sim` ran 2e6 loops on 500014 in 22 s without finding the rule, so it is not yet a replacement for the lost accelerators |
+| G8 | **Accelerators** (hashlife, period macro machine, inductive accelerator, fastsim): sources lost | stage 1 is plain C (~2e8 steps/s). Candidates: Ligocki's macro simulator with proof system; a rewrite of the period macro machine; the C++ code in `sligocki/busy-beaver/cpp` |
+| G9 | Stage 3 to 5 and the registry: behaviour extraction, family templates, `build.py` / `gen_master.py` / master index / grades, Lean templates and the 14 machine notes | see ledger; blocked on getting the large files into the repo |
+| G10 | **CTL certificates** and a better parameter grid for CTL (cutoff / block size / offset are guessed from small examples) | CTL1-4 succeed on about a quarter of random machines, so the wrapper works, but nothing is known about good settings for 6 symbols |
+| G11 | **List currency.** The list is the 870,085-machine one; the community list has shrunk (545,005 in March 2026 per the project notes). 500127 being decided by a small certificate suggests some list entries are already decided elsewhere | check against the current community list before spending effort; network access for this was not tried |
+
+## 4. What could be improved in what exists
+
+1. **Search speed.** `ngram_cps.decide` repeats full passes over all contexts until nothing changes. A semi-naive worklist (re-expand only contexts whose continuation prefix gained a new symbol) removes the repeated passes. A C/C++ port with interned n-grams should be 50-100x faster; this decides how far n and the history can be pushed (n = 4 with history hits the 200k-context cap on 500008 and 500013 at the standard tier).
+2. **Ladder order from data.** Only one rung has ever succeeded on a real holdout (rung 9 of 9). Record which rung proves which machine and reorder; a smarter step is to choose history / n from the transition table (for example, history length = number of distinct (state, symbol) pairs a cell can see).
+3. **Alphabet reduction before the search**: drop never-written symbols and never-read cells (stage 0 already computes them) so the augmented alphabets are smaller.
+4. **Certificates in the README label:** record the checker version (`certcheck.VERSION`) in `stage2.json` so that a later checker change can invalidate old results. The cache key already includes it.
+5. **Ligocki wrappers** start a Python process per attempt (0.2 s each). Importing `CPS`/`CTL` in-process, with the pinned commit on `sys.path`, would remove that and allow a hard step limit instead of a wall-clock timeout.
+6. `tests/run.py` now takes about 2 minutes (the stage 2 group is about 1 minute); the CTL checks in `tests/stage2.py` dominate and could use fewer machines.
+
+## 5. Optimisation for running the deciders
+
+* **Cache is per attempt** (`.cache/stage2/`, gzip JSON, key = string + decider + parameters + code versions), so re-running a tier is free; moving to a higher tier reuses everything below it. The cache is not committed. The summary TSV and the `stage2.json` / certificate of decided machines are.
+* **Use tiers.** Quick (9 rungs, about 1 s per machine, 4.6 min for the list on 2 cores) first; standard (29 rungs, minutes per hard machine, worst case about 4 min per machine because of the 60-120 s timeouts); deep only for chosen machines. The expensive rungs are n = 4/5 with history (context cap) and Ligocki CPS with block size 6 (timeouts), so for a batch run the standard tier as `--no-external` first.
+* **Only 2 cores** are available here: `--jobs 2`. Per machine the rungs are sequential and each has its own `secs` cap.
+* **No duplicate work across the list:** the 501 machines have 501 distinct behavioural canonical keys, so de-duplication by canonical form (mirror, symbol relabelling) would save nothing on this slice.
+* **Early exits:** an abstract halting context ends a rung at once (a rung that is going to fail usually fails in milliseconds); a verified proof ends the ladder.
+* **Stage 1 first** (`triage.py <id> --decide`): if stage 1 has seen a halt the decider results are refused.

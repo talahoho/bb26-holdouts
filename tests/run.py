@@ -151,9 +151,14 @@ def list_tests():
     check('whole list: no machine halts within 2e6 steps', not early, str(early))
 
 
+def stage2_group():
+    import stage2
+    stage2.stage2_tests(check)
+
+
 if __name__ == '__main__':
     args = sys.argv[1:]
-    groups = [stage0_tests, law_tests, negative_tests] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
+    groups = [stage0_tests, law_tests, negative_tests, stage2_group] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
     for g in groups:
         try:
             g()

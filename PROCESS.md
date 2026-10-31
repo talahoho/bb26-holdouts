@@ -8,7 +8,7 @@ The pipeline goes from cheap to expensive. Each stage writes small JSON files to
 |---|---|---|---|
 | 0 | Intake and verification | Copies the string from the list, validates it, builds a behavioural canonical form, extracts static structure, checks for duplicates | **implemented** |
 | 1 | Simulation profile | Runs a fast simulator with a budget; records tape extent, edge-extension events, snapshots, transition usage; cross-checks two other simulators; fits growth class and exact edge-time laws | **implemented** |
-| 2 | Deciders with certificates | RepWL, bouncer, FAR/WFAR, NGramCPS with history, Ligocki's `Enumerate.py`; each success needs a certificate checked by independent code. Cyclers and translated cyclers are skipped: they do not occur in these holdouts | planned |
+| 2 | Deciders with certificates | **Implemented (first part):** n-gram CPS with history and a separately coded certificate checker (`tools/decide.py`, `tools/deciders/`), Ligocki's CPS and CTL1-4 as unverified claims. **Not yet:** RepWL, bouncer, FAR/WFAR, Enumerate.py, a certificate for external claims (see `MIGRATION.md`). Cyclers and translated cyclers are skipped: they do not occur in these holdouts | **partly implemented** |
 | 3 | Behaviour extraction | Periodic structure, macro-rule inference with exponent parameters, counter detection, classification against the standard classes; every rule validated on fresh configurations with exact step counts | planned |
 | 4 | Family templates | Per class: required rules, what to validate, a generated Lean skeleton that imports a shared library and takes its transition table from `m.txt` | planned |
 | 5 | Verdict | Automatic status never goes above Empirical/Bounded; only a built Lean proof or a verified certificate gives Proved | planned |
@@ -24,6 +24,14 @@ Stage 1 claims only facts about the run:
 * **Growth class** from the width exponent. It is a description of the run so far.
 * **Edge-time law**: an exact quasi-polynomial or linear recurrence that holds on all recorded events past a transient. It is "Empirical" until proved, and the number of events that support it is reported. A recurrence fitted on very few events (for example 12) is flagged weak.
 * **Cross-checks**: the fast profiling simulator (`tools/prof.c`) is compared with the Python reference simulator at steps 1e4, 1e5 and 1e6 (state, head, extent, non-zero count and a hash of the whole tape) and with the independent C simulator `tools/fast.c` at the end of the run. A disagreement stops the pipeline.
+
+## What stage 2 may claim
+
+* **Proved** only if a certificate produced by our own search is accepted by `tools/deciders/certcheck.py` (separate code, small, tested against corrupted certificates). The label is only as strong as that checker; it is Python written by the same author as the search, not a Lean proof.
+* **Claimed (external, unverified)** for success reported by Ligocki's CPS / CTL. Never Proved.
+* **Undecided** when the ladder runs out. It says nothing about the machine.
+* If stage 1 recorded a halt, any non-halting claim raises `SOUNDNESS ALERT` and is not reported.
+* Results are cached per attempt in `.cache/stage2/` (key: string, decider, parameters, code versions).
 
 ## Routing hints from stage 1
 
