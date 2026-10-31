@@ -35,10 +35,14 @@ Generated pages (index, leaderboard) are not hand-edited.
 ## Quick start
 
 ```
-python3 tools/triage.py 500020            # stages 0 and 1 for one machine
-python3 tools/triage.py 500020 --budget 1e10
-python3 tests/run.py                      # regression tests (add --slow for the long ones)
+python3 tools/triage.py 500020                  # stages 0 and 1 for one machine (default budget 1e9 steps)
+python3 tools/triage.py 500020 --budget 1e10    # larger budget (about 1 minute per 1e10 steps)
+python3 tools/batch.py --budget 1e8 --out list/slice_profile_1e8.tsv   # first-cut table for the whole list
+python3 tests/run.py                            # regression tests (about 40 s)
+python3 tests/run.py --slow --list              # also 500013 (halts at 3,398,524,063) and all list machines at 2e6 steps
 ```
+
+`triage.py` writes `machines/<id>/m.txt` (copied from the list), `machines/<id>/auto/stage0.json`, `stage1.json` and a readable `profile.md`. Needs `gcc` and Python 3.
 
 Machine ids: `500000 + k` is line `k + 1` of `list/holdouts_500000_500500.txt`.
 
@@ -51,4 +55,4 @@ Machine ids: `500000 + k` is line `k + 1` of `list/holdouts_500000_500500.txt`.
 
 ## Progress
 
-Pipeline stages 0 (intake and verification) and 1 (simulation profile) are being implemented; the commands under Quick start work only once they land. Stages 2 to 5 (deciders with certificates, behaviour extraction, family templates, verdict) are planned in `PROCESS.md`.
+Pipeline stages 0 (intake and verification) and 1 (simulation profile) are implemented and tested against the machines with recorded results (see `tests/known.py`). Stages 2 to 5 (deciders with certificates, behaviour extraction, family templates, verdict) are planned in `PROCESS.md`.
