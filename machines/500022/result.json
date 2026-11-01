@@ -41,10 +41,37 @@
   ],
   "tool": "plain C ~2.2e8 steps/s"
  },
- "reproduce": [],
+ "reproduce": [
+  {
+   "cmd": "gcc -O2 -o /tmp/w/fast tools/fast.c && mkdir -p /tmp/w && cp machines/500022/m.txt /tmp/w/ && cd /tmp/w && ./fast m.txt 3e9 ext.log",
+   "checks": "edge-extension log used for the sqrt-width and t~n^2 fits (tools/fast.c, no script in scripts/)",
+   "verified": "not run: fit of ext.log was inline analysis, no script kept"
+  },
+  {
+   "cmd": "cd machines/500022 && python3 scripts/snap.py 1e6",
+   "checks": "run-length tape snapshot; Python agrees with C at 1e6 (head 618, state A, span -287..803)",
+   "verified": "ran 2026-11-01: head 618, state A, span [-287,803]"
+  },
+  {
+   "cmd": "cd machines/500022 && python3 scripts/turns.py 100000",
+   "checks": "head turning points and long sweeps (>=30 cells)",
+   "verified": "ran 2026-11-01: 51809 turns, 122 long sweeps in first 1e5 steps"
+  }
+ ],
  "open": "Decode the two-level structure (periodic `1 0 1 0 ...` right region plus mixed middle) and the cause of the multi-million-step stalls; look for a counter inside the bouncer; decider pass (RepWL / bouncer / n-gram with history: the repo n-gram with history is undecided). Halt = A reading 5.",
  "source_docs": [
   "project: claude/README.md",
   "project: claude/build.py"
- ]
+ ],
+ "deciders": {
+  "quick": {
+   "verdict": "Undecided",
+   "tier": "quick",
+   "attempts": 9,
+   "secs": 0.0,
+   "date": "2026-11-01",
+   "version": "stage2-1",
+   "note": "ladder exhausted; says nothing about the machine"
+  }
+ }
 }

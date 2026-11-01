@@ -1,4 +1,31 @@
-# Migration ledger, gaps and optimisation notes (stage 2, 2026-10-31)
+# Migration ledger (stage 3 added 2026-11-01; stage 2 text below is unchanged except where marked)
+
+## Stage 3: results, registry, decider integration
+
+**Reading of "stage 3".** The user asked for all current results to be uploaded in an efficient, readable, scalable and reproducible way, without duplicated or non-pertinent material, wired into the automated decider setup, with cheap tests for future deciders. PROCESS.md's own stage 3 (behaviour extraction) is a different thing and is still planned.
+
+**What is in the repo now**
+
+| Item | Where | Reproducible here? |
+|---|---|---|
+| 27 machine records (`1`, `188190`, `500000`-`500023`, `500127`): status, evidence basis, facts with support, runs, open items | `machines/<id>/result.json`, `NOTES.md`, `m.txt`; index `RESULTS.md` (generated) | strings re-checked against the list; `registry.py validate` |
+| 8 Lean files, verbatim from the project | `machines/<id>/proof/` | **five complete proofs compile with Lean 4.15.0** (500009, 500014, 500015, 500019, 500020: only propext, Quot.sound; no sorry, no native_decide); 500011 and 500012 (conditional theorems) compile; 500013's `halts` was started and not run to completion (about 1 h); every `delta` equals the list string |
+| Scripts behind stated facts | `machines/<id>/scripts/` (500014-500023) | each has a `reproduce` entry with what was run on 2026-11-01 and the outcome |
+| Decider plug-in registry + contract | `tools/deciders/plugins.py`, `tests/deciders_contract.py`, `tests/registry_tests.py` | in `tests/run.py` (97+ checks) |
+| Decider output into records | `tools/decide.py` / `triage.py --decide` call `registry.sync`; `decide.py --list --record` | 128 list machines scanned with `--record` (quick tier, no external): only 500127 decided |
+| Recipes, history, what was dropped | `docs/RECIPES.md`, `docs/HISTORY.md`, `docs/NOT_MIGRATED.md` | n/a |
+
+**Honest limits of this migration**
+* **Unverifiable here:** 500000 (claimed Proved), 500004, 500005, 500010 (conditional Lean claims) and 188190 (partial Lean). Their Lean sources were never in the project; `basis = lean-missing`. 500006-500008 had only bounded checks. The accelerators (hashlife, period-2 macro machine) are lost, so claims of 1e11+ steps (500006, 500008, 500010) are historical. To close: upload those Lean files and re-run `registry.py validate`.
+* **Facts are condensed from the project README/build.py/FINDINGS by assistants, not re-derived.** The `reproduce` entries say which are re-run here. 500001-500008, 500010, 500016-500018's numbers are carried over (500016, 500017 and 500018 have script runs for parts only).
+* Not migrated: grades/leaderboard (opinion), generated index, `ZOOLOGY_REVIEW.md` (not re-read), reference notes for lost tools, `bb27/`: see `docs/NOT_MIGRATED.md`. Nothing was deleted from the project; the root-level duplicates there (`build.py`, `build 2.py`, `LEADERBOARD.md`, `AUDIT.md`, `README 2.md`, `PROJECT.md`) are stale copies the owner can remove.
+* Pipeline stages 3-5 (automatic behaviour extraction, Lean skeletons, verdict) remain planned.
+
+**Gap list changes:** G9 (registry, grades, notes) is done as records plus `RESULTS.md` (grades intentionally dropped). New: G12 re-upload or rebuild the missing Lean files (500000, 500004, 500005, 500010); G13 run `native_decide` for 500013 in the kernel (about 1 hour) or build a verified accelerator.
+
+---
+
+## Stage 2 (2026-10-31): ledger, gaps and optimisation notes
 
 "Stage 2" is taken to mean stage 2 of `PROCESS.md` (deciders with certificates); the project documents contain no separate migration plan, so this was inferred from the repo, where stages 0 and 1 are done. If a different stage 2 was meant, this file is where to correct it.
 

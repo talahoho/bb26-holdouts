@@ -6,4 +6,7 @@
 * A run without a halt proves nothing. Status labels are defined in `README.md`.
 * Do not spend effort on cyclers and translated cyclers; they do not occur in these holdouts.
 * Stage 2: `python3 tools/decide.py <id> [--tier standard]` (or `triage.py <id> --decide`). Only results from `tools/deciders/certcheck.py` are Proved; Ligocki's results are Claimed. Do not use the bbchallenge-deciders Python RepWL/FAR/NGramCPS: they are 2-symbol only. `MIGRATION.md` lists what is missing.
+* Results live in `machines/<id>/result.json` (schema `docs/RESULT_SCHEMA.md`); `RESULTS.md` is generated: never edit it, run `python3 tools/registry.py build`. A label must match its evidence: `python3 tools/registry.py validate`. A Lean proof counts only after `lean` compiled it here and `tools/leancheck.py` matched its `delta` to the list string. Machines marked `lean-missing` are claims we cannot reproduce.
+* A new decider needs a plug-in entry in `tools/deciders/plugins.py` with self-tests (positive and negative controls, corruption tests for the checker); see `tools/deciders/README.md`. `python3 tests/deciders_contract.py` must pass.
+* Lean 4.15.0 (core only) is not preinstalled; recipes and the toolchain note are in `docs/RECIPES.md`.
 * Before finishing, run `python3 tests/run.py`.

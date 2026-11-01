@@ -41,10 +41,37 @@
   ],
   "tool": "plain C"
  },
- "reproduce": [],
+ "reproduce": [
+  {
+   "cmd": "gcc -O2 -w -o /tmp/fast tools/fast.c && /tmp/fast machines/500017/m.txt 30000000000 /tmp/ext.log",
+   "checks": "no halt, head 880, span -2168..8837 (161 s; writes ext.log in cwd)",
+   "verified": "not run: 161 s; ran 2026-11-01: 1e8-step run: no halt, span -328..1351; the repo simulator tools/fast.c produces the same log format (checked 2026-11-01 on 500014, 500015 at 3e8 steps: 0 law mismatches)"
+  },
+  {
+   "cmd": "cd machines/500017 && python3 scripts/dump.py 1000000",
+   "checks": "Python state at 1e6 steps agrees with C (head 104, state B, span -78..294)",
+   "verified": "ran 2026-11-01: head 104, state B, span -78..294"
+  },
+  {
+   "cmd": "cd machines/500017 && python3 scripts/snap.py N L",
+   "checks": "tape at left extensions (pairs at steps 3,4; ...; form 0 2^a 3^b 2^3); scripts/turns.py A B prints tape at head turns",
+   "verified": "ran 2026-11-01: snap.py and turns.py print expected output"
+  }
+ ],
  "open": "Exact cost and result of one round as a function of (a, b, tail); classify the regimes; a rule-based accelerator beyond 1e11 steps. Halt = B reading 5 (5s occur only as transient markers erased by A).",
  "source_docs": [
   "project: claude/README.md",
   "project: claude/build.py"
- ]
+ ],
+ "deciders": {
+  "quick": {
+   "verdict": "Undecided",
+   "tier": "quick",
+   "attempts": 9,
+   "secs": 0.0,
+   "date": "2026-11-01",
+   "version": "stage2-1",
+   "note": "ladder exhausted; says nothing about the machine"
+  }
+ }
 }

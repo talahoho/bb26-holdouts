@@ -5,6 +5,8 @@
 | `ngram_cps.py` | n-gram closed position set, any alphabet, optional per-cell history (fixed h or LRU). Writes a certificate | **Proved** if `certcheck.check` accepts |
 | `certcheck.py` | independent checker for those certificates; shares no code with the search | the only thing that can turn a result into Proved |
 | `external.py` | pinned wrappers for Ligocki's `CPS.py` and `CTL1..4.py` (fetched on demand into `.cache/ext/`, MIT) | **Claimed** only |
+| `plugins.py` | decider registry and the contract every decider must satisfy (self-tests) | |
+| `../registry.py` | machine records: validation, `RESULTS.md`, merge of stage 2 output into `result.json` | |
 | `../decide.py` | the ladder (`quick`, `standard`, `deep`), caching, `--list` batch mode, soundness guards | |
 | `../verify_cert.py` | re-check a stored certificate, no search | |
 | `../legacy/ngramcps_v0.py` | the project's earlier history-free tool, kept for regression (hash-identical to the project copy) | |
@@ -12,6 +14,15 @@
 ## Soundness argument (what `Proved` rests on)
 
 Cells carry an augmented symbol (value, history). The history of a cell is updated when the head leaves it (last h executed (state, read) pairs, or the h most recent distinct ones for LRU); it never influences what the machine does, so the augmented machine simulates the original step for step. The certificate gives sets SL, SR of n-grams. An abstract context is (state, head symbol, the n-1 cells to the left, the n-1 cells to the right, read outward). If the start context is covered, every context reachable by the transition rules stays inside SL / SR (a step creates at most one new n-gram, and the checker requires it to be listed), and no reachable context reads a halting transition, then no real run reaches a halting transition. The blank background is covered by requiring the n-gram of n blanks in SL and SR.
+
+## Adding a decider (contract)
+
+1. Write the search. If it can prove non-halting, write an **independent** checker for its certificate (separate module, small, argument in the docstring). If it only reports success without a checkable object, it is a claim (`kind = 'claim'`) and can never give Proved.
+2. Add a `Decider` subclass in `plugins.py`: `name`, `version` (bump it when behaviour changes: it is part of the cache key), `kind`, `run(string, **params)`, for proof deciders `check(string, cert)` and `corruptions(string, cert)`, and `selftests()`.
+3. `selftests()` must contain at least one **positive** control (a machine it must prove or claim) and one **negative** control (a halting machine it must not). Cheap fixed machines `RIGHT_MOVER`, `HALT_AT_ONCE`, `HALT_AFTER_TWO` are in `plugins.py`; add a real list machine when you have one. Keep each case under a few seconds.
+4. Register the instance in `REGISTRY` and put rungs that use it into `TIERS` in `decide.py`.
+5. Run `python3 tests/deciders_contract.py`. It fails if there is no positive or negative control, if a proof decider's checker accepts a corrupted certificate or a certificate for another machine, if a claim decider ever returns `PROVED_NONHALT`, or if a tier names an unregistered decider. A decider that needs the network and cannot run reports SKIP. `tests/registry_tests.py` shows the contract catching an unsound decider, a decider without negative controls and a checker that accepts everything.
+6. Run it on the list: `python3 tools/decide.py --list --tier quick --record --out list/slice_decide_quick.tsv`. Newly decided machines get a record and an upgraded status through `tools/registry.py sync`; `python3 tools/registry.py build` refreshes `RESULTS.md`.
 
 ## Which public deciders can be used for BB(2,6)
 

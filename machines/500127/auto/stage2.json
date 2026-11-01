@@ -4,7 +4,7 @@
  "version": "stage2-1",
  "tier": "quick",
  "verdict": "Proved",
- "secs": 0.0,
+ "secs": 0.01,
  "attempts": [
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",

@@ -4,7 +4,7 @@
  "version": "stage2-1",
  "tier": "quick",
  "verdict": "Undecided",
- "secs": 0.12,
+ "secs": 0.0,
  "attempts": [
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
@@ -21,7 +21,7 @@
     "secs": 20,
     "max_ctx": 200000
    },
-   "cached": false
+   "cached": true
   },
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
@@ -38,7 +38,7 @@
     "secs": 20,
     "max_ctx": 200000
    },
-   "cached": false
+   "cached": true
   },
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
@@ -55,7 +55,7 @@
     "secs": 20,
     "max_ctx": 200000
    },
-   "cached": false
+   "cached": true
   },
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
@@ -72,7 +72,7 @@
     "secs": 20,
     "max_ctx": 200000
    },
-   "cached": false
+   "cached": true
   },
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
@@ -89,7 +89,7 @@
     "secs": 20,
     "max_ctx": 200000
    },
-   "cached": false
+   "cached": true
   },
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
@@ -106,7 +106,7 @@
     "secs": 20,
     "max_ctx": 200000
    },
-   "cached": false
+   "cached": true
   },
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
@@ -123,7 +123,7 @@
     "secs": 20,
     "max_ctx": 200000
    },
-   "cached": false
+   "cached": true
   },
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
@@ -140,7 +140,7 @@
     "secs": 20,
     "max_ctx": 200000
    },
-   "cached": false
+   "cached": true
   },
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
@@ -157,8 +157,8 @@
     "secs": 20,
     "max_ctx": 200000
    },
-   "cached": false
+   "cached": true
   }
  ],
- "text": "Undecided: 9 attempts in tier \"quick\" (0.1 s), none succeeded. This says nothing about the machine."
+ "text": "Undecided: 9 attempts in tier \"quick\" (0.0 s), none succeeded. This says nothing about the machine."
 }

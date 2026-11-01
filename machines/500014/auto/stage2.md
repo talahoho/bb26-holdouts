@@ -2,7 +2,7 @@
 
 `1RB3RB---0LB5LA5RA_2LA4LB4LA5RA1RB4RB`
 
-**Undecided.** Undecided: 9 attempts in tier "quick" (0.1 s), none succeeded. This says nothing about the machine.
+**Undecided.** Undecided: 9 attempts in tier "quick" (0.0 s), none succeeded. This says nothing about the machine.
 
 | decider | parameters | result | secs |
 |---|---|---|---|

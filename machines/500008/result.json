@@ -36,5 +36,16 @@
  "source_docs": [
   "project: claude/README.md",
   "project: claude/build.py"
- ]
+ ],
+ "deciders": {
+  "quick": {
+   "verdict": "Undecided",
+   "tier": "quick",
+   "attempts": 9,
+   "secs": 0.0,
+   "date": "2026-11-01",
+   "version": "stage2-1",
+   "note": "ladder exhausted; says nothing about the machine"
+  }
+ }
 }

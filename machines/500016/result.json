@@ -41,10 +41,37 @@
   ],
   "tool": "plain C ~2.3e8 steps/s"
  },
- "reproduce": [],
+ "reproduce": [
+  {
+   "cmd": "gcc -O2 -w -o /tmp/fast tools/fast.c && /tmp/fast machines/500016/m.txt 30000000000 /tmp/ext.log",
+   "checks": "no halt, span -164675..62690 (writes ext.log in cwd; ~2.3e8 steps/s)",
+   "verified": "not run: 3e10 steps takes ~2 min; ran 2026-11-01: 1e8-step run: no halt, span -13664..2484; the repo simulator tools/fast.c produces the same log format (checked 2026-11-01 on 500014, 500015 at 3e8 steps: 0 law mismatches)"
+  },
+  {
+   "cmd": "gcc -O2 -w -o /tmp/w/dump machines/500016/scripts/dump.c && cd machines/500016 && /tmp/w/dump 20000 ; python3 scripts/snap.py 20000",
+   "checks": "C and Python tapes agree cell for cell at step 20,000",
+   "verified": "ran 2026-11-01: identical 20000-step tape (head 34, state B, span -126..48)"
+  },
+  {
+   "cmd": "gcc -O2 -w -o /tmp/w/runs machines/500016/scripts/runs.c && cd machines/500016 && /tmp/w/runs 1000000 200",
+   "checks": "long same-direction head runs (turning points of the cycle)",
+   "verified": "ran 2026-11-01: lists long left runs (e.g. t=231059 L 194 to -20)"
+  }
+ ],
  "open": "Decode the period-12 right tail and prove the inner bounce x -> x+1; characterise the excursion trigger; an accelerator to test beyond 1e12 (a late halt is not excluded: 500013 halts at 3.4e9). Halt = A reading 3.",
  "source_docs": [
   "project: claude/README.md",
   "project: claude/build.py"
- ]
+ ],
+ "deciders": {
+  "quick": {
+   "verdict": "Undecided",
+   "tier": "quick",
+   "attempts": 9,
+   "secs": 0.0,
+   "date": "2026-11-01",
+   "version": "stage2-1",
+   "note": "ladder exhausted; says nothing about the machine"
+  }
+ }
 }

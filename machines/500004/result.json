@@ -1,52 +1,63 @@
 {
-  "id": 500004,
-  "string": "1RB3LA4LA5RA1RB4LB_2LA3RA---1RA1RB0LA",
-  "origin": "slice",
-  "status": "Partial formal",
-  "basis": "lean-missing",
-  "summary": "Conditional: Lean (not stored) is claimed to prove that if Rule1 and Rule2 hold for all a the machine never halts; rules are exact by simulation for a<=10 and checked with native_decide for a<=16. The all-a proof is NOT done.",
-  "class": "Counter, Hanoi-type, 2^a block times",
-  "facts": [
-    {
-      "claim": "Rule1: Cn a 0 -> Cn (a+1) 2 in exactly 96*2^a - 37 steps",
-      "kind": "exact-law",
-      "support": "simulation a=1..10 (sw.py); Lean native_decide a<=16; not proved for all a",
-      "proved": false
-    },
-    {
-      "claim": "Rule2: Cn a 2 -> Cn a 0 in exactly 72*2^a - 35 steps (a>=2)",
-      "kind": "exact-law",
-      "support": "simulation a=1..10 (sw.py); Lean native_decide a<=16; not proved for all a",
-      "proved": false
-    },
-    {
-      "claim": "207 steps from the blank tape reach Cn 1 0",
-      "kind": "observation",
-      "support": "exact simulation",
-      "proved": false
-    },
-    {
-      "claim": "If both rules hold for all a then the machine never halts (not_halts_of_rules)",
-      "kind": "theorem",
-      "support": "Lean theorem claimed in README; file not stored",
-      "proved": true
-    },
-    {
-      "claim": "Rule1 splits into five excursions of durations 24*2^a-23, 24*2^a-20a-21, 20a-13, 48*2^a-20a-53, 20a-13",
-      "kind": "observation",
-      "support": "checked a=2..4 (exc.py)",
-      "proved": false
-    }
-  ],
-  "runs": {
-    "max_steps": 3000000000,
-    "halted": false,
-    "tool": "plain C (build.py: 3e9 plain)"
+ "id": 500004,
+ "string": "1RB3LA4LA5RA1RB4LB_2LA3RA---1RA1RB0LA",
+ "origin": "slice",
+ "status": "Partial formal",
+ "basis": "lean-missing",
+ "summary": "Conditional: Lean (not stored) is claimed to prove that if Rule1 and Rule2 hold for all a the machine never halts; rules are exact by simulation for a<=10 and checked with native_decide for a<=16. The all-a proof is NOT done.",
+ "class": "Counter, Hanoi-type, 2^a block times",
+ "facts": [
+  {
+   "claim": "Rule1: Cn a 0 -> Cn (a+1) 2 in exactly 96*2^a - 37 steps",
+   "kind": "exact-law",
+   "support": "simulation a=1..10 (sw.py); Lean native_decide a<=16; not proved for all a",
+   "proved": false
   },
-  "reproduce": [],
-  "open": "The rules for all a (five-excursion decomposition, Hanoi recursion t0(a)=2*t0(a-1)+37 expected). Halt is state B reading 2. The Lean file is not stored, so the conditional theorem and the bounded checks cannot be rerun. The original scripts and Lean files for this machine are not stored (they were never saved to the project).",
-  "source_docs": [
-    "project: claude/README.md",
-    "project: claude/build.py"
-  ]
+  {
+   "claim": "Rule2: Cn a 2 -> Cn a 0 in exactly 72*2^a - 35 steps (a>=2)",
+   "kind": "exact-law",
+   "support": "simulation a=1..10 (sw.py); Lean native_decide a<=16; not proved for all a",
+   "proved": false
+  },
+  {
+   "claim": "207 steps from the blank tape reach Cn 1 0",
+   "kind": "observation",
+   "support": "exact simulation",
+   "proved": false
+  },
+  {
+   "claim": "If both rules hold for all a then the machine never halts (not_halts_of_rules)",
+   "kind": "theorem",
+   "support": "Lean theorem claimed in README; file not stored",
+   "proved": true
+  },
+  {
+   "claim": "Rule1 splits into five excursions of durations 24*2^a-23, 24*2^a-20a-21, 20a-13, 48*2^a-20a-53, 20a-13",
+   "kind": "observation",
+   "support": "checked a=2..4 (exc.py)",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 3000000000,
+  "halted": false,
+  "tool": "plain C (build.py: 3e9 plain)"
+ },
+ "reproduce": [],
+ "open": "The rules for all a (five-excursion decomposition, Hanoi recursion t0(a)=2*t0(a-1)+37 expected). Halt is state B reading 2. The Lean file is not stored, so the conditional theorem and the bounded checks cannot be rerun. The original scripts and Lean files for this machine are not stored (they were never saved to the project).",
+ "source_docs": [
+  "project: claude/README.md",
+  "project: claude/build.py"
+ ],
+ "deciders": {
+  "quick": {
+   "verdict": "Undecided",
+   "tier": "quick",
+   "attempts": 9,
+   "secs": 0.0,
+   "date": "2026-11-01",
+   "version": "stage2-1",
+   "note": "ladder exhausted; says nothing about the machine"
+  }
+ }
 }

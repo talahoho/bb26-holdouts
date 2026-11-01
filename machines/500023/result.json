@@ -47,10 +47,47 @@
   ],
   "tool": "plain C ~2.4e8 steps/s"
  },
- "reproduce": [],
+ "reproduce": [
+  {
+   "cmd": "gcc -O2 -w -o fast tools/fast.c && ./fast machines/500023/m.txt 3e9 machines/500023/ext.log   (from repo root; writes the extension log, 12 s)",
+   "checks": "no halt in 3e9 steps, span [-21,71]; produces the L|R extension log used by fit.py",
+   "verified": "ran 2026-11-01: no halt in 3000000000 steps; span [-21,71] head 36 state A"
+  },
+  {
+   "cmd": "cd machines/500023 && python3 scripts/fit.py   (needs ext.log in cwd from the fast run above)",
+   "checks": "width ~ 3.39*log2(t) - 12.7, max residual 8 cells (t>1e3)",
+   "verified": "ran 2026-11-01: 'w ~ 3.39*log2(t) + -12.7 max resid 7.95' on the 3e9 log"
+  },
+  {
+   "cmd": "cd machines/500023 && gcc -O2 -w -o snap scripts/snap.c && ./snap m.txt 3e9",
+   "checks": "RLE tape `0 3^n S` at every left-edge extension, incl. t=1,960,751,661 (n=56); extension times",
+   "verified": "ran 2026-11-01: compiles, 3e9 steps in 13 s, last snapshots at t=83,800,985 / 283,030,414 / 1,960,751,661 match the stated words"
+  },
+  {
+   "cmd": "cd machines/500023 && gcc -O2 -w -o b2 scripts/b2.c && ./b2 m.txt 1e10   (about 50 s)",
+   "checks": "transition counts (B0,B2,B4,B5 = 145,72,34,44; B3 2e9) and B2 left-neighbour histogram (0:69, 4:3, never 1)",
+   "verified": "ran 2026-11-01: B: 145 0 72 2000000026 34 44; B2 left neighbour: 69 0 0 0 3 0"
+  },
+  {
+   "cmd": "cd machines/500023 && gcc -O2 -w -o ones scripts/ones.c && ./ones m.txt 3e9   (O(width) per step: far slower than the others)",
+   "checks": "histogram of #1-cells right of the head: never a 1 right of the head in 3e9 steps",
+   "verified": "ran 2026-11-01: compiles; 3e8 steps in 11 s, all in bin 0 (the full 3e9 run exceeded the 120 s timeout: not run)"
+  }
+ ],
  "open": "A return map on (n, S) or a word-level macro map (500020 template); proof of the gate invariants; nearest halting words off the orbit; RepWL / FAR; accelerator beyond 1e12. Halt = B reading 1.",
  "source_docs": [
   "project: claude/README.md",
   "project: claude/build.py"
- ]
+ ],
+ "deciders": {
+  "quick": {
+   "verdict": "Undecided",
+   "tier": "quick",
+   "attempts": 9,
+   "secs": 0.0,
+   "date": "2026-11-01",
+   "version": "stage2-1",
+   "note": "ladder exhausted; says nothing about the machine"
+  }
+ }
 }

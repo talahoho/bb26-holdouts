@@ -67,11 +67,32 @@
    "cmd": "python3 tools/leancheck.py machines/500019/proof/BB26_500019.lean 500019",
    "checks": "delta table equals the list string, no sorry",
    "verified": "ran 2026-11-01: OK"
+  },
+  {
+   "cmd": "cd machines/500019 && python3 scripts/lemmas_check.py   (imports scripts/model.py; reads m.txt from cwd)",
+   "checks": "micro-lemma statements (Zcycle/Zend, ZN, Efin, O4, SW, pre4) hold in the list model identical to the Lean step, 1,200 random instances",
+   "verified": "ran 2026-11-01: 'lemma instances OK: 1200'"
+  },
+  {
+   "cmd": "cd machines/500019 && python3 scripts/macro_check.py   (imports scripts/model.py; reads m.txt from cwd)",
+   "checks": "E round (6k+1 steps), O round x=2,4,8,16, REPLAY = exactly 3x^2-x+1 steps (w<=4), increment chain RS(c,k)->RS(c+1,k+1), in the list model",
+   "verified": "ran 2026-11-01: all assertions pass, prints 'REPLAY ok', 'Inc ok'"
   }
  ],
  "open": "Optional: Lean proofs of the exact time laws.",
  "source_docs": [
   "project: claude/README.md",
   "project: claude/build.py"
- ]
+ ],
+ "deciders": {
+  "quick": {
+   "verdict": "Undecided",
+   "tier": "quick",
+   "attempts": 9,
+   "secs": 0.0,
+   "date": "2026-11-01",
+   "version": "stage2-1",
+   "note": "ladder exhausted; says nothing about the machine"
+  }
+ }
 }

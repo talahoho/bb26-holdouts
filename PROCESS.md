@@ -44,12 +44,20 @@ Stage 1 claims only facts about the run:
 | One edge frozen | Look at the active window, not at the extension times |
 | A rare transition that fires only about log t times | A carry or a gate: build the nearest halting words off-orbit and find the invariant that excludes them |
 
+## Records
+
+Every machine that has results has `machines/<id>/result.json` (schema `docs/RESULT_SCHEMA.md`). `python3 tools/registry.py validate` ties each label to its evidence (Lean file whose `delta` equals the list string, or a certificate re-checked by `certcheck`); `python3 tools/registry.py build` regenerates `RESULTS.md`. Stage 2 results enter the record through `registry.sync` (called by `decide.py` and `triage.py --decide`): a verified certificate sets status Proved / basis certificate and logs the change; external claims and undecided ladders are recorded without changing the status.
+
+## Adding a decider
+
+A decider is a plug-in (`tools/deciders/plugins.py`). It is accepted only with cheap controls, enforced by `tests/deciders_contract.py` (part of `tests/run.py`): a positive control, a negative control (a halting machine must never be proved), and for proof deciders a checker that accepts the certificate, rejects at least two corruptions and rejects the certificate for another machine. Details in `tools/deciders/README.md`.
+
 ## Completion of one machine
 
 A machine is done when all of these are true. Where something is missing, say exactly which item.
 
 1. `machines/<id>/m.txt` is copied from the list and `tools/triage.py <id>` passes.
-2. `machines/<id>/` holds the analysis notes with a status label from the README table, key numbers, and what was not done.
+2. `machines/<id>/result.json` and `NOTES.md` hold the status label from the README table, key numbers, and what was not done; `python3 tools/registry.py validate` passes and `RESULTS.md` is rebuilt.
 3. Any proof is a real `.lean` file that builds with the pinned toolchain; `native_decide` uses are listed as bounded checks.
 4. Tests pass, including a regression run on the earlier machines.
 

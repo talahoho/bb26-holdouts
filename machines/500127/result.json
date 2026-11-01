@@ -44,7 +44,7 @@
    "verdict": "Proved",
    "tier": "quick",
    "attempts": 9,
-   "secs": 0.0,
+   "secs": 0.01,
    "date": "2026-11-01",
    "version": "stage2-1",
    "decider": "ngram",
