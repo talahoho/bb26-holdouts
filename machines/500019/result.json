@@ -1,0 +1,77 @@
+{
+ "id": 500019,
+ "string": "1RB0RB3LB2RA0RB3RB_2LA5RA3LA4LB0RB---",
+ "origin": "slice",
+ "status": "Proved",
+ "basis": "lean",
+ "summary": "Proved non-halting in Lean (never_halts, axioms propext and Quot.sound, compiled here). The proof is step-count free (reachability Rch), so the time laws are empirical: R(2^k) = 3*4^k-4, right gaps 3n+5 (n even), 3n+4+3*4^v2(n-1) (n odd), exact for n<=4094.",
+ "class": "Counter: 2-adic binary counter whose odd rounds replay the machine's own run (step-count free proof)",
+ "facts": [
+  {
+   "claim": "Replay lemma: `0^q ++ H`, head on a blank, state A, with `3^(2q+2)` to its right (q+1 = 2^w) reaches `0^(q+1) 2^(2q+2) ++ H` in 3x^2-x+1 steps (x = 2q+2)",
+   "kind": "theorem",
+   "support": "lean:Replay (strong induction on w)",
+   "proved": true
+  },
+  {
+   "claim": "Orbit: every counter value c is reached from the blank tape (orbit), prologue runs 8 steps",
+   "kind": "theorem",
+   "support": "lean:orbit, prologue",
+   "proved": true
+  },
+  {
+   "claim": "Right-extension gaps 3n+5 (n even), 3n+4+3*4^v2(n-1) (n>1 odd); R(2^k) = 3*4^k-4",
+   "kind": "exact-law",
+   "support": "verified n<=4094; not a Lean theorem",
+   "proved": false
+  },
+  {
+   "claim": "The halting transition (B reading 5) is never reached",
+   "kind": "theorem",
+   "support": "lean:never_halts",
+   "proved": true
+  },
+  {
+   "claim": "The history-free n-gram closed-language decider fails on this machine",
+   "kind": "negative",
+   "support": "tools/legacy/ngramcps_v0 and tests/stage2.py (n = 2..5)",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 100000000,
+  "halted": false,
+  "span": [
+   -4095,
+   4097
+  ],
+  "tool": "plain C"
+ },
+ "lean": {
+  "file": "proof/BB26_500019.lean",
+  "theorem": "never_halts",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "native_decide": false,
+  "compiled_with": "lean 4.15.0"
+ },
+ "reproduce": [
+  {
+   "cmd": "cd machines/500019/proof && lean BB26_500019.lean   (Lean 4.15.0, core only)",
+   "checks": "the Lean file compiles; #print axioms",
+   "verified": "ran 2026-11-01: exit 0, no errors, no warnings; never_halts: propext, Quot.sound"
+  },
+  {
+   "cmd": "python3 tools/leancheck.py machines/500019/proof/BB26_500019.lean 500019",
+   "checks": "delta table equals the list string, no sorry",
+   "verified": "ran 2026-11-01: OK"
+  }
+ ],
+ "open": "Optional: Lean proofs of the exact time laws.",
+ "source_docs": [
+  "project: claude/README.md",
+  "project: claude/build.py"
+ ]
+}

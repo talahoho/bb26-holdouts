@@ -1,0 +1,61 @@
+{
+ "id": 500021,
+ "string": "1RB2LA5RB4RA1LA0RA_2LB2LA3RB4LB1LA---",
+ "origin": "slice",
+ "status": "Empirical",
+ "basis": "none",
+ "summary": "No halt in 1e9 plain steps (span -918..908, width ~1.83 t^(1/3)). Conjectured exact cycle law at left-edge arrivals: C(j,k) -> C(j,k+2) in (k+2e+2)^2-2 steps (e=2^j, k odd <= 2e-1); C(j,2e+1) -> C(j+1,1) in 16e^2+12e-3 steps. Reproduces all 914 left events and 134 fresh cycles (j<=6). Not proved.",
+ "class": "Cubic bell candidate: nested doubling blocks with an exact quadratic cycle law (conjectured)",
+ "facts": [
+  {
+   "claim": "C(j,k) -> C(j,k+2) in exactly (k+2e+2)^2-2 steps (e = 2^j, k odd <= 2e-1); C(j,2e+1) -> C(j+1,1) in 16e^2+12e-3 steps",
+   "kind": "exact-law",
+   "support": "all 914 left events (t>=65) of the 1e9 run; every odd-k cycle for j<=6 (134 cycles) on fresh configurations, samples to j=8; 0 mismatches; not proved",
+   "proved": false
+  },
+  {
+   "claim": "Left-edge arrival tape (state A on a fresh blank): `2 (1 2^(2^0)) ... (1 2^(2^j)) 4^k 2`, k odd, 1<=k<=2e+1",
+   "kind": "observation",
+   "support": "same events",
+   "proved": false
+  },
+  {
+   "claim": "Width ~ 1.83 t^(1/3) (1.95 at 1e4, 1.83 at 1e9)",
+   "kind": "observation",
+   "support": "plain C",
+   "proved": false
+  },
+  {
+   "claim": "Halting needs B on a 5; 5 is written only by A2->5RB and always consumed by A5->0RA in every run",
+   "kind": "observation",
+   "support": "plain runs",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 1000000000,
+  "halted": false,
+  "span": [
+   -918,
+   908
+  ],
+  "tool": "plain C"
+ },
+ "reproduce": [
+  {
+   "cmd": "gcc -O2 -w -o /tmp/fast tools/fast.c && cd machines/500021 && /tmp/fast m.txt 1e9 ext.log && python3 scripts/macro_check.py",
+   "checks": "cycle law predicts all left-edge arrival times t>=65 in ext.log (needs ext.log in cwd; delete afterwards)",
+   "verified": "ran 2026-11-01: no halt, span [-918,908]; 914/914 left events match, no mismatches"
+  },
+  {
+   "cmd": "python3 machines/500021/scripts/offorbit.py",
+   "checks": "hand-built C(j,k) runs to next left-edge event with predicted steps/word/state; exhaustive j<=6 (path to m.txt is hardcoded, so run from repo root)",
+   "verified": "ran 2026-11-01: ALL OK; 134 cycles checked, bad = 0"
+  }
+ ],
+ "open": "Prove the cycle lemma for all j, k: nested sweep lemmas for the passes (B2R^n, (A3R A1L A4L)^n, closers), a word-level macro map on the left-edge words, then a count-free Lean reachability proof (500009/500015 templates). A bounded run proves nothing (500013 halts at 3.4e9). Halt = B reading 5.",
+ "source_docs": [
+  "project: claude/README.md",
+  "project: claude/build.py"
+ ]
+}

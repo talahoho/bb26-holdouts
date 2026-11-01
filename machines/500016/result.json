@@ -1,0 +1,50 @@
+{
+ "id": 500016,
+ "string": "1RB3RA4LB---1LB2LB_2LA2RB5RB4RB3LA1LA",
+ "origin": "slice",
+ "status": "Empirical",
+ "basis": "none",
+ "summary": "No halt in 3e10 plain steps (span -164,675..62,690). Right turning point +1 per cycle is the only exact regularity; edge-extension times fit no polynomial or exponential law. No rule, no proof.",
+ "class": "Irregular chaotic-counter bouncer: +1 per cycle right frontier, pseudo-random deep left excursions",
+ "facts": [
+  {
+   "claim": "Head sweeps to the frontier x, extends it by exactly one cell, returns to a turning point near cell 0; right turning point +1 per cycle (x = 1996..3079), cycle ~4.7x steps",
+   "kind": "observation",
+   "support": "plain C snapshots",
+   "proved": false
+  },
+  {
+   "claim": "At pseudo-random x (2027, 2065, 2073, 2263, 2484, ...) the head stays 4e4..4.9e7 steps in the left zone",
+   "kind": "observation",
+   "support": "plain C 3e10",
+   "proved": false
+  },
+  {
+   "claim": "Tape zones: left {2,4,5}, irregular middle {1,2,3,4}, period-12 right tail `121112313434`",
+   "kind": "observation",
+   "support": "snapshots at 1e6 steps",
+   "proved": false
+  },
+  {
+   "claim": "Plain C and an independent Python simulator agree cell for cell at step 20,000",
+   "kind": "observation",
+   "support": "cross-check",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 30000000000,
+  "halted": false,
+  "span": [
+   -164675,
+   62690
+  ],
+  "tool": "plain C ~2.3e8 steps/s"
+ },
+ "reproduce": [],
+ "open": "Decode the period-12 right tail and prove the inner bounce x -> x+1; characterise the excursion trigger; an accelerator to test beyond 1e12 (a late halt is not excluded: 500013 halts at 3.4e9). Halt = A reading 3.",
+ "source_docs": [
+  "project: claude/README.md",
+  "project: claude/build.py"
+ ]
+}

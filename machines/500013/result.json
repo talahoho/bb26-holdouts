@@ -1,0 +1,63 @@
+{
+ "id": 500013,
+ "string": "1RB4RB5RB4LB3RA0LA_2LB3LA---4LA0RA3LB",
+ "origin": "slice",
+ "status": "Halts",
+ "basis": "simulation",
+ "summary": "Halts after exactly 3,398,524,063 steps (state B reading 2; head 34,783; 41,897 non-zero cells; span -213..51,443). Confirmed by hashlife, three independent plain C simulators and a natively compiled run of the Lean model. A bounded run of 3e9 steps stopped 4e8 short of the halt.",
+ "class": "Drifting-window bouncer that halts",
+ "facts": [
+  {
+   "claim": "Halts after exactly 3,398,524,063 steps in state B reading 2, head 34,783, 41,897 non-zero cells, span -213..51,443",
+   "kind": "theorem",
+   "support": "three independent plain C simulators agree; hashlife 15/15 boundary exits matched; natively compiled Lean model (8.5 min); reproduced in this repo by tests/run.py --slow",
+   "proved": false
+  },
+  {
+   "claim": "No closed-form rule explains the halting time",
+   "kind": "negative",
+   "support": "no quasi-polynomial law for periods up to 3000; late right-extension gaps alternate 339 and ~242,000 with irregular deviations",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 3398524063,
+  "halted": true,
+  "span": [
+   -213,
+   51443
+  ],
+  "tool": "tools/fast.c, tools/prof.c (about 1 minute)"
+ },
+ "lean": {
+  "file": "proof/BB26_500013.lean",
+  "theorem": "halts",
+  "axioms": [
+   "Lean.ofReduceBool (native_decide)"
+  ],
+  "native_decide": true,
+  "compiled_with": "lean 4.15.0"
+ },
+ "reproduce": [
+  {
+   "cmd": "python3 tests/run.py --slow",
+   "checks": "500013 halts after exactly 3,398,524,063 steps (state B, head 34,783, span -213..51,443, 41,897 non-zero), simulators agree",
+   "verified": "ran 2026-11-01: PASS (halt at exactly 3,398,524,063 steps, simulators agree)"
+  },
+  {
+   "cmd": "python3 tools/leancheck.py machines/500013/proof/BB26_500013.lean 500013",
+   "checks": "delta equals the list string",
+   "verified": "ran 2026-11-01: OK"
+  },
+  {
+   "cmd": "cd machines/500013/proof && lean BB26_500013.lean   (about 1 hour: native_decide over 3.4e9 steps)",
+   "checks": "the in-kernel halting statement",
+   "verified": "started 2026-11-01 with a 150 s cap: parses and elaborates without error up to the evaluation; NOT run to completion"
+  }
+ ],
+ "open": "The in-kernel `native_decide` run of `halts` (about an hour in the interpreter) was started, not completed; a rule-level explanation of the halting time (none known).",
+ "source_docs": [
+  "project: claude/README.md",
+  "project: claude/build.py"
+ ]
+}

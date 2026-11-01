@@ -1,0 +1,66 @@
+{
+ "id": 500018,
+ "string": "1RB2LA---4RB3RA4LB_1LB1RA3LB4LA5RB3LB",
+ "origin": "slice",
+ "status": "Empirical",
+ "basis": "none",
+ "summary": "No halt in 1e11 plain steps (span -2..52, left edge frozen from step 28). Clean words `1 3^a 4 5^b`: phases start at a0 = 4, 10, 22, 40 and end in `4 5^b`, b = 7, 19, 37 = 3k(k+1)+1 (observed k<=3). Nearby fresh words halt (`1 4 5^b 1`, b even, in 3b+10 steps), so non-halting rests on an unproved invariant.",
+ "class": "Nested recursive counter in a very narrow tape with an arithmetic halting gate",
+ "facts": [
+  {
+   "claim": "Phase law: a0(k+1) = a0(k)+6k; phase ends in `4 5^b` with b = 3k(k+1)+1; start times 50, 542, 62,778, 145,504,278",
+   "kind": "exact-law",
+   "support": "observed for k = 1..3 (4 phases); phase 5 (b=61, a0=64) predicted, not reached (~1e13 steps)",
+   "proved": false
+  },
+  {
+   "claim": "Hand-built words `1 4 5^b 1` (a=0, c=1, state B) with even b halt in 3b+10 steps (b=2..40); (a,0) with a in {0,2} halts",
+   "kind": "observation",
+   "support": "fresh configurations, plain simulation",
+   "proved": false
+  },
+  {
+   "claim": "At every c=1 stop a+b is conserved; (0,b) -> (b+3,0) for b = 1 mod 6",
+   "kind": "observation",
+   "support": "first-return map on fresh words",
+   "proved": false
+  },
+  {
+   "claim": "Left edge frozen at -2 from step 28; 52 right extensions in 1e11 steps",
+   "kind": "observation",
+   "support": "plain C 1e11 (~10 min)",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 100000000000,
+  "halted": false,
+  "span": [
+   -2,
+   52
+  ],
+  "tool": "plain C ~1.7e8 steps/s"
+ },
+ "reproduce": [
+  {
+   "cmd": "gcc -O2 -w -o /tmp/clean machines/500018/scripts/clean.c && cd machines/500018 && /tmp/clean m.txt 3000000000 60",
+   "checks": "lists clean-word stops 1 3^a 4 5^b 1^c at right edge (phase law a0=4,10,22,40; b=7,19,37)",
+   "verified": "ran 2026-11-01: ~25 s, lists stops incl. step 145504278 a=40 b=0 c=0; no halt"
+  },
+  {
+   "cmd": "gcc -O2 -w -o /tmp/trans machines/500018/scripts/trans.c && cd machines/500018 && /tmp/trans m.txt <a> <b> <maxsteps>",
+   "checks": "first-return map from fresh clean word (c=0 start, state B); trans1 variant (start 1 3^a 4 5^b 1) was only described in SCRIPTS_500018.md as a sed edit and is not kept",
+   "verified": "ran 2026-11-01: spot checks 'trans m.txt 4 7 1e8' -> a=2 b=9 c=1 at 362 steps; '0 2' -> a=2 b=0 c=1 at 10 steps; grid not rerun"
+  },
+  {
+   "cmd": "cd machines/500018 && python3 scripts/rt.py FROM TO R|L",
+   "checks": "RLE tape at right/left turning points in a step window",
+   "verified": "ran 2026-11-01: 'rt.py 0 200 R' prints turning-point tapes"
+  }
+ ],
+ "open": "Recursion for the return leg from (10,3q); the invariant excluding the halting words (a=0, c=1, b even; (a,0) with a<=2); the phase law for all k; phase 5 needs a rule-based accelerator (~15 h of plain C). Halt = A reading 2.",
+ "source_docs": [
+  "project: claude/README.md",
+  "project: claude/build.py"
+ ]
+}

@@ -7,11 +7,11 @@
 | decider | parameters | result | secs |
 |---|---|---|---|
 | ngram | n=2 hist=0 lru=False | HALT_REACHABLE_IN_ABSTRACTION | 0.001 |
-| ngram | n=3 hist=0 lru=False | HALT_REACHABLE_IN_ABSTRACTION | 0.01 |
-| ngram | n=4 hist=0 lru=False | HALT_REACHABLE_IN_ABSTRACTION | 0.099 |
+| ngram | n=3 hist=0 lru=False | HALT_REACHABLE_IN_ABSTRACTION | 0.013 |
+| ngram | n=4 hist=0 lru=False | HALT_REACHABLE_IN_ABSTRACTION | 0.125 |
 | ngram | n=2 hist=1 lru=False | HALT_REACHABLE_IN_ABSTRACTION | 0.001 |
 | ngram | n=3 hist=1 lru=False | HALT_REACHABLE_IN_ABSTRACTION | 0.007 |
-| ngram | n=2 hist=2 lru=False | HALT_REACHABLE_IN_ABSTRACTION | 0.006 |
-| ngram | n=2 hist=12 lru=True | HALT_REACHABLE_IN_ABSTRACTION | 0.487 |
-| ngram | n=3 hist=2 lru=False | HALT_REACHABLE_IN_ABSTRACTION | 0.016 |
-| ngram | n=3 hist=12 lru=True | PROVED_NONHALT | 0.85 |
+| ngram | n=2 hist=2 lru=False | HALT_REACHABLE_IN_ABSTRACTION | 0.003 |
+| ngram | n=2 hist=12 lru=True | HALT_REACHABLE_IN_ABSTRACTION | 0.366 |
+| ngram | n=3 hist=2 lru=False | HALT_REACHABLE_IN_ABSTRACTION | 0.015 |
+| ngram | n=3 hist=12 lru=True | PROVED_NONHALT | 0.811 |

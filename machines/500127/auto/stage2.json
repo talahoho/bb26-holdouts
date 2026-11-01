@@ -4,7 +4,7 @@
  "version": "stage2-1",
  "tier": "quick",
  "verdict": "Proved",
- "secs": 0.01,
+ "secs": 0.0,
  "attempts": [
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
@@ -26,7 +26,7 @@
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
    "contexts": 664,
-   "secs": 0.01,
+   "secs": 0.013,
    "n": 3,
    "hist": 0,
    "lru": false,
@@ -43,7 +43,7 @@
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
    "contexts": 4005,
-   "secs": 0.099,
+   "secs": 0.125,
    "n": 4,
    "hist": 0,
    "lru": false,
@@ -94,7 +94,7 @@
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
    "contexts": 226,
-   "secs": 0.006,
+   "secs": 0.003,
    "n": 2,
    "hist": 2,
    "lru": false,
@@ -111,7 +111,7 @@
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
    "contexts": 12539,
-   "secs": 0.487,
+   "secs": 0.366,
    "n": 2,
    "hist": 12,
    "lru": true,
@@ -128,7 +128,7 @@
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
    "contexts": 1261,
-   "secs": 0.016,
+   "secs": 0.015,
    "n": 3,
    "hist": 2,
    "lru": false,
@@ -145,7 +145,7 @@
   {
    "result": "PROVED_NONHALT",
    "contexts": 3962,
-   "secs": 0.85,
+   "secs": 0.811,
    "n": 3,
    "hist": 12,
    "lru": true,

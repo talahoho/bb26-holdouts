@@ -2,7 +2,8 @@
 """Stage 2: deciders with certificates.
 
 usage: decide.py <id> [--tier quick|standard|deep] [--no-external] [--force] [--string S]
-       decide.py --list [--tier quick] [--jobs 2] [--out list/slice_decide_quick.tsv] [--first N]
+       decide.py --list [--tier quick] [--jobs 2] [--out list/slice_decide_quick.tsv] [--first N] [--record]
+After a run for one machine, machines/<id>/result.json is created or updated by registry.sync (a verified certificate upgrades the record).
 
 Runs a ladder of deciders from cheap to expensive on one machine and stops at the first verified proof.
   * our own n-gram CPS (plain and with per-cell history), certificates re-checked by deciders/certcheck.py: **Proved**
@@ -17,7 +18,7 @@ machine, any non-halting claim raises SOUNDNESS ALERT instead of being reported.
 import os, sys, json, gzip, time, hashlib, argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'deciders'))
-import tm, ngram_cps, certcheck, external
+import tm, ngram_cps, certcheck, external, plugins
 
 VERSION = 'stage2-1'
 CACHE = os.path.join(tm.ROOT, '.cache', 'stage2')
@@ -45,30 +46,29 @@ TIERS = {
 }
 
 
+def _gz_dump(obj, path):
+    """Deterministic gzip (mtime 0, no file name) so that re-running a decider does not change committed bytes."""
+    import io
+    with open(path, 'wb') as raw, gzip.GzipFile(filename='', mode='wb', fileobj=raw, mtime=0) as g, io.TextIOWrapper(g, encoding='utf-8') as t:
+        json.dump(obj, t)
+
+
 def _key(string, name, kw):
-    blob = json.dumps([string, name, kw, ngram_cps.VERSION, certcheck.VERSION, external.VERSION, external.LIGOCKI['commit']], sort_keys=True)
+    d = plugins.REGISTRY[name]
+    blob = json.dumps([string, name, kw, d.version, certcheck.VERSION], sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:24]
 
 
 def attempt(string, name, kw, force=False):
+    """Run one rung through the decider plug-in registry (tools/deciders/plugins.py); cached by string, decider, parameters, versions."""
+    if name not in plugins.REGISTRY:
+        raise ValueError('unknown decider %r (registered: %s)' % (name, ', '.join(plugins.REGISTRY)))
     os.makedirs(CACHE, exist_ok=True)
     p = os.path.join(CACHE, _key(string, name, kw) + '.json.gz')
     if not force and os.path.exists(p):
         d = json.load(gzip.open(p, 'rt')); d['cached'] = True
         return d
-    if name == 'ngram':
-        d = ngram_cps.decide(string, **kw)
-        if d['result'] == 'PROVED_NONHALT':
-            ok, msg, st = certcheck.check(string, d['cert'])
-            d['check'] = {'ok': ok, 'msg': msg}
-            if not ok:
-                d['result'] = 'CERTIFICATE_REJECTED'
-    elif name == 'ligocki_cps':
-        d = external.run_cps(string, **kw)
-    elif name == 'ligocki_ctl':
-        d = external.run_ctl(string, **kw)
-    else:
-        raise ValueError(name)
+    d = plugins.REGISTRY[name].run(string, **kw)
     d['decider'] = name; d['params'] = kw
     json.dump(d, gzip.open(p, 'wt'))
     d['cached'] = False
@@ -128,7 +128,7 @@ def run(mid, tier='quick', use_external=True, force=False, string=None, write=Tr
         ad = os.path.join(mdir, 'auto'); os.makedirs(ad, exist_ok=True)
         if r['cert'] is not None:
             cf = 'cert_ngram_cps.json.gz'
-            json.dump(r['cert'], gzip.open(os.path.join(ad, cf), 'wt'))
+            _gz_dump(r['cert'], os.path.join(ad, cf))
             out['cert_file'] = cf
         json.dump(out, open(os.path.join(ad, 'stage2.json'), 'w'), indent=1)
         with open(os.path.join(ad, 'stage2.md'), 'w') as f:
@@ -159,6 +159,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=2)
     ap.add_argument('--out')
     ap.add_argument('--first', type=int, default=0)
+    ap.add_argument('--record', action='store_true', help='with --list: write stage2 files and update result.json for every decided machine and every machine that already has a record')
     a = ap.parse_args()
     if a.list:
         from multiprocessing import Pool
@@ -173,12 +174,22 @@ def main():
         print(dict(Counter(r['verdict'] for r in rows)), 'total %.0f s' % sum(r['secs'] for r in rows))
         for r in rows:
             if r['verdict'] != 'Undecided': print(r)
+        if a.record:
+            import registry
+            for r in rows:
+                has = os.path.exists(os.path.join(tm.ROOT, 'machines', str(r['id']), 'result.json'))
+                if r['verdict'] in ('Proved', 'Claimed (external, unverified)') or has:
+                    run(r['id'], a.tier, not a.no_external)           # cached: instant
+                    print('record', r['id'], registry.sync(r['id']))
         return
     if a.id is None and not a.string:
         ap.error('machine id required')
     mid = a.id if a.id is not None else 0
     o = run(mid, a.tier, not a.no_external, a.force, a.string, write=a.string is None)
     print(o['verdict'], '|', o['text'])
+    if a.string is None:
+        import registry
+        print('record:', registry.sync(mid))
 
 
 if __name__ == '__main__':

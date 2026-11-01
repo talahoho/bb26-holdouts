@@ -122,6 +122,9 @@ def main():
     if a.decide:
         import decide
         s2 = decide.run(a.id, a.decide, string=a.string)
+        if a.string is None:
+            import registry
+            md += '\nRecord: %s\n' % registry.sync(a.id)
         md += '\n## Stage 2: deciders (tier %s)\n\n**%s.** %s\n\nDetails: `stage2.md`.\n' % (a.decide, s2['verdict'], s2['text'])
     p = os.path.join(tm.ROOT, 'machines', str(a.id), 'auto', 'profile.md')
     open(p, 'w').write(md)

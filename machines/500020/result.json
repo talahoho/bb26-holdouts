@@ -1,0 +1,83 @@
+{
+ "id": 500020,
+ "string": "1RB3RB------3RB0LB_2LA5RB1LB4RB5LA1LA",
+ "origin": "slice",
+ "status": "Proved",
+ "basis": "lean",
+ "summary": "Proved non-halting in Lean (never_halts, axioms propext and Quot.sound, compiled here). Word-level macro map with four rules Ra..Rd (exactly 2M+4 steps each), round j+1 is a 4-fold lift of round j, wrap 4j+19 steps. Extension-time closed forms are empirical (exact on 35 events). No halt in 6e10 plain steps (span -17..18).",
+ "class": "Counter with logarithmic width: base-4 counter whose rounds are 4-fold block lifts",
+ "facts": [
+  {
+   "claim": "Rules Ra..Rd cost exactly 2M+4 steps (M = leading run of ones), proved for all run lengths",
+   "kind": "theorem",
+   "support": "lean:Ra, Rb, Rc, Rd",
+   "proved": true
+  },
+  {
+   "claim": "Wrap from `2 1^(2j+2)` to the next round start `2 2 (10)^(j+1) 2` takes exactly 4j+19 steps",
+   "kind": "theorem",
+   "support": "lean:Wrap",
+   "proved": true
+  },
+  {
+   "claim": "Round j goes from `22 (10)^j 2` to `2 1^(2j+2)`; round j+1 is a 4-fold block lift of round j",
+   "kind": "theorem",
+   "support": "lean:Block, Lift, Round",
+   "proved": true
+  },
+  {
+   "claim": "R(k) = (2*4^k-3k-8)/3 (k>=2), L(-j) = (8*4^j+3j-8)/3 (j>=1), times x4 per extension",
+   "kind": "exact-law",
+   "support": "exact on 35 extension events to 6e10 steps; not Lean theorems",
+   "proved": false
+  },
+  {
+   "claim": "The halting transitions (A reading 2, A reading 3) are never reached",
+   "kind": "theorem",
+   "support": "lean:never_halts",
+   "proved": true
+  },
+  {
+   "claim": "Plain n-gram closed position set (no history) is inconclusive for n = 2..10",
+   "kind": "negative",
+   "support": "legacy tool; our tests/stage2.py n=2..5",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 60000000000,
+  "halted": false,
+  "span": [
+   -17,
+   18
+  ],
+  "tool": "plain C (~5 min)"
+ },
+ "lean": {
+  "file": "proof/BB26_500020.lean",
+  "theorem": "never_halts",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "native_decide": false,
+  "compiled_with": "lean 4.15.0"
+ },
+ "reproduce": [
+  {
+   "cmd": "cd machines/500020/proof && lean BB26_500020.lean   (Lean 4.15.0, core only)",
+   "checks": "the Lean file compiles; #print axioms",
+   "verified": "ran 2026-11-01: exit 0, no errors, no warnings; never_halts: propext, Quot.sound"
+  },
+  {
+   "cmd": "python3 tools/leancheck.py machines/500020/proof/BB26_500020.lean 500020",
+   "checks": "delta table equals the list string, no sorry",
+   "verified": "ran 2026-11-01: OK"
+  }
+ ],
+ "open": "Optional: Lean proofs of the extension-time closed forms.",
+ "source_docs": [
+  "project: claude/README.md",
+  "project: claude/build.py"
+ ]
+}

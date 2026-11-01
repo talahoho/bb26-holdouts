@@ -1,0 +1,46 @@
+{
+  "id": 500000,
+  "string": "1RB4RA4RB4RB3LA2LA_2LB3LA5LA0RA2LB---",
+  "origin": "slice",
+  "status": "Proved",
+  "basis": "lean-missing",
+  "summary": "Claimed PROVED non-halting in Lean (`not_halts`, exact timed version, no sorry) for a doubly-exponential nested counter; the Lean source is NOT stored in the project, so it cannot be reproduced here. Stages j_s=2^(s+1)-1, ns(1..4)=10, 179, 43872, 2863355413.",
+  "class": "Nested counter, doubly exponential, Hanoi-type recursion",
+  "facts": [
+    {
+      "claim": "Machine never halts (theorem not_halts)",
+      "kind": "theorem",
+      "support": "Lean proof claimed in README/build.py (BB26_500000_timed.lean and untimed BB26_500000.lean); sources not stored here",
+      "proved": true
+    },
+    {
+      "claim": "Stage j_s = 2^(s+1)-1 and total time ns(s+1) = ns(s) + Tst(2^(s+1)-1)",
+      "kind": "exact-law",
+      "support": "timed Lean version claimed in README; source not stored",
+      "proved": true
+    },
+    {
+      "claim": "3*Tst(r+1)+11 = 32*4^r + 3r",
+      "kind": "exact-law",
+      "support": "timed Lean version claimed in README; source not stored",
+      "proved": true
+    },
+    {
+      "claim": "ns(1..4) = 10, 179, 43872, 2863355413",
+      "kind": "observation",
+      "support": "big-integer accelerator accel.py (not stored); region lemmas validated on random contexts with ops.py",
+      "proved": false
+    }
+  ],
+  "runs": {
+    "max_steps": 2863355413,
+    "halted": false,
+    "tool": "accel.py big-integer accelerator (not stored)"
+  },
+  "reproduce": [],
+  "open": "The Lean proof is claimed but its source is not stored in the project; it is not reproducible or checkable here. The original scripts and Lean files for this machine are not stored (they were never saved to the project).",
+  "source_docs": [
+    "project: claude/README.md",
+    "project: claude/build.py"
+  ]
+}

@@ -5,7 +5,7 @@
 """
 import os, sys, json, tempfile, shutil, traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'tools')); sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..', 'tools')); sys.path.insert(0, os.path.join(HERE, '..', 'tools', 'deciders')); sys.path.insert(0, HERE)
 import tm, intake, profile, laws
 from known import *
 
@@ -156,9 +156,15 @@ def stage2_group():
     stage2.stage2_tests(check)
 
 
+def stage3_group():
+    import registry_tests, deciders_contract
+    registry_tests.registry_tests(check)
+    deciders_contract.contract_tests(check)
+
+
 if __name__ == '__main__':
     args = sys.argv[1:]
-    groups = [stage0_tests, law_tests, negative_tests, stage2_group] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
+    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage3_group] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
     for g in groups:
         try:
             g()

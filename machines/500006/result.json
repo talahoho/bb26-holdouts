@@ -1,0 +1,34 @@
+{
+ "id": 500006,
+ "string": "1RB3LB5LA5LB2RA3RA_2LA2LB4RB1RA0LB---",
+ "origin": "slice",
+ "status": "Empirical",
+ "basis": "none",
+ "summary": "No halt in 9.6e11 steps (validated sweep-skipping accelerator, not stored). Width ~ sqrt(n/2); right edge reaches p at n ~ 2p^2 with deviations ~4 p log2 p. No exact law, no proof.",
+ "class": "Bouncer with a nested counter (quadratic growth)",
+ "facts": [
+  {
+   "claim": "Width ~ sqrt(n/2); right edge at p when n ~ 2p^2 +/- 4 p log2 p",
+   "kind": "observation",
+   "support": "plain C to 3e9; accelerator to 9.6e11 validated at 6 checkpoints (accelerator not stored)",
+   "proved": false
+  },
+  {
+   "claim": "At left-end visits the tape is `1 [markers] (35)^m 5 2`, m grows by 2 per visit; marker list follows a triangular (Cantor-order) pattern with defects acting as a nested counter",
+   "kind": "observation",
+   "support": "snapshots (scripts not stored)",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 960000000000,
+  "halted": false,
+  "tool": "sweep-skipping macro machine (not stored); plain C 3e9"
+ },
+ "reproduce": [],
+ "open": "Exact sweep rules for the periodic regions and the prefix counter; any proof. Halt = B reading 5. Sources of the accelerator and scripts are not stored.",
+ "source_docs": [
+  "project: claude/README.md",
+  "project: claude/build.py"
+ ]
+}
