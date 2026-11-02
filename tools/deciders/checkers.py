@@ -1,0 +1,37 @@
+"""Dispatch a certificate to its independent checker by `kind`.  Every checker is a separate module that shares no code
+with the corresponding search (see each module's docstring for the soundness argument).
+
+    check(string, cert) -> (ok, message, stats, checker_version)
+"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import certcheck, block_cps_check, repwl_check, far_check
+
+CHECKERS = {'ngram_cps': certcheck, 'block_cps': block_cps_check, 'repwl': repwl_check, 'far': far_check}
+VERSION = '+'.join(m.VERSION for m in CHECKERS.values())
+
+
+def check(string, cert):
+    mod = CHECKERS.get(cert.get('kind')) if isinstance(cert, dict) else None
+    if mod is None:
+        return False, 'unknown certificate kind %r' % (cert.get('kind') if isinstance(cert, dict) else cert,), {}, None
+    ok, msg, st = mod.check(string, cert)
+    return ok, msg, st, mod.VERSION
+
+
+CHECKER_FILE = {'ngram_cps': 'tools/deciders/certcheck.py', 'block_cps': 'tools/deciders/block_cps_check.py',
+                'repwl': 'tools/deciders/repwl_check.py', 'far': 'tools/deciders/far_check.py'}
+
+
+def describe(cert):
+    """One-line description of a certificate for notes (what kind, which parameters)."""
+    k = cert['kind']
+    if k == 'ngram_cps':
+        return 'n-gram closed position set (n=%s, history=%s%s)' % (cert['n'], cert['hist'], ' LRU' if cert['lru'] else '')
+    if k == 'block_cps':
+        return 'block n-gram closed position set (block size b=%s, n=%s)' % (cert['b'], cert['n'])
+    if k == 'repwl':
+        return 'repeated word list (block size b=%s, longest word %s, fold after %s copies, %d configs)' % (cert['b'], cert['Lmax'], cert['m'], len(cert['configs']))
+    if k == 'far':
+        return 'finite automata reduction (%d states, %s, %s)' % (cert['d'], 'one automaton for the whole tape' if cert.get('shared') else 'separate left/right automata', 'deterministic' if cert.get('det') else 'nondeterministic')
+    return k

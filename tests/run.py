@@ -156,6 +156,11 @@ def stage2_group():
     stage2.stage2_tests(check)
 
 
+def stage2b_group():
+    import stage2b
+    stage2b.stage2b_tests(check)
+
+
 def stage3_group():
     import registry_tests, deciders_contract
     registry_tests.registry_tests(check)
@@ -164,7 +169,7 @@ def stage3_group():
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage3_group] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
+    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage2b_group, stage3_group] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
     for g in groups:
         try:
             g()

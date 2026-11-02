@@ -12,7 +12,7 @@ explicitly marked `lean-missing` (claimed in the old project notes, source not a
 import os, re, sys, json, gzip, glob, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'deciders'))
-import tm, certcheck, leancheck
+import tm, certcheck, checkers, leancheck
 
 ROOT = tm.ROOT
 STATUS = ['Proved', 'Conditional', 'Partial formal', 'Empirical', 'Bounded', 'Halts', 'Profile only']
@@ -96,8 +96,8 @@ def validate_one(mid, r):
             cf = os.path.join(mdir(mid), 'auto', s2.get('cert_file', 'cert_ngram_cps.json.gz'))
             if not os.path.exists(cf): e('stage2 Proved but certificate file missing')
             else:
-                ok, msg, _ = certcheck.check(r['string'], _load_cert(cf))
-                if not ok: e('certificate rejected by certcheck: ' + msg)
+                ok, msg, _, _ = checkers.check(r['string'], _load_cert(cf))
+                if not ok: e('certificate rejected by its checker: ' + msg)
         if ba == 'certificate' and s2.get('verdict') != 'Proved': e('basis certificate but stage2.json is not Proved')
     elif ba == 'certificate': e('basis certificate but no auto/stage2.json')
     return E
@@ -206,12 +206,13 @@ def sync(mid):
     msg = []
     if verdict == 'Proved':
         cf = os.path.join(mdir(mid), 'auto', s2.get('cert_file', 'cert_ngram_cps.json.gz'))
-        ok, cmsg, st = certcheck.check(string, _load_cert(cf))
+        cert = _load_cert(cf)
+        ok, cmsg, st, cver = checkers.check(string, cert)
         if not ok: raise RuntimeError('SOUNDNESS ALERT: stored certificate rejected: ' + cmsg)
-        blk.update({'decider': last.get('decider'), 'params': last.get('params'), 'cert_file': 'auto/' + os.path.basename(cf), 'checked_by': certcheck.VERSION})
-        claim = 'Never halts: n-gram closed position set certificate (n=%s, history=%s%s) accepted by tools/deciders/certcheck.py' % (last.get('n'), last.get('hist'), ' LRU' if last.get('lru') else '')
-        if not any(f['claim'].startswith('Never halts: n-gram') for f in r['facts']):
-            r['facts'].append({'claim': claim, 'kind': 'theorem', 'support': 'certificate re-checked by %s; independent code but same author as the search; not a Lean proof' % certcheck.VERSION, 'proved': True})
+        blk.update({'decider': last.get('decider'), 'params': last.get('params'), 'cert_file': 'auto/' + os.path.basename(cf), 'checked_by': cver})
+        claim = 'Never halts: %s certificate accepted by its independent checker (%s)' % (checkers.describe(cert), checkers.CHECKER_FILE[cert['kind']])
+        if not any(f['claim'] == claim for f in r['facts']):
+            r['facts'].append({'claim': claim, 'kind': 'theorem', 'support': 'certificate re-checked by %s; independent code but same author as the search; not a Lean proof' % cver, 'proved': True})
         if r['status'] != 'Proved' or r['basis'] in ('none', 'lean-missing'):
             r.setdefault('status_history', []).append({'date': today, 'from': '%s/%s' % (r['status'], r['basis']), 'to': 'Proved/certificate', 'why': 'stage 2 certificate verified'})
             r['status'] = 'Proved'

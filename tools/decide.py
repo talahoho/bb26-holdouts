@@ -18,7 +18,7 @@ machine, any non-halting claim raises SOUNDNESS ALERT instead of being reported.
 import os, sys, json, gzip, time, hashlib, argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'deciders'))
-import tm, ngram_cps, certcheck, external, plugins
+import tm, ngram_cps, certcheck, checkers, external, plugins
 
 VERSION = 'stage2-1'
 CACHE = os.path.join(tm.ROOT, '.cache', 'stage2')
@@ -30,17 +30,32 @@ def _ng(n, hist=0, lru=False, secs=20, max_ctx=200_000):
 def _cps(**kw):
     return ('ligocki_cps', kw)
 
+def _rw(b, Lmax, m, secs=10, max_configs=20_000, max_half=40):
+    return ('repwl', dict(b=b, Lmax=Lmax, m=m, secs=secs, max_configs=max_configs, max_half=max_half))
+
+def _bc(b, n, secs=10, max_ctx=100_000):
+    return ('block_cps', dict(b=b, n=n, secs=secs, max_ctx=max_ctx))
+
+def _far(d, shared=False, det=False, conflicts=20_000):
+    return ('far', dict(d=d, shared=shared, det=det, conflicts=conflicts))
+
 def _ctl(kind, cutoff, block, offset, secs=60):
     return ('ligocki_ctl', dict(kind=kind, cutoff=cutoff, block_size=block, offset=offset, secs=secs))
 
 _CTLS = [_ctl(k, c, b, o) for (c, b, o) in ((100, 1, 0), (200, 2, 0), (200, 2, 1)) for k in (1, 2, 3, 4)]
 
 TIERS = {
-    'quick': [_ng(2), _ng(3), _ng(4), _ng(2, 1), _ng(3, 1), _ng(2, 2), _ng(2, 12, True), _ng(3, 2), _ng(3, 12, True)],
+    # rung order = expected cost; measured on the whole list (docs/DECIDERS.md, list/catalogue_grid.tsv).  New rungs come after the n-gram ones.
+    'quick': [_ng(2), _ng(3), _ng(4), _ng(2, 1), _ng(3, 1), _ng(2, 2), _ng(2, 12, True), _ng(3, 2), _ng(3, 12, True),
+              _far(2), _far(3), _bc(2, 3), _rw(1, 3, 3), _rw(2, 3, 3)],
     'standard': [_ng(2), _ng(3), _ng(4), _ng(5, secs=60, max_ctx=400_000), _ng(2, 1), _ng(3, 1), _ng(2, 2), _ng(2, 12, True), _ng(3, 2), _ng(3, 12, True),
+                 _far(2), _far(3), _far(4, conflicts=50_000), _far(5, conflicts=50_000), _far(5, shared=True, conflicts=50_000),
+                 _bc(2, 3), _bc(3, 3), _bc(4, 3), _bc(5, 2), _rw(1, 3, 3), _rw(2, 3, 3), _rw(3, 4, 3), _rw(4, 3, 3),
                  _ng(4, 1, secs=60, max_ctx=400_000), _ng(4, 12, True, secs=60, max_ctx=400_000), _ng(3, 3), _ng(5, 1, secs=120, max_ctx=800_000),
                  _cps(max_block=6, secs=60), _cps(max_block=6, lru=True, secs=120), _cps(max_block=4, fixed_history=2, secs=120)] + _CTLS,
     'deep': [_ng(n, h, l, secs=600, max_ctx=3_000_000) for n, h, l in ((5, 0, False), (6, 0, False), (4, 2, False), (4, 12, True), (5, 12, True), (6, 1, False))]
+            + [_far(d, shared=sh, conflicts=500_000) for d, sh in ((4, False), (5, False), (6, False), (5, True), (6, True))]
+            + [_bc(4, 4, secs=300, max_ctx=2_000_000), _bc(5, 3, secs=300, max_ctx=2_000_000), _bc(6, 2, secs=300, max_ctx=2_000_000), _rw(3, 6, 4, secs=300, max_configs=500_000, max_half=80)]
             + [_cps(max_block=10, secs=600), _cps(max_block=10, lru=True, secs=1200), _cps(max_block=8, fixed_history=3, secs=1200)]
             + [_ctl(k, c, b, o, secs=300) for (c, b, o) in ((500, 3, 0), (500, 4, 0), (1000, 4, 1)) for k in (1, 2, 3, 4)],
 }
@@ -55,7 +70,7 @@ def _gz_dump(obj, path):
 
 def _key(string, name, kw):
     d = plugins.REGISTRY[name]
-    blob = json.dumps([string, name, kw, d.version, certcheck.VERSION], sort_keys=True)
+    blob = json.dumps([string, name, kw, d.version, checkers.VERSION], sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:24]
 
 
@@ -80,7 +95,14 @@ def ladder(string, tier='quick', use_external=True, force=False, stage1_halted=F
     attempts = []
     verdict = None; cert = None; claim = None
     for name, kw in TIERS[tier]:
-        if name != 'ngram' and not use_external:
+        dec = plugins.REGISTRY[name]
+        if dec.kind == 'claim' and not use_external:
+            continue
+        ok, why = dec.available()
+        if not ok:
+            rec = {'decider': name, 'params': kw, 'result': 'UNAVAILABLE', 'reason': why}
+            attempts.append(rec)
+            if log: log(rec)
             continue
         d = attempt(string, name, kw, force)
         cert_d = d.pop('cert', None)
@@ -104,8 +126,8 @@ def ladder(string, tier='quick', use_external=True, force=False, stage1_halted=F
 def describe(r, tier):
     if r['verdict'] == 'Proved':
         a = r['attempts'][-1]
-        return 'Proved non-halting by n-gram CPS (n=%d, history=%s%s); certificate re-checked independently: %s' % (
-            a['n'], a['hist'], ' LRU' if a['lru'] else '', a['check']['msg'])
+        return 'Proved non-halting by %s %s; certificate re-checked independently: %s' % (
+            a['decider'], ' '.join('%s=%s' % kv for kv in a['params'].items() if kv[0] not in ('secs', 'max_ctx', 'max_configs', 'max_half', 'conflicts')), a['check']['msg'])
     if r['verdict'].startswith('Claimed'):
         return 'External decider claims non-halting (%s %s). Not verified by our checker, so NOT Proved.' % (r['claim']['decider'], r['claim']['argv'])
     last = r['attempts'][-1] if r['attempts'] else None
@@ -127,15 +149,15 @@ def run(mid, tier='quick', use_external=True, force=False, string=None, write=Tr
     if write:
         ad = os.path.join(mdir, 'auto'); os.makedirs(ad, exist_ok=True)
         if r['cert'] is not None:
-            cf = 'cert_ngram_cps.json.gz'
+            cf = 'cert_%s.json.gz' % r['cert']['kind']
             _gz_dump(r['cert'], os.path.join(ad, cf))
             out['cert_file'] = cf
         json.dump(out, open(os.path.join(ad, 'stage2.json'), 'w'), indent=1)
         with open(os.path.join(ad, 'stage2.md'), 'w') as f:
             f.write('# Stage 2 (deciders): machine %s\n\n`%s`\n\n**%s.** %s\n\n| decider | parameters | result | secs |\n|---|---|---|---|\n' % (mid, s, r['verdict'], out['text']))
             for a in r['attempts']:
-                pr = ' '.join('%s=%s' % kv for kv in a['params'].items() if kv[0] not in ('secs', 'max_ctx'))
-                f.write('| %s | %s | %s | %s |\n' % (a['decider'], pr, a['result'], a.get('secs', '')))
+                pr = ' '.join('%s=%s' % kv for kv in a['params'].items() if kv[0] not in ('secs', 'max_ctx', 'max_configs', 'max_half', 'conflicts'))
+                f.write('| %s | %s | %s | %s |\n' % (a['decider'], pr, a['result'], a.get('secs', a.get('reason', ''))))
     return out
 
 

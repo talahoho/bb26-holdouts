@@ -15,13 +15,15 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import tm, ngram_cps, certcheck, external
+import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
 CTL_POSITIVE = '0RB0LB3LA3RA4RB4LB_3LA2RB4LA5RB5LB2RA'      # a random machine on which Ligocki CTL1 (100, 1, 0) succeeds in 0.15 s
 HALT_AT_ONCE = '------------------_------------------'        # halts at step 0
 HALT_AFTER_TWO = '1RB---------------_1LA---------------'      # halts at step 2 (A reads the 1 it wrote)
+REPWL_POSITIVE = '2LB3LB1LB2RA1LB4LA_1LA4RA5LA0RB1LA4LA'      # a random non-halting machine; RepWL (b=1, L=3, m=3) closes with 8 configs
+
 
 
 class Case:
@@ -97,7 +99,94 @@ class LigockiCTL(Decider):
                 Case('machine halting after 2 steps is not claimed (CTL1)', HALT_AFTER_TWO, dict(kind=1, cutoff=100, block_size=1, offset=0, secs=30), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), LigockiCPS(), LigockiCTL())}
+def _prove_and_check(mod, string, kw):
+    """Run a search module; a certificate is always re-checked by the independent checker before it is reported."""
+    d = mod.decide(string, **kw)
+    if d['result'] == 'PROVED_NONHALT':
+        ok, msg, st, ver = checkers.check(string, d['cert'])
+        d['check'] = {'ok': ok, 'msg': msg, 'checker': ver}
+        if not ok:
+            d['result'] = 'CERTIFICATE_REJECTED'
+    return d
+
+
+class _CertDecider(Decider):
+    """Shared plumbing for the new proof deciders: run, check through checkers.check, standard corruption helpers."""
+    kind = 'proof'
+    def check(self, string, cert):
+        ok, msg, _, _ = checkers.check(string, cert)
+        return ok, msg
+
+
+class RepWL(_CertDecider):
+    name = 'repwl'; version = repwl.VERSION + '+' + checkers.CHECKERS['repwl'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(repwl, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        c = copy.deepcopy(cert); c['configs'] = [x for x in c['configs'] if not (x[0] == 0 and x[1] == 0 and x[2] == [] and x[3] == [])]; out.append(('start config removed', c))
+        c = copy.deepcopy(cert); c['configs'] = c['configs'][:1] if len(c['configs']) > 1 else c['configs'] + [[1, 0, [], []]]; out.append(('configs truncated / bogus config added', c))
+        c = copy.deepcopy(cert); c['m'] += 1; out.append(('m changed (normal forms no longer match)', c))
+        c = copy.deepcopy(cert); c['blocks'] = c['blocks'][:1]; out.append(('block table truncated', c))
+        return out
+    def selftests(self):
+        return [Case('right-mover is proved (b=1)', RIGHT_MOVER, dict(b=1, Lmax=2, m=2, secs=5), 'prove'),
+                Case('a random machine with an 8-config closed word list is proved (b=1)', REPWL_POSITIVE, dict(b=1, Lmax=3, m=3, secs=5), 'prove'),
+                Case('right-mover is proved (b=2)', RIGHT_MOVER, dict(b=2, Lmax=3, m=3, secs=5), 'prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=1, Lmax=2, m=2, secs=5), 'not_prove'),
+                Case('machine halting after 2 steps is not proved (b=2)', HALT_AFTER_TWO, dict(b=2, Lmax=2, m=2, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, Lmax=3, m=3, secs=5, max_configs=5000), 'not_prove')]
+
+
+class BlockCPS(_CertDecider):
+    name = 'block_cps'; version = block_cps.VERSION + '+' + checkers.CHECKERS['block_cps'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(block_cps, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        c = copy.deepcopy(cert); c['n'] += 1; out.append(('wrong n', c))
+        c = copy.deepcopy(cert); c['blocks'] = c['blocks'][:1]; out.append(('truncated block table', c))
+        c = copy.deepcopy(cert); c['SL'] = [g for g in c['SL'] if any(g)]; c['SR'] = [g for g in c['SR'] if any(g)]; out.append(('no blank n-gram', c))
+        c = copy.deepcopy(cert); c['b'] = c['b'] + 1; out.append(('wrong block size', c))
+        return out
+    def selftests(self):
+        return [Case('right-mover is proved (b=1, n=2)', RIGHT_MOVER, dict(b=1, n=2, secs=5), 'prove'),
+                Case('list machine 500281 is proved (b=4, n=3)', tm.from_list(500281), dict(b=4, n=3, secs=20), 'prove'),
+                Case('500281 is not proved by plain n=2 blocks of 1 (blocks are needed)', tm.from_list(500281), dict(b=1, n=2, secs=5), 'not_prove'),
+                Case('right-mover is proved (b=3, n=2)', RIGHT_MOVER, dict(b=3, n=2, secs=5), 'prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=2, n=2, secs=5), 'not_prove'),
+                Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(b=2, n=3, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, n=3, secs=5, max_ctx=50000), 'not_prove')]
+
+
+class FAR(_CertDecider):
+    name = 'far'; version = far.VERSION + '+' + checkers.CHECKERS['far'].VERSION
+    def available(self):
+        return far.available()
+    def run(self, string, **kw):
+        return _prove_and_check(far, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        c = copy.deepcopy(cert); c['alpha'] = [0] * len(c['alpha']); out.append(('alpha zeroed (start weight 0)', c))
+        c = copy.deepcopy(cert); c['beta'] = [0] * len(c['beta']); out.append(('beta zeroed (start weight 0)', c))
+        c = copy.deepcopy(cert); c['B'][0][0] = [[0] * len(r) for r in c['B'][0][0]]; out.append(('start-cell matrix zeroed', c))
+        c = copy.deepcopy(cert); d = c['d']; c['L'][0] = c['L'][0][:-1] if d > 1 else [[0]]; out.append(('malformed matrix shape' if d > 1 else 'blank matrix zeroed', c))
+        T = tm.parse(string); w, dr, q2 = T[(0, 0)]
+        c = copy.deepcopy(cert); key = 'L' if dr == 1 else 'R'; c[key][w] = [[0] * len(r) for r in c[key][w]]; out.append(('matrix of the symbol written at the start zeroed', c))
+        return out
+    def selftests(self):
+        return [Case('right-mover is proved (d=1 shared)', RIGHT_MOVER, dict(d=1, shared=True, conflicts=20000), 'prove'),
+                Case('list machine 500228 is proved (d=2 separate automata)', tm.from_list(500228), dict(d=2, shared=False, conflicts=20000), 'prove'),
+                Case('list machine 500001 is proved (d=3 separate automata)', tm.from_list(500001), dict(d=3, shared=False, conflicts=20000), 'prove'),
+                Case('500001 is not proved by deterministic automata with 3 states', tm.from_list(500001), dict(d=3, shared=False, det=True, conflicts=20000), 'not_prove'),
+                Case('right-mover is proved (d=2 separate automata)', RIGHT_MOVER, dict(d=2, shared=False, conflicts=20000), 'prove'),
+                Case('right-mover is proved (d=2 deterministic)', RIGHT_MOVER, dict(d=2, shared=False, det=True, conflicts=20000), 'prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(d=2, conflicts=20000), 'not_prove'),
+                Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(d=3, conflicts=20000), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(d=3, conflicts=20000), 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), BlockCPS(), FAR(), LigockiCPS(), LigockiCTL())}
 
 
 def positive(result):
