@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref
+import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -186,7 +186,46 @@ class FAR(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(d=3, conflicts=20000), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), BlockCPS(), FAR(), LigockiCPS(), LigockiCTL())}
+BOUNCER_A = '3LB1LB4LB2RB0RA0RA_5RA1RA0LB4RB2LB3LA'    # random non-halting bouncer, one growing block of 4 cells plus literals; proved at budget 200000
+BOUNCER_B = '2LB---2RB3RB4LA1RA_1RA2RB2LB5LA5RB1LB'    # random non-halting bouncer, one growing block of 1 cell
+
+
+class Bouncer(_CertDecider):
+    name = 'bouncer'; version = bouncer.VERSION + '+' + checkers.CHECKERS['bouncer'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(bouncer, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        c = copy.deepcopy(cert); c['T0'] += 1; out.append(('base step T0 shifted', c))
+        c = copy.deepcopy(cert); c['n0'] += 1; out.append(('n0 shifted (S(n0) no longer the tape at T0)', c))
+        c = copy.deepcopy(cert); c['mirror'] = not c['mirror']; out.append(('mirror flipped', c))
+        c = copy.deepcopy(cert); c['q'] = 1 - c['q']; out.append(('state flipped', c))
+        c = copy.deepcopy(cert)
+        for half in ('L', 'R'):
+            for x in c[half]:
+                if isinstance(x, dict): x['a'] = -1; break
+            else: continue
+            break
+        out.append(('negative growth rate', c))
+        c = copy.deepcopy(cert)
+        for half in ('L', 'R'):
+            for x in c[half]:
+                if isinstance(x, dict): x['b'] += 1; break
+            else: continue
+            break
+        out.append(('block exponent offset changed', c))
+        c = copy.deepcopy(cert); c['R'] = c['R'] + [1]; out.append(('extra literal cell appended', c))
+        return out
+    def selftests(self):
+        return [Case('random bouncer A is proved (budget 200000)', BOUNCER_A, dict(budget=200_000, secs=20), 'prove'),
+                Case('random bouncer B is proved (budget 200000)', BOUNCER_B, dict(budget=200_000, secs=20), 'prove'),
+                Case('right-mover is proved', RIGHT_MOVER, dict(budget=20_000, secs=10), 'prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(budget=20_000, secs=5), 'not_prove'),
+                Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(budget=20_000, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(budget=200_000, secs=10), 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), BlockCPS(), FAR(), Bouncer(), LigockiCPS(), LigockiCTL())}
 
 
 def positive(result):

@@ -44,7 +44,11 @@ def _deepfar():
     return [('far d=%d split nfa conflicts=150000' % d, 'far', dict(d=d, shared=False, det=False, conflicts=150_000)) for d in (4,)]
 
 
-SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar}
+def _bouncer():
+    return [('bouncer budget=%d' % b, 'bouncer', dict(budget=b, secs=60)) for b in (300_000, 1_500_000)]
+
+
+SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar, 'bouncer': _bouncer}
 
 
 def machines(src, first):

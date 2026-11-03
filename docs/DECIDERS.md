@@ -97,6 +97,19 @@ Measured by `python3 tools/catalogue.py run --set grid --src list` (every rung s
 * **RepWL (our variant, cell or block level)**: no list machine. On the seeded random corpus it proves about as many machines as the others, so the code works; the list machines simply do not close under the normal form used here (halves exceed the cap or a halting block becomes reachable). Not a verdict on the method: see "still to implement".
 * The n-gram CPS rungs already in the ladder decided only 500127. The new families decide machines that n-gram CPS cannot (all but 500127 among the 20).
 
+## Bouncer decider (stage 2c)
+
+`python3 tools/deciders/bouncer.py <id> [--budget STEPS]`, tier `bouncer` (also the last non-CTL rung of `standard` and in `deep`). Sweep: `python3 tools/catalogue.py run --set bouncer --out list/catalogue_bouncer.tsv`.
+
+**Result on the list: 0 of 501 proved** (budgets 300,000 and 1,500,000 steps, mirror image tried too; 226 s for both). 117 machines yield a consistent family S(n) from the trajectory, but in every one the symbolic step is rejected by the checker: the sweeps cross growing blocks whose cells run their own inner transfer loops (77 of 112 block traversals exit by the near end), and the checker's chain rule needs one copy to be crossed in one pass. So the decider as built does **not** decide holdout or near-holdout machines. It is sound and decides simple bouncers (random machines: one growing block with literal ends), but every such machine tried (4 with 7 to 24 symbolic steps) was already decided by n-gram CPS in the standard tier.
+
+How it works (no published k-symbol decider of this kind was found; the BB(5) bouncers are Rust and 2-symbol):
+1. Simulate and record every moment the head reaches a new leftmost cell: state, step, tape to its right.
+2. For strides 1,2,3,4,6,8,12,24 cut each recorded tape into literal cells and maximal periodic runs u^e (period <= 12); find the longest recent window with identical shape whose exponents grow affinely. That gives a family S(n) = literals and blocks w^(a*n+b).
+3. The checker proves "S(n0) is reached at step T0" by concrete simulation, and "S(n) reaches S(n+1) for all n >= n0" by symbolic simulation on S(n): a whole block (or a group of g copies with g | a) crossed in one move if one pass leaves it in the entering state; otherwise one copy is peeled off. Normal forms make equal tapes compare equal. Induction then gives non-halting.
+Soundness: `bouncer_check.py` shares no code with `bouncer.py`; `tests/bouncer_test.py` (random corpus, transplant onto halting mutants: 21 tried, none accepted) and the contract corruptions. A failure proves nothing.
+Needed to reach the holdouts: multivariate exponents with proved inner rules (Ligocki-style proof system), i.e. a different engine. Listed as D1 in `MIGRATION.md`.
+
 ## Soundness evidence (what stands behind the counts)
 
 * a separate checker per certificate kind (`certcheck.py`, `block_cps_check.py`, `repwl_check.py`, `far_check.py`), each with its argument in the docstring; the macro step the checkers use (`macro_ref.py`) is separate code from the search's (`macro.py`) and the two were compared on 1,920 random steps

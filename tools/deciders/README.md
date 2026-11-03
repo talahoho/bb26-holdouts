@@ -36,7 +36,7 @@ Cells carry an augmented symbol (value, history). The history of a cell is updat
 | `sligocki/busy-beaver` Code/CPS.py, CTL1-4.py | yes (claims only) | alphabet-general; runs on Python 3.13 although `pyproject.toml` asks for 3.14 |
 | `sligocki/busy-beaver` Quick_Sim, Macro_Simulator, Enumerate, Backtracking_Filter | not wrapped yet | see `MIGRATION.md` |
 | `bbchallenge/bbchallenge-deciders` RepWL, NGramCPS, FAR (Python reproductions) | **no** (replaced by our own k-symbol versions above) | written for 2 symbols; RepWL on `500014` printed "halting configuration reached", i.e. it misreads the alphabet; FAR hard-codes `range(2)` |
-| `bbchallenge/bbchallenge-deciders` bouncers (Rust), halting segment, backward reasoning, cyclers (Go) | **no** | BB(5)-specific |
+| `bbchallenge/bbchallenge-deciders` bouncers (Rust; replaced by our own `bouncer.py`, see `docs/DECIDERS.md`), halting segment, backward reasoning, cyclers (Go) | **no** | BB(5)-specific |
 
 ## Usage
 

@@ -5,9 +5,9 @@ with the corresponding search (see each module's docstring for the soundness arg
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import certcheck, block_cps_check, repwl_check, far_check
+import certcheck, block_cps_check, repwl_check, far_check, bouncer_check
 
-CHECKERS = {'ngram_cps': certcheck, 'block_cps': block_cps_check, 'repwl': repwl_check, 'far': far_check}
+CHECKERS = {'ngram_cps': certcheck, 'block_cps': block_cps_check, 'repwl': repwl_check, 'far': far_check, 'bouncer': bouncer_check}
 VERSION = '+'.join(m.VERSION for m in CHECKERS.values())
 
 
@@ -20,7 +20,7 @@ def check(string, cert):
 
 
 CHECKER_FILE = {'ngram_cps': 'tools/deciders/certcheck.py', 'block_cps': 'tools/deciders/block_cps_check.py',
-                'repwl': 'tools/deciders/repwl_check.py', 'far': 'tools/deciders/far_check.py'}
+                'repwl': 'tools/deciders/repwl_check.py', 'far': 'tools/deciders/far_check.py', 'bouncer': 'tools/deciders/bouncer_check.py'}
 
 
 def describe(cert):
@@ -34,4 +34,7 @@ def describe(cert):
         return 'repeated word list (block size b=%s, longest word %s, fold after %s copies, %d configs)' % (cert['b'], cert['Lmax'], cert['m'], len(cert['configs']))
     if k == 'far':
         return 'finite automata reduction (%d states, %s, %s)' % (cert['d'], 'one automaton for the whole tape' if cert.get('shared') else 'separate left/right automata', 'deterministic' if cert.get('det') else 'nondeterministic')
+    if k == 'bouncer':
+        nb = sum(1 for x in cert['L'] + cert['R'] if not isinstance(x, int))
+        return 'bouncer induction (%d periodic regions growing linearly per sweep, base case at step %s%s)' % (nb, cert['T0'], ', mirrored' if cert.get('mirror') else '')
     return k

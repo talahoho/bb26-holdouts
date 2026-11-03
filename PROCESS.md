@@ -8,7 +8,7 @@ The pipeline goes from cheap to expensive. Each stage writes small JSON files to
 |---|---|---|---|
 | 0 | Intake and verification | Copies the string from the list, validates it, builds a behavioural canonical form, extracts static structure, checks for duplicates | **implemented** |
 | 1 | Simulation profile | Runs a fast simulator with a budget; records tape extent, edge-extension events, snapshots, transition usage; cross-checks two other simulators; fits growth class and exact edge-time laws | **implemented** |
-| 2 | Deciders with certificates | **Implemented (first part):** n-gram CPS with history and a separately coded certificate checker (`tools/decide.py`, `tools/deciders/`), Ligocki's CPS and CTL1-4 as unverified claims. **Not yet:** RepWL, bouncer, FAR/WFAR, Enumerate.py, a certificate for external claims (see `MIGRATION.md`). Cyclers and translated cyclers are skipped: they do not occur in these holdouts | **partly implemented** |
+| 2 | Deciders with certificates | **Implemented (first part):** n-gram CPS with history and a separately coded certificate checker (`tools/decide.py`, `tools/deciders/`), Ligocki's CPS and CTL1-4 as unverified claims. **Also implemented:** RepWL, block CPS, FAR / generalised FAR and a bouncer decider (the last proves none of the list). **Not yet:** WFAR, Enumerate.py, a certificate for external claims (see `MIGRATION.md`). Cyclers and translated cyclers are skipped: they do not occur in these holdouts | **partly implemented** |
 | 3 | Behaviour extraction | Periodic structure, macro-rule inference with exponent parameters, counter detection, classification against the standard classes; every rule validated on fresh configurations with exact step counts | planned |
 | 4 | Family templates | Per class: required rules, what to validate, a generated Lean skeleton that imports a shared library and takes its transition table from `m.txt` | planned |
 | 5 | Verdict | Automatic status never goes above Empirical/Bounded; only a built Lean proof or a verified certificate gives Proved | planned |
@@ -39,7 +39,7 @@ Stage 1 claims only facts about the run:
 |---|---|
 | Width ~ log t | Counter. Word-level macro map plus block-lift rounds (500020, 500019 as templates) |
 | Width ~ t^(1/3), exact polynomial edge law | Cubic bell. Sweep lemmas and a round lemma in Lean (500014, 500015 as templates) |
-| Width ~ sqrt t | Bouncer, or bouncer plus counter. Run the bouncer decider, RepWL, FAR, NGramCPS with history first |
+| Width ~ sqrt t | Bouncer, or bouncer plus counter. Run RepWL, FAR, NGramCPS with history first; the bouncer decider (`--tier bouncer`) proves none of the list so far |
 | Compact tape, doubling then overflow | Shift-overflow counter |
 | One edge frozen | Look at the active window, not at the extension times |
 | A rare transition that fires only about log t times | A carry or a gate: build the nearest halting words off-orbit and find the invariant that excludes them |

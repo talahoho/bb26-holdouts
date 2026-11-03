@@ -39,6 +39,9 @@ def _bc(b, n, secs=10, max_ctx=100_000):
 def _far(d, shared=False, det=False, conflicts=20_000):
     return ('far', dict(d=d, shared=shared, det=det, conflicts=conflicts))
 
+def _bn(budget=300_000, secs=30.0):
+    return ('bouncer', dict(budget=budget, secs=secs))
+
 def _ctl(kind, cutoff, block, offset, secs=60):
     return ('ligocki_ctl', dict(kind=kind, cutoff=cutoff, block_size=block, offset=offset, secs=secs))
 
@@ -52,12 +55,14 @@ TIERS = {
                  _far(2), _far(3), _far(4, conflicts=50_000), _far(5, conflicts=50_000), _far(5, shared=True, conflicts=50_000),
                  _bc(2, 3), _bc(3, 3), _bc(4, 3), _bc(5, 2), _rw(1, 3, 3), _rw(2, 3, 3), _rw(3, 4, 3), _rw(4, 3, 3),
                  _ng(4, 1, secs=60, max_ctx=400_000), _ng(4, 12, True, secs=60, max_ctx=400_000), _ng(3, 3), _ng(5, 1, secs=120, max_ctx=800_000),
-                 _cps(max_block=6, secs=60), _cps(max_block=6, lru=True, secs=120), _cps(max_block=4, fixed_history=2, secs=120)] + _CTLS,
+                 _cps(max_block=6, secs=60), _cps(max_block=6, lru=True, secs=120), _cps(max_block=4, fixed_history=2, secs=120), _bn()] + _CTLS,
+    'bouncer': [_bn(300_000, 30.0), _bn(1_500_000, 120.0)],        # bouncer induction only; proves 0 of the 501 list machines (docs/DECIDERS.md)
     'block': [_bc(4, 3, secs=20)],                                # the rung that decided 500281
     'far': [_far(2), _far(3), _far(4, conflicts=150_000)],      # FAR only (the rungs that decided most list machines); about 6 s on a machine it cannot decide
     'deep': [_ng(n, h, l, secs=600, max_ctx=3_000_000) for n, h, l in ((5, 0, False), (6, 0, False), (4, 2, False), (4, 12, True), (5, 12, True), (6, 1, False))]
             + [_far(d, shared=sh, conflicts=500_000) for d, sh in ((4, False), (5, False), (6, False), (5, True), (6, True))]
             + [_bc(4, 4, secs=300, max_ctx=2_000_000), _bc(5, 3, secs=300, max_ctx=2_000_000), _bc(6, 2, secs=300, max_ctx=2_000_000), _rw(3, 6, 4, secs=300, max_configs=500_000, max_half=80)]
+            + [_bn(1_500_000, 300.0)]
             + [_cps(max_block=10, secs=600), _cps(max_block=10, lru=True, secs=1200), _cps(max_block=8, fixed_history=3, secs=1200)]
             + [_ctl(k, c, b, o, secs=300) for (c, b, o) in ((500, 3, 0), (500, 4, 0), (1000, 4, 1)) for k in (1, 2, 3, 4)],
 }
