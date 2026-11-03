@@ -62,7 +62,7 @@ Machine ids: `500000 + k` is line `k + 1` of `list/holdouts_500000_500500.txt`.
 ## Progress
 
 * Stages 0 (intake) and 1 (simulation profile): implemented, tested against the machines with recorded results (`tests/known.py`).
-* Stage 2 (deciders with certificates): n-gram CPS with a separately coded checker, plus Ligocki's CPS/CTL as claims. Decider plug-ins are registered in `tools/deciders/plugins.py` and **must pass cheap self-tests** (`tests/deciders_contract.py`) before they can be used; see `tools/deciders/README.md`, "Adding a decider".
+* Stage 2 (deciders with certificates): n-gram CPS, block CPS, RepWL, FAR and generalised FAR, each with a separately coded checker (21 of 501 list machines proved; capabilities in `docs/DECIDERS.md`), plus Ligocki's CPS/CTL as claims. Decider plug-ins are registered in `tools/deciders/plugins.py` and **must pass cheap self-tests** (`tests/deciders_contract.py`) before they can be used; see `tools/deciders/README.md`, "Adding a decider".
 * Migration stage 3 (done 2026-11-01): all results of the earlier project are in `machines/<id>/` as validated records, notes, compiled Lean proofs and the scripts behind stated facts; `RESULTS.md` is the index; `docs/NOT_MIGRATED.md` says what was left behind and why. Decider output flows into the records automatically (`tools/decide.py` calls `tools/registry.py sync`): a verified certificate upgrades a machine to Proved.
 * Pipeline stages 3 to 5 (behaviour extraction, family templates, verdict) are still planned in `PROCESS.md`; `docs/RECIPES.md` holds the manual recipes they will automate.
 

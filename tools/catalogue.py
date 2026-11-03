@@ -41,7 +41,7 @@ def _ladder():
 
 
 def _deepfar():
-    return [('far d=%d split nfa conflicts=150000' % d, 'far', dict(d=d, shared=False, det=False, conflicts=150_000)) for d in (4, 5)]
+    return [('far d=%d split nfa conflicts=150000' % d, 'far', dict(d=d, shared=False, det=False, conflicts=150_000)) for d in (4,)]
 
 
 SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar}

@@ -3,7 +3,12 @@
 | File | What | Status of results |
 |---|---|---|
 | `ngram_cps.py` | n-gram closed position set, any alphabet, optional per-cell history (fixed h or LRU). Writes a certificate | **Proved** if `certcheck.check` accepts |
-| `certcheck.py` | independent checker for those certificates; shares no code with the search | the only thing that can turn a result into Proved |
+| `certcheck.py` | independent checker for n-gram certificates; shares no code with the search | turns a result into Proved |
+| `block_cps.py` + `block_cps_check.py` | n-gram CPS over the block macro machine (block size b), semi-naive worklist search | **Proved** if the checker accepts |
+| `repwl.py` + `repwl_check.py` | Repeated Word List over the block macro machine (cells or blocks, words `w+`, normal form with parameters Lmax, m) | **Proved** if the checker accepts |
+| `far.py` + `far_check.py` | FAR (one automaton for the whole tape) and generalised FAR (separate left/right automata), NFA or DFA, searched with SAT (`pip install python-sat`); certificate = Boolean matrices, checker = finite matrix inequalities | **Proved** if the checker accepts |
+| `macro.py` / `macro_ref.py` | block macro machine: search-side implementation / checker-side reference implementation (no search imports the latter) | |
+| `checkers.py` | dispatches a certificate to its checker by `kind`; used by decide.py, registry.py, verify_cert.py | |
 | `external.py` | pinned wrappers for Ligocki's `CPS.py` and `CTL1..4.py` (fetched on demand into `.cache/ext/`, MIT) | **Claimed** only |
 | `plugins.py` | decider registry and the contract every decider must satisfy (self-tests) | |
 | `../registry.py` | machine records: validation, `RESULTS.md`, merge of stage 2 output into `result.json` | |
@@ -30,7 +35,7 @@ Cells carry an augmented symbol (value, history). The history of a cell is updat
 |---|---|---|
 | `sligocki/busy-beaver` Code/CPS.py, CTL1-4.py | yes (claims only) | alphabet-general; runs on Python 3.13 although `pyproject.toml` asks for 3.14 |
 | `sligocki/busy-beaver` Quick_Sim, Macro_Simulator, Enumerate, Backtracking_Filter | not wrapped yet | see `MIGRATION.md` |
-| `bbchallenge/bbchallenge-deciders` RepWL, NGramCPS, FAR (Python reproductions) | **no** | written for 2 symbols; RepWL on `500014` printed "halting configuration reached", i.e. it misreads the alphabet; FAR hard-codes `range(2)` |
+| `bbchallenge/bbchallenge-deciders` RepWL, NGramCPS, FAR (Python reproductions) | **no** (replaced by our own k-symbol versions above) | written for 2 symbols; RepWL on `500014` printed "halting configuration reached", i.e. it misreads the alphabet; FAR hard-codes `range(2)` |
 | `bbchallenge/bbchallenge-deciders` bouncers (Rust), halting segment, backward reasoning, cyclers (Go) | **no** | BB(5)-specific |
 
 ## Usage
@@ -44,3 +49,11 @@ python3 tools/deciders/ngram_cps.py 500127 3 --hist 12 --lru --cert /tmp/c.json
 python3 tools/verify_cert.py 500127
 python3 tests/stage2.py                              # soundness tests (about 1 minute)
 ```
+
+## Stage 2b: RepWL, block CPS, FAR (this directory, added 2026-11)
+
+Each of the three families has its own certificate kind, its own checker module and a soundness argument in the checker's docstring.
+`tests/stage2b.py` (random corpus, halting-mutant transplant test, FAR weight semantics, search/checker spec agreement) and
+`tests/deciders_contract.py` (controls, corruptions) guard them. Capability numbers measured on the whole list: `docs/DECIDERS.md`
+(raw rows `list/catalogue_grid.tsv`, regenerate with `python3 tools/catalogue.py run --set grid --src list`).
+The FAR search needs `python-sat`; without it the FAR rungs report UNAVAILABLE and the contract reports SKIP, never PASS.

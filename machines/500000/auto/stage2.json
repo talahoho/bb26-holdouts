@@ -2,163 +2,67 @@
  "id": 500000,
  "string": "1RB4RA4RB4RB3LA2LA_2LB3LA5LA0RA2LB---",
  "version": "stage2-1",
- "tier": "quick",
- "verdict": "Undecided",
- "secs": 0.0,
+ "tier": "far",
+ "verdict": "Proved",
+ "secs": 0.02,
  "attempts": [
   {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 34,
-   "secs": 0.0,
-   "n": 2,
-   "hist": 0,
-   "lru": false,
-   "decider": "ngram",
+   "d": 2,
+   "shared": false,
+   "det": false,
+   "vars": 496,
+   "clauses": 1349,
+   "secs": 0.003,
+   "result": "NO_AUTOMATON",
+   "decider": "far",
    "params": {
-    "n": 2,
-    "hist": 0,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
+    "d": 2,
+    "shared": false,
+    "det": false,
+    "conflicts": 20000
    },
    "cached": true
   },
   {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 91,
-   "secs": 0.001,
-   "n": 3,
-   "hist": 0,
-   "lru": false,
-   "decider": "ngram",
+   "d": 3,
+   "shared": false,
+   "det": false,
+   "vars": 1545,
+   "clauses": 4489,
+   "secs": 0.531,
+   "result": "LIMIT",
+   "decider": "far",
    "params": {
-    "n": 3,
-    "hist": 0,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
+    "d": 3,
+    "shared": false,
+    "det": false,
+    "conflicts": 20000
    },
    "cached": true
   },
   {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 310,
-   "secs": 0.007,
-   "n": 4,
-   "hist": 0,
-   "lru": false,
-   "decider": "ngram",
-   "params": {
-    "n": 4,
-    "hist": 0,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
+   "d": 4,
+   "shared": false,
+   "det": false,
+   "vars": 3512,
+   "clauses": 10569,
+   "secs": 0.186,
+   "result": "PROVED_NONHALT",
+   "check": {
+    "ok": true,
+    "msg": "closed: d=4, separate left/right automata, nondeterministic, 66 inequalities hold, halting cells have weight 0",
+    "checker": "far_check-1"
    },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 64,
-   "secs": 0.0,
-   "n": 2,
-   "hist": 1,
-   "lru": false,
-   "decider": "ngram",
+   "decider": "far",
    "params": {
-    "n": 2,
-    "hist": 1,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 88,
-   "secs": 0.001,
-   "n": 3,
-   "hist": 1,
-   "lru": false,
-   "decider": "ngram",
-   "params": {
-    "n": 3,
-    "hist": 1,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 59,
-   "secs": 0.001,
-   "n": 2,
-   "hist": 2,
-   "lru": false,
-   "decider": "ngram",
-   "params": {
-    "n": 2,
-    "hist": 2,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 84,
-   "secs": 0.002,
-   "n": 2,
-   "hist": 12,
-   "lru": true,
-   "decider": "ngram",
-   "params": {
-    "n": 2,
-    "hist": 12,
-    "lru": true,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 45,
-   "secs": 0.001,
-   "n": 3,
-   "hist": 2,
-   "lru": false,
-   "decider": "ngram",
-   "params": {
-    "n": 3,
-    "hist": 2,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 78,
-   "secs": 0.002,
-   "n": 3,
-   "hist": 12,
-   "lru": true,
-   "decider": "ngram",
-   "params": {
-    "n": 3,
-    "hist": 12,
-    "lru": true,
-    "secs": 20,
-    "max_ctx": 200000
+    "d": 4,
+    "shared": false,
+    "det": false,
+    "conflicts": 150000
    },
    "cached": true
   }
  ],
- "text": "Undecided: 9 attempts in tier \"quick\" (0.0 s), none succeeded. This says nothing about the machine."
+ "text": "Proved non-halting by far d=4 shared=False det=False; certificate re-checked independently: closed: d=4, separate left/right automata, nondeterministic, 66 inequalities hold, halting cells have weight 0",
+ "cert_file": "cert_far.json.gz"
 }

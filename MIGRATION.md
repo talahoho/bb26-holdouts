@@ -1,4 +1,36 @@
-# Migration ledger (stage 3 added 2026-11-01; stage 2 text below is unchanged except where marked)
+# Migration ledger (stage 2b added 2026-11-03; stage 3 text 2026-11-01; stage 2 text 2026-10-31, unchanged except where marked)
+
+## Stage 2b: RepWL, block CPS, FAR and generalised FAR
+
+**Reading of the request.** "RWL, CPS, FAR and generalised FAR": RepWL; CPS (n-gram CPS with history existed, so the new CPS is block / macro-cell CPS, gap G5); FAR (one automaton for the whole tape); generalised FAR = separate left/right automata and nondeterminism. True weighted FAR (integer weights, non-regular) was **not** built: see the list below.
+
+| Item | Where | Evidence |
+|---|---|---|
+| RepWL over the block macro machine (cells or blocks), certificate + checker | `tools/deciders/repwl.py`, `repwl_check.py` | contract tests, `tests/stage2b.py` (normal-form agreement, random corpus) |
+| Block n-gram CPS, semi-naive search, certificate + checker | `block_cps.py`, `block_cps_check.py` | agrees with n-gram CPS at b = 1 on 240 runs |
+| FAR / generalised FAR, SAT search (python-sat), Boolean-matrix certificate + finite-inequality checker | `far.py`, `far_check.py` | weight semantics tested on simulated runs and random configurations |
+| Macro machine: search side and separate checker-side reference | `macro.py`, `macro_ref.py` | compared on 1,920 random steps |
+| Checker dispatch, tiers (`quick` extended, `standard`, `deep`, `far`, `block`), capability sweep | `checkers.py`, `decide.py`, `catalogue.py`, `docs/DECIDERS.md`, `list/catalogue_*.tsv` | whole list swept: 24,048 rung attempts + 501 deep |
+| **Result: 20 more list machines proved** (500000, 500001, 500038, 500084, 500138, 500145, 500177, 500195, 500207, 500228, 500250, 500281, 500329, 500382, 500390, 500395, 500421, 500436, 500443, 500461) | `machines/<id>/` | certificates re-checked; `registry.py validate`: 45 records, 0 errors |
+
+500000 was previously "Proved, lean-missing" (unverifiable); it now also has a re-checked FAR certificate (basis `certificate`). The Lean claim is still unverified.
+New dependency: `pip install python-sat` for the FAR rungs (without it they report UNAVAILABLE, the contract SKIP).
+
+### Deciders still to implement for this migration step
+
+| # | Decider | Why it is still needed |
+|---|---|---|
+| D1 | **Bouncer decider** (k symbols, certificate + checker) (gap G4) | the sqrt-width machines (500006, 500010, 500016, 500022) have its shape; nothing built here targets it |
+| D2 | **True WFAR / MITM-WFAR**: integer weights, non-regular languages, meet in the middle | our FAR family is Boolean (regular); WFAR is the community's tool for irregular machines; its precise definition was not available from the wiki, so it has to come from the source repository |
+| D3 | **RepWL tuning to the literature version**: exponent thresholds T with regex branching (T-1 / T+), step-limited block simulation, per-block-size grid | our RepWL proves none of the 501 (it does work on random machines); either the variant is weaker than the real one or the list resists it, and this is unresolved |
+| D4 | **Backward reasoning / halting-segment** (gap G6; wrap or rewrite Ligocki's `Backtracking_Filter`) | the machines have 1-2 halting cells; cheap to try, complementary to forward invariants |
+| D5 | **Verified-by-us versions of Ligocki's CPS/CTL** (convert his certificates, gaps G1, G10) and the **`Enumerate.py` wrapper** at higher parameters (G7) | his results are only Claimed; also needed to compare strength with ours |
+| D6 | **Larger searches**: FAR d >= 5 with more conflicts / a stronger solver (CaDiCaL) and symmetry breaking; block CPS with history; C port of the n-gram and block CPS searches (improvement 1) | the 150k-conflict run found 6 machines that 20k missed, so the caps still hide proofs |
+| D7 | **A non-Python second checker** (Lean, gap G1) for the certificate formats | every Proved here rests on same-author Python checkers |
+| D8 | **Stage 3-5 consumers**: classification of the decided machines and a check against the community list (G11) | not deciders, but the next steps for the 20 new records |
+
+---
+
 
 ## Stage 3: results, registry, decider integration
 

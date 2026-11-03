@@ -3,7 +3,7 @@
  "string": "1RB4RA4RB4RB3LA2LA_2LB3LA5LA0RA2LB---",
  "origin": "slice",
  "status": "Proved",
- "basis": "lean-missing",
+ "basis": "certificate",
  "summary": "Claimed PROVED non-halting in Lean (`not_halts`, exact timed version, no sorry) for a doubly-exponential nested counter; the Lean source is NOT stored in the project, so it cannot be reproduced here. Stages j_s=2^(s+1)-1, ns(1..4)=10, 179, 43872, 2863355413.",
  "class": "Nested counter, doubly exponential, Hanoi-type recursion",
  "facts": [
@@ -30,6 +30,12 @@
    "kind": "observation",
    "support": "big-integer accelerator accel.py (not stored); region lemmas validated on random contexts with ops.py",
    "proved": false
+  },
+  {
+   "claim": "Never halts: finite automata reduction (4 states, separate left/right automata, nondeterministic) certificate accepted by its independent checker (tools/deciders/far_check.py)",
+   "kind": "theorem",
+   "support": "certificate re-checked by far_check-1; independent code but same author as the search; not a Lean proof",
+   "proved": true
   }
  ],
  "runs": {
@@ -52,6 +58,31 @@
    "date": "2026-11-01",
    "version": "stage2-1",
    "note": "ladder exhausted; says nothing about the machine"
+  },
+  "far": {
+   "verdict": "Proved",
+   "tier": "far",
+   "attempts": 3,
+   "secs": 0.02,
+   "date": "2026-11-03",
+   "version": "stage2-1",
+   "decider": "far",
+   "params": {
+    "d": 4,
+    "shared": false,
+    "det": false,
+    "conflicts": 150000
+   },
+   "cert_file": "auto/cert_far.json.gz",
+   "checked_by": "far_check-1"
   }
- }
+ },
+ "status_history": [
+  {
+   "date": "2026-11-03",
+   "from": "Proved/lean-missing",
+   "to": "Proved/certificate",
+   "why": "stage 2 certificate verified"
+  }
+ ]
 }
