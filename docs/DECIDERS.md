@@ -99,6 +99,8 @@ Measured by `python3 tools/catalogue.py run --set grid --src list` (every rung s
 
 ## Bouncer decider (stage 2c)
 
+**Ability notice: sound, but proves 0 of the 501 list machines and does not decide the sqrt-width holdouts it was aimed at (500006, 500010, 500016, 500022). It is published in its current form as a first version; "no proof" from it means nothing.**
+
 `python3 tools/deciders/bouncer.py <id> [--budget STEPS]`, tier `bouncer` (also the last non-CTL rung of `standard` and in `deep`). Sweep: `python3 tools/catalogue.py run --set bouncer --out list/catalogue_bouncer.tsv`.
 
 **Result on the list: 0 of 501 proved** (budgets 300,000 and 1,500,000 steps, mirror image tried too; 226 s for both). 117 machines yield a consistent family S(n) from the trajectory, but in every one the symbolic step is rejected by the checker: the sweeps cross growing blocks whose cells run their own inner transfer loops (77 of 112 block traversals exit by the near end), and the checker's chain rule needs one copy to be crossed in one pass. So the decider as built does **not** decide holdout or near-holdout machines. It is sound and decides simple bouncers (random machines: one growing block with literal ends), but every such machine tried (4 with 7 to 24 symbolic steps) was already decided by n-gram CPS in the standard tier.
@@ -110,9 +112,40 @@ How it works (no published k-symbol decider of this kind was found; the BB(5) bo
 Soundness: `bouncer_check.py` shares no code with `bouncer.py`; `tests/bouncer_test.py` (random corpus, transplant onto halting mutants: 21 tried, none accepted) and the contract corruptions. A failure proves nothing.
 Needed to reach the holdouts: multivariate exponents with proved inner rules (Ligocki-style proof system), i.e. a different engine. Listed as D1 in `MIGRATION.md`.
 
+## MITM-WFAR (stage 2d): weighted automata with integer weights
+
+`python3 tools/deciders/wfar.py <id> [--n N] [--w PAIRS] [--mem M] [--nodes CAP] [--backend py|c]`, tier `wfar` (one rung also in `standard`, two in `deep`). Sweep: `python3 tools/catalogue.py run --set wfar --out list/catalogue_wfar.tsv`.
+
+**What it is.** The method is Iijil1's MITM-WFAR (https://github.com/Iijil1/MITMWFAR, MIT, Zenodo 10.5281/zenodo.14914502), re-implemented here for any alphabet (the original is Go and was only run on BB(5) machines). Two deterministic automata read the tape left and right of the head towards the head; each transition carries an **integer weight**. A configuration is abstracted to (TM state, head symbol, left WA state, right WA state) plus the SUM of the two weights, and the accept set stores an **interval** of allowed sums per tuple. The accepted set is forward-closed, contains the start, and contains no halting cell, so the machine never halts. With all weights 0 this is the regular MITM-DFA; with weights the language is not regular (counting is possible). "Special sets" prune impossible sums: a WA state not reachable after a negative (positive) weight can only add a non-negative (non-positive) amount, so two such states force the sum to be >= 0 (<= 0).
+
+**Files.** `wfar.py` (search + certificate assembly), `wfar_search.c` (C core, compiled on first use into `.cache/wfar/`, needs gcc; if it cannot be built the Python backend is used), `wfar_check.py` (independent checker; its docstring has the soundness argument), tests `tests/wfar_test.py` and the contract entries in `plugins.py`.
+
+**Differences from the original (deliberate).**
+* Only symbols that can occur on the tape (blank + everything a non-halting transition writes) are enumerated, for the predecessor enumeration, the special sets and the search. Real tapes contain no other symbol, so this is sound and keeps automata small for 6 symbols.
+* Special sets are derived by the checker itself (the maximal ones) instead of being trusted from the certificate.
+* Accept-set derivation: worklist with interval widening (a bound is dropped once the interval is wider than 1000, like the original) and clamping by the special sets; it is deterministic. Soundness never depends on it: the checker re-verifies everything.
+* The budget is a node count (`nodes`), not wall time, so results are reproducible.
+* Search as in the original: iterative in the exact number n of chosen non-dead automaton transitions; closure over (q, a, ls, rs) ignoring weights picks a transition that leads to the dead state and branches (fresh state or any live state); a closed pair gets up to `--w` weight pairs (+1 on one left transition, -1 on one right transition, and after the first pair also the reverse), optionally after `--mem` rounds of "memory" (states replaced by the last transition used).
+* **"WFAR" without MITM**: no source or definition of a separate non-MITM WFAR could be found (the wiki page for MITM-WFAR is a stub and says only that it is a variation of FAR based on weighted automata). What is implemented is MITM-WFAR; our Boolean FAR (`far.py`) remains the matrix-based regular relative. The earlier ledger item D2 is therefore done for MITM-WFAR only.
+
+**Tests (all in `tests/wfar_test.py`, 17 checks, about 2 minutes; contract: 43 checks for this decider).**
+1. The 17 certificates Iijil1 published (`tests/data`, MIT) are all accepted by our checker. Our search re-proves 14 of those 17 machines (12 at n = 9, one weight pair, memory 1; two more at n = 13); all use non-zero weights. **Three are not reproduced** (their published automata have 186 to 237 live transitions, i.e. deeper-memory runs; we tried n up to 14 with memory up to 3 and found nothing), so we do not claim equal strength to the original at its largest settings.
+2. The C core and the Python reference visit the same number of nodes and produce the identical certificate on 22 machines (18 with a proof): this checks the C port.
+3. 290 random machines (2-state 6-symbol, 2-state 3-symbol, 3-state 2-symbol; 36 halt within 2e5 steps): 252 certificates found, all accepted; none of the halting machines is proved.
+4. Semantics: along simulated runs of 60 proved machines, the 8 fixed weighted 2-state 6-symbol machines and the 17 community machines, every configuration's actual (state, symbol, WA states, weight sum) is inside the accept set with the sum inside its interval; special-set claims hold on 9,600 random words; the memory transform preserves the weight of 2,400 random words.
+5. Transplant: 120 certificates applied to mutants that halt within 2e5 steps: none accepted.
+6. Differential against the original Go verifier (fetched at the pinned commit `3937731f`, built with go; test is SKIPPED without go or network): it accepts the 17 community certificates after our JSON round trip and 25 of our own; on all cross-pairs of community machines and certificates, and on 153 random mutations of certificates (60 of them still valid) the two checkers return the same verdict.
+Contract corruptions the checker must reject (each positive control): start tuple removed, start interval excluding 0, tuples removed, leading-blank invariant broken on either side, truncated WA, halting cell accepted, empty accept set, certificate used for another machine.
+
+**Result on the list: no new machine.** Parameters (every one a separate rung, `list/catalogue_wfar.tsv`): n = 10 / 12 / 14 with one weight pair, n = 12 with memory 1, n = 10 with two weight pairs (memory 0 and 1); 501 machines, 18 minutes on 2 cores. Proved: **500177, 500228, 500395** (certificates re-checked, stored as `machines/<id>/auto/wfar_cert.json`). All three were already proved by FAR, and all three WFAR certificates have **all weights 0**, i.e. they are plain MITM-DFA proofs: no list machine was decided by a non-regular language. A deeper probe (n = 16, one weight pair, 40 to 105 s each, 46 to 105 million nodes) on 500006, 500010, 500016, 500022 found nothing. Cost grows about 25x per +2 in n (n = 14: 3.9 s mean per machine, n = 16: about 85 s).
+
+**Demonstrated capability.** Weights matter: eight 2-state 6-symbol machines found by a random hunt are proved with non-zero weights (`WEIGHTED_2x6` in the tests); for two of them no MITM-DFA proof exists up to n = 10 (weights off), and for one Boolean FAR with 2 or 3 states fails. That is evidence that the weighted family is strictly stronger inside the searched bounds; it is not a proof that those languages are non-regular.
+
+**Not done / limits.** n >= 16 is out of reach for a whole-list pass in this environment; the search tries only the (+1, -1) weight pair (the original's `-w` option does the same); no weights larger than 1 are tried directly; the three unreproduced community machines; no Lean certificate checker (item D7).
+
 ## Soundness evidence (what stands behind the counts)
 
-* a separate checker per certificate kind (`certcheck.py`, `block_cps_check.py`, `repwl_check.py`, `far_check.py`), each with its argument in the docstring; the macro step the checkers use (`macro_ref.py`) is separate code from the search's (`macro.py`) and the two were compared on 1,920 random steps
+* a separate checker per certificate kind (`certcheck.py`, `block_cps_check.py`, `repwl_check.py`, `far_check.py`, `bouncer_check.py`, `wfar_check.py`), each with its argument in the docstring; the macro step the checkers use (`macro_ref.py`) is separate code from the search's (`macro.py`) and the two were compared on 1,920 random steps
 * `tests/stage2b.py`: no machine that halts within 20,000 steps is proved by any of 7 parameter sets (100 halters); no certificate is accepted for a machine mutated so that it halts (126 mutants, replaced-by-halt and flipped transitions); FAR weights are 1 along simulated runs and a random configuration of weight 1 never reaches weight 0 in one step; the two RepWL normal-form implementations agree on 3,000 random halves; block CPS with b = 1 agrees with n-gram CPS on 240 runs
 * `tests/deciders_contract.py`: positive and negative controls (including 500013, which halts after 3,398,524,063 steps) and corruption tests per decider
 

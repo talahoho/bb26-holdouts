@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer
+import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -28,8 +28,9 @@ REPWL_POSITIVE = '2LB3LB1LB2RA1LB4LA_1LA4RA5LA0RB1LA4LA'      # a random non-hal
 
 class Case:
     """expect: 'prove' (decider must report a non-halting proof/claim) or 'not_prove' (it must not)."""
-    def __init__(self, name, string, params, expect):
-        self.name, self.string, self.params, self.expect = name, tm.validate(string), params, expect
+    def __init__(self, name, string, params, expect, generic=False):
+        """generic=True: the machine may have any number of states / symbols (checked by wfar.validate, not tm.validate)."""
+        self.name, self.string, self.params, self.expect = name, (wfar.validate(string) if generic else tm.validate(string)), params, expect
 
 
 class Decider:
@@ -225,7 +226,47 @@ class Bouncer(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(budget=200_000, secs=10), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), BlockCPS(), FAR(), Bouncer(), LigockiCPS(), LigockiCTL())}
+WFAR_IRREGULAR = '1RB---_0RC1LC_1RD1RC_1LE1LD_0RA0LE'   # a 5-state 2-symbol machine decided by MITM-WFAR only with non-zero weights (community list, Iijil1 SolvedFullCerts.txt)
+
+
+WFAR_6SYM = '2RB0LB0RA1LB2LB3LB_5LA---2RA5RB5RB2LB'   # random 2-state 6-symbol machine: proved at n=9 with one weight pair; no MITM-DFA proof (no weights) up to n=10; Boolean FAR d=2,3 fails
+
+
+class WFAR(_CertDecider):
+    name = 'wfar'; version = wfar.VERSION + '+' + checkers.CHECKERS['wfar'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(wfar, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        acc = cert['accept']
+        c = copy.deepcopy(cert); c['accept'] = [e for e in c['accept'] if e[:4] != [0, 0, 0, 0]]; out.append(('start tuple removed', c))
+        c = copy.deepcopy(cert)
+        for e in c['accept']:
+            if e[:4] == [0, 0, 0, 0]: e[4], e[5] = 1, 2
+        out.append(('start interval excludes weight 0', c))
+        if len(acc) > 1:
+            c = copy.deepcopy(cert); c['accept'] = [e for e in c['accept'] if e[:4] != [0, 0, 0, 0]][-1:] + [e for e in c['accept'] if e[:4] == [0, 0, 0, 0]]; out.append(('all but the start tuple and one other removed', c))
+        c = copy.deepcopy(cert); c['L']['delta'][0][0] = [1, 0]; out.append(('left leading-blank invariant broken', c))
+        c = copy.deepcopy(cert); c['R']['delta'][0][0] = [0, 1]; out.append(('right leading-blank weight 1', c))
+        c = copy.deepcopy(cert); c['L']['delta'][1] = c['L']['delta'][1][:-1]; out.append(('left WA transition row truncated', c))
+        nq, k, Tm = wfar.parse_machine(string)
+        halting = [(q, a) for (q, a), r in sorted(Tm.items()) if r is None]
+        if halting:
+            q, a = halting[0]; c = copy.deepcopy(cert); c['accept'].append([q, a, 0, 0, None, None]); out.append(('halting cell accepted', c))
+        c = copy.deepcopy(cert); c['accept'] = []; out.append(('empty accept set', c))
+        return out
+    def selftests(self):
+        return [Case('right-mover is proved', RIGHT_MOVER, dict(n=8, nodes=2_000_000, secs=20), 'prove'),
+                Case('community irregular machine (needs weights) is proved with n=9, one weight pair, memory 1', WFAR_IRREGULAR, dict(n=9, wpairs=1, mem=1, nodes=2_000_000, secs=20), 'prove', generic=True),
+                Case('the same machine is not proved without weights (regular MITM-DFA, n=9, memory 1)', WFAR_IRREGULAR, dict(n=9, wpairs=0, mem=1, nodes=2_000_000, secs=20), 'not_prove', generic=True),
+                Case('a 2-state 6-symbol machine needing weights is proved (n=10, one weight pair)', WFAR_6SYM, dict(n=10, wpairs=1, nodes=3_000_000, secs=30), 'prove'),
+                Case('the same machine is not proved without weights (n=10)', WFAR_6SYM, dict(n=10, wpairs=0, nodes=3_000_000, secs=30), 'not_prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(n=8, wpairs=1, nodes=2_000_000, secs=20), 'not_prove'),
+                Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(n=8, wpairs=1, nodes=2_000_000, secs=20), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(n=10, wpairs=1, nodes=2_000_000, secs=60), 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
 
 
 def positive(result):

@@ -1,4 +1,10 @@
-# Migration ledger (stage 2b added 2026-11-03; stage 3 text 2026-11-01; stage 2 text 2026-10-31, unchanged except where marked)
+# Migration ledger (WFAR / MITM-WFAR added 2026-11-04; stage 2b added 2026-11-03; stage 3 text 2026-11-01; stage 2 text 2026-10-31, unchanged except where marked)
+
+## Stage 2d (2026-11-04): MITM-WFAR
+
+Done: **D2 for MITM-WFAR**: `tools/deciders/wfar.py`, `wfar_search.c`, `wfar_check.py`, tier `wfar`, tests `tests/wfar_test.py`; details, tests and results in `docs/DECIDERS.md` ("MITM-WFAR"). Result on the list: **no new machine** (500177, 500228, 500395 are re-proved, but they were FAR machines and the WFAR certificates have all weights 0); n = 16 on the four sqrt-width machines found nothing. 14 of the 17 community certificates' machines are re-proved by our search; 3 need deeper-memory runs not matched yet. A separate non-MITM "WFAR" has no available definition and was not built. The bouncer decider was published unchanged with explicit ability notices (0 of 501).
+
+Still open from this list: D1 (stronger bouncer engine), D3-D7, the 20-record follow-ups (classification, community-list check), larger WFAR searches (n >= 16, three unreproduced community machines, weights other than +-1).
 
 ## Stage 2b: RepWL, block CPS, FAR and generalised FAR
 
@@ -21,7 +27,7 @@ New dependency: `pip install python-sat` for the FAR rungs (without it they repo
 | # | Decider | Why it is still needed |
 |---|---|---|
 | D1 | **Bouncer decider, stronger engine** (gap G4) | a first version exists (`bouncer.py`, `bouncer_check.py`, sound, proves 0 of 501). The sqrt-width machines (500006, 500010, 500016, 500022) fail because growing blocks contain inner transfer loops; needs multivariate exponents and proved inner rules (a proof-system style engine) |
-| D2 | **True WFAR / MITM-WFAR**: integer weights, non-regular languages, meet in the middle | our FAR family is Boolean (regular); WFAR is the community's tool for irregular machines; its precise definition was not available from the wiki, so it has to come from the source repository |
+| D2 | ~~True WFAR / MITM-WFAR~~ **done for MITM-WFAR (stage 2d)** | integer weights, non-regular languages, from Iijil1's source; proves no list machine at n <= 14 (n = 16 on 4 machines); a non-MITM WFAR definition could not be found |
 | D3 | **RepWL tuning to the literature version**: exponent thresholds T with regex branching (T-1 / T+), step-limited block simulation, per-block-size grid | our RepWL proves none of the 501 (it does work on random machines); either the variant is weaker than the real one or the list resists it, and this is unresolved |
 | D4 | **Backward reasoning / halting-segment** (gap G6; wrap or rewrite Ligocki's `Backtracking_Filter`) | the machines have 1-2 halting cells; cheap to try, complementary to forward invariants |
 | D5 | **Verified-by-us versions of Ligocki's CPS/CTL** (convert his certificates, gaps G1, G10) and the **`Enumerate.py` wrapper** at higher parameters (G7) | his results are only Claimed; also needed to compare strength with ours |

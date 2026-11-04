@@ -7,6 +7,8 @@
 | `block_cps.py` + `block_cps_check.py` | n-gram CPS over the block macro machine (block size b), semi-naive worklist search | **Proved** if the checker accepts |
 | `repwl.py` + `repwl_check.py` | Repeated Word List over the block macro machine (cells or blocks, words `w+`, normal form with parameters Lmax, m) | **Proved** if the checker accepts |
 | `far.py` + `far_check.py` | FAR (one automaton for the whole tape) and generalised FAR (separate left/right automata), NFA or DFA, searched with SAT (`pip install python-sat`); certificate = Boolean matrices, checker = finite matrix inequalities | **Proved** if the checker accepts |
+| `bouncer.py` + `bouncer_check.py` | bouncer induction (family S(n) of tapes, proved S(n) => S(n+1)); **ability notice: proves 0 of the 501 list machines**, decides only simple bouncers (see `docs/DECIDERS.md`) | **Proved** if the checker accepts |
+| `wfar.py` + `wfar_search.c` + `wfar_check.py` | MITM-WFAR (Iijil1's method, re-implemented for k symbols): two deterministic weighted automata with integer weights, accept set of (state, symbol, left WA state, right WA state, interval of weight sums); non-regular languages. C search core (compiled on first use with gcc, Python reference included), independent checker | **Proved** if the checker accepts |
 | `macro.py` / `macro_ref.py` | block macro machine: search-side implementation / checker-side reference implementation (no search imports the latter) | |
 | `checkers.py` | dispatches a certificate to its checker by `kind`; used by decide.py, registry.py, verify_cert.py | |
 | `external.py` | pinned wrappers for Ligocki's `CPS.py` and `CTL1..4.py` (fetched on demand into `.cache/ext/`, MIT) | **Claimed** only |

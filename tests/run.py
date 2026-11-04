@@ -161,6 +161,11 @@ def bouncer_group():
     bouncer_test.bouncer_tests(check)
 
 
+def wfar_group():
+    import wfar_test
+    wfar_test.wfar_tests(check)
+
+
 def stage2b_group():
     import stage2b
     stage2b.stage2b_tests(check)
@@ -174,7 +179,7 @@ def stage3_group():
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage2b_group, bouncer_group, stage3_group] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
+    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage2b_group, bouncer_group, wfar_group, stage3_group] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
     for g in groups:
         try:
             g()

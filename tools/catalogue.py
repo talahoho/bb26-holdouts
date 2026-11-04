@@ -48,7 +48,12 @@ def _bouncer():
     return [('bouncer budget=%d' % b, 'bouncer', dict(budget=b, secs=60)) for b in (300_000, 1_500_000)]
 
 
-SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar, 'bouncer': _bouncer}
+def _wfar():
+    return [('wfar n=%d w=%d m=%d' % (n, w, m), 'wfar', dict(n=n, wpairs=w, mem=m, nodes=20_000_000, secs=300.0)) for (n, w, m) in WFAR_GRID]
+
+
+WFAR_GRID = [(10, 1, 0), (12, 1, 0), (12, 1, 1), (14, 1, 0), (10, 2, 0), (10, 2, 1)]
+SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar, 'bouncer': _bouncer, 'wfar': _wfar}
 
 
 def machines(src, first):
