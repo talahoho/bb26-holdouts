@@ -4,9 +4,9 @@ Measured by `python3 tools/catalogue.py run --set grid --src list` (every rung s
 
 ## Result
 
-* **20 of the 501 list machines are proved non-halting** by the new deciders (certificates in `machines/<id>/auto/`, records in `machines/<id>/result.json`): 500000, 500001, 500038, 500084, 500138, 500145, 500177, 500195, 500207, 500228, 500250, 500281, 500329, 500382, 500390, 500395, 500421, 500436, 500443, 500461.
-* Together with the earlier 500127 (n-gram CPS with LRU history) that is 21 of 501.
-* By family: FAR 19 machines, block CPS 1, RepWL 0.
+* **21 of the 501 list machines are proved non-halting** by the stage 2 deciders (20 in the first sweep, plus 500010 by RepWL in the literature form, stage 2e) (certificates in `machines/<id>/auto/`, records in `machines/<id>/result.json`): 500000, 500001, 500038, 500084, 500138, 500145, 500177, 500195, 500207, 500228, 500250, 500281, 500329, 500382, 500390, 500395, 500421, 500436, 500443, 500461 (first sweep); 500010 (RepWL v3).
+* Together with the earlier 500127 (n-gram CPS with LRU history) that is 22 of 501.
+* By family: FAR 19 machines, block CPS 1, RepWL (our earlier variant) 0, RepWL in the literature form (`repwl3`) 1 (500010).
 * Every rung except the d >= 3 NFA FAR ones costs well under 0.2 s per machine on average; a whole-list pass of the quick tier is minutes.
 
 ## Per-rung table
@@ -143,9 +143,32 @@ Contract corruptions the checker must reject (each positive control): start tupl
 
 **Not done / limits.** n >= 16 is out of reach for a whole-list pass in this environment; the search tries only the (+1, -1) weight pair (the original's `-w` option does the same); no weights larger than 1 are tried directly; the three unreproduced community machines; no Lean certificate checker (item D7).
 
+## RepWL in the literature form (stage 2e): `repwl3`
+
+`python3 tools/deciders/repwl3.py <id|string> [--b B] [--T T] [--max-configs N] [--cert FILE]`, tier `repwl3` (17 rungs, b = 1 ... 222). Sweeps: `python3 tools/catalogue.py run --set repwl3` (b <= 16, T <= 4) and `--set repwl3big` (large block sizes). Raw rows: `list/catalogue_repwl3.tsv`, `list/catalogue_repwl3big.tsv`. This is migration item D3.
+
+**What it is.** RepWL (Repeated Word List) by mxdys (Coq-BB5), reproduced by savask and the bbchallenge community (decider-repeated-word-list-reproduction, 2 symbols). A half tape is a list of items `B^k` or `B^k+` over ONE block B of b cells; counts k >= T collapse to `B^T+`. The machine is run as a macro machine over blocks (macro state 2q+e, e = side of entry); facing a plus item the search branches into "exactly k" and "at least k+1". Success: the set of normal-form configs is closed and none reads a halting transition. Periodic behaviour of period p is captured by choosing b a multiple of p, so (b, T) is the tuning grid. Our earlier `repwl.py` (kind `repwl`) differs: it folds arbitrary words into w+ and forgets counts; it stays in the pipeline.
+
+**Files.** `repwl3.py` (search), `repwl3_check.py` (independent checker, shares no code; soundness argument in its docstring), plug-in `RepWL3` in `plugins.py`, tests `tests/repwl3_test.py`.
+
+**Differences from the Python reproduction (all sound; each only enlarges what is provable).** Trailing blank blocks are dropped; a block in which the machine provably never leaves (Brent cycle detection on the inner state) is a dead end, not a timeout; any alphabet and number of states; deterministic budgets (configs, items per half, block steps) instead of only wall time.
+
+**Tests (`tests/repwl3_test.py`, 6 groups).**
+1. All 140 published BB(5) (b, T) parameter rows tried: our search proves them and the checker accepts every certificate (6576 of 6576 published machines were also run once with 0 checker rejections).
+2. Search and checker agree on normal form, push, take (3000 random halves) and on block simulation (2400 random machine/block pairs, including never-leaving blocks).
+3. Soundness corpus: 450 random machines (64 halt within 1e5 steps): every certificate found is accepted; no halting machine is proved.
+4. Semantics: along simulated runs of proved machines (36,724 block crossings) every real configuration lies in a listed config's set.
+5. Transplant: certificates applied to 60 mutants that halt: none accepted.
+6. Differential against the bbchallenge reproduction (vendored data under CC-BY, see `tests/data/README_repwl.md`): it proves the published machines with their parameters (30 of 30 tried) and on random 5-state 2-symbol machines we prove everything it proves (and more).
+Contract: corruption tests for the checker (block table, normal form, start config, missing successor, halting block, certificate for another machine) plus positive/negative controls.
+
+**Result on the list: one new machine, 500010.** The small grid (b <= 16, T <= 4) proves 0 of 501. The large grid proves 500010 at b = 111 with T = 2 or 3 and at b = 222 with T = 2 (`machines/500010/auto/cert_repwl3.json.gz`, status Proved / certificate). The other sqrt-width holdouts 500006, 500016 and 500022 are not proved at any of 32 block sizes tried; 500014 always reaches a halting cell in the abstraction. Failures are dominated by unbounded half growth or config explosion.
+
+**Not done.** The unspecified "RepWL inside FAR" hybrid is not built (no source defines it; FAR over block symbols is the nearest sound idea). No Lean checker. Larger b / T with more budget for 500006, 500016, 500022 is the obvious next try.
+
 ## Soundness evidence (what stands behind the counts)
 
-* a separate checker per certificate kind (`certcheck.py`, `block_cps_check.py`, `repwl_check.py`, `far_check.py`, `bouncer_check.py`, `wfar_check.py`), each with its argument in the docstring; the macro step the checkers use (`macro_ref.py`) is separate code from the search's (`macro.py`) and the two were compared on 1,920 random steps
+* a separate checker per certificate kind (`certcheck.py`, `block_cps_check.py`, `repwl_check.py`, `far_check.py`, `bouncer_check.py`, `wfar_check.py`, `repwl3_check.py`), each with its argument in the docstring; the macro step the checkers use (`macro_ref.py`) is separate code from the search's (`macro.py`) and the two were compared on 1,920 random steps
 * `tests/stage2b.py`: no machine that halts within 20,000 steps is proved by any of 7 parameter sets (100 halters); no certificate is accepted for a machine mutated so that it halts (126 mutants, replaced-by-halt and flipped transitions); FAR weights are 1 along simulated runs and a random configuration of weight 1 never reaches weight 0 in one step; the two RepWL normal-form implementations agree on 3,000 random halves; block CPS with b = 1 agrees with n-gram CPS on 240 runs
 * `tests/deciders_contract.py`: positive and negative controls (including 500013, which halts after 3,398,524,063 steps) and corruption tests per decider
 

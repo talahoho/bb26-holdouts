@@ -2,9 +2,9 @@
  "id": 500010,
  "string": "1RB3LB---4RB5RA4LA_2LA5LA1RA4LB1RB3RB",
  "origin": "slice",
- "status": "Partial formal",
- "basis": "lean-missing",
- "summary": "Conditional: the block rule Cn n -> Cn (n+1) in 871092+73926n steps for all n would imply non-halting (Lean theorem not_halts_of_rule claimed; source not stored). Rule checked for n<=11 in Lean and by simulation to x=23000. No halt in 8.2e11 steps (hashlife).",
+ "status": "Proved",
+ "basis": "certificate",
+ "summary": "Proved non-halting by a literature-form RepWL certificate (block size 111, exponent threshold 2, 14,594 configs, 1,273 blocks) accepted by an independent checker (2026-11-05); not a Lean proof. The block rule Cn n -> Cn (n+1) in 871092+73926n steps is still only a conditional/empirical law (Lean claim not stored; checked for n<=11 and by simulation to x=23000). No halt in 8.2e11 steps (hashlife).",
  "class": "Drifting-window bouncer, quasi-polynomial block rule with period 222, frozen history",
  "facts": [
   {
@@ -36,6 +36,12 @@
    "kind": "observation",
    "support": "plain run",
    "proved": false
+  },
+  {
+   "claim": "Never halts: repeated word list, literature form (block size b=111, exponent threshold T=2, 14594 configs, 1273 blocks) certificate accepted by its independent checker (tools/deciders/repwl3_check.py)",
+   "kind": "theorem",
+   "support": "certificate re-checked by repwl3_check-1; independent code but same author as the search; not a Lean proof",
+   "proved": true
   }
  ],
  "runs": {
@@ -44,7 +50,7 @@
   "tool": "hashlife (validated to 1.9e8, not stored); plain C 3e9"
  },
  "reproduce": [],
- "open": "Block rule for all n (111 macro-cycles per block, 3 interface phases, a carry creating a new W, zig-zag and return sweeps). Halt = A reading 2. Lean files and accelerators are not stored.",
+ "open": "The exact step-count law for all n and the Lean files (conditional theorem, local rule) are not stored or proved here; accelerators are lost. The non-halting result itself rests on the repwl3 certificate and its same-author Python checker (a Lean checker for this certificate kind is MIGRATION item D7).",
  "source_docs": [
   "project: claude/README.md",
   "project: claude/build.py"
@@ -58,6 +64,32 @@
    "date": "2026-11-01",
    "version": "stage2-1",
    "note": "ladder exhausted; says nothing about the machine"
+  },
+  "repwl3": {
+   "verdict": "Proved",
+   "tier": "repwl3",
+   "attempts": 15,
+   "secs": 0.08,
+   "date": "2026-11-05",
+   "version": "stage2-1",
+   "decider": "repwl3",
+   "params": {
+    "b": 111,
+    "T": 2,
+    "secs": 10.0,
+    "max_configs": 60000,
+    "max_half": 200
+   },
+   "cert_file": "auto/cert_repwl3.json.gz",
+   "checked_by": "repwl3_check-1"
   }
- }
+ },
+ "status_history": [
+  {
+   "date": "2026-11-05",
+   "from": "Partial formal/lean-missing",
+   "to": "Proved/certificate",
+   "why": "stage 2 certificate verified"
+  }
+ ]
 }

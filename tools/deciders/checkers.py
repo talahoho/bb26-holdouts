@@ -5,9 +5,9 @@ with the corresponding search (see each module's docstring for the soundness arg
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import certcheck, block_cps_check, repwl_check, far_check, bouncer_check, wfar_check
+import certcheck, block_cps_check, repwl_check, far_check, bouncer_check, wfar_check, repwl3_check
 
-CHECKERS = {'ngram_cps': certcheck, 'block_cps': block_cps_check, 'repwl': repwl_check, 'far': far_check, 'bouncer': bouncer_check, 'wfar': wfar_check}
+CHECKERS = {'ngram_cps': certcheck, 'block_cps': block_cps_check, 'repwl': repwl_check, 'far': far_check, 'bouncer': bouncer_check, 'wfar': wfar_check, 'repwl3': repwl3_check}
 VERSION = '+'.join(m.VERSION for m in CHECKERS.values())
 
 
@@ -20,7 +20,7 @@ def check(string, cert):
 
 
 CHECKER_FILE = {'ngram_cps': 'tools/deciders/certcheck.py', 'block_cps': 'tools/deciders/block_cps_check.py',
-                'repwl': 'tools/deciders/repwl_check.py', 'far': 'tools/deciders/far_check.py', 'bouncer': 'tools/deciders/bouncer_check.py', 'wfar': 'tools/deciders/wfar_check.py'}
+                'repwl': 'tools/deciders/repwl_check.py', 'far': 'tools/deciders/far_check.py', 'bouncer': 'tools/deciders/bouncer_check.py', 'wfar': 'tools/deciders/wfar_check.py', 'repwl3': 'tools/deciders/repwl3_check.py'}
 
 
 def describe(cert):
@@ -37,6 +37,8 @@ def describe(cert):
     if k == 'bouncer':
         nb = sum(1 for x in cert['L'] + cert['R'] if not isinstance(x, int))
         return 'bouncer induction (%d periodic regions growing linearly per sweep, base case at step %s%s)' % (nb, cert['T0'], ', mirrored' if cert.get('mirror') else '')
+    if k == 'repwl3':
+        return 'repeated word list, literature form (block size b=%s, exponent threshold T=%s, %d configs, %d blocks)' % (cert['b'], cert['T'], len(cert['configs']), len(cert['blocks']))
     if k == 'wfar':
         nw = sum(1 for key in ('L', 'R') for row in cert[key]['delta'] for (_, w) in row if w)
         return 'MITM weighted finite automata reduction (%d / %d WA states, %d non-zero weights, %d accepted tuples%s)' % (

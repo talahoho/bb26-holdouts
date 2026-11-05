@@ -2,163 +2,285 @@
  "id": 500010,
  "string": "1RB3LB---4RB5RA4LA_2LA5LA1RA4LB1RB3RB",
  "version": "stage2-1",
- "tier": "quick",
- "verdict": "Undecided",
- "secs": 0.0,
+ "tier": "repwl3",
+ "verdict": "Proved",
+ "secs": 0.08,
  "attempts": [
   {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 77,
+   "result": "LIMIT",
+   "configs": 130,
+   "secs": 0.0,
+   "b": 1,
+   "T": 2,
+   "blocks": 6,
+   "limit": "max_half",
+   "decider": "repwl3",
+   "params": {
+    "b": 1,
+    "T": 2,
+    "secs": 10.0,
+    "max_configs": 50000,
+    "max_half": 60
+   },
+   "cached": true
+  },
+  {
+   "result": "LIMIT",
+   "configs": 153,
+   "secs": 0.0,
+   "b": 1,
+   "T": 3,
+   "blocks": 6,
+   "limit": "max_half",
+   "decider": "repwl3",
+   "params": {
+    "b": 1,
+    "T": 3,
+    "secs": 10.0,
+    "max_configs": 50000,
+    "max_half": 60
+   },
+   "cached": true
+  },
+  {
+   "result": "LIMIT",
+   "configs": 542,
    "secs": 0.001,
-   "n": 2,
-   "hist": 0,
-   "lru": false,
-   "decider": "ngram",
+   "b": 2,
+   "T": 2,
+   "blocks": 16,
+   "limit": "max_half",
+   "decider": "repwl3",
    "params": {
-    "n": 2,
-    "hist": 0,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
+    "b": 2,
+    "T": 2,
+    "secs": 10.0,
+    "max_configs": 50000,
+    "max_half": 60
    },
    "cached": true
   },
   {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 320,
-   "secs": 0.006,
-   "n": 3,
-   "hist": 0,
-   "lru": false,
-   "decider": "ngram",
+   "result": "LIMIT",
+   "configs": 24841,
+   "secs": 0.079,
+   "b": 2,
+   "T": 3,
+   "blocks": 19,
+   "limit": "max_half",
+   "decider": "repwl3",
    "params": {
-    "n": 3,
-    "hist": 0,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
+    "b": 2,
+    "T": 3,
+    "secs": 10.0,
+    "max_configs": 50000,
+    "max_half": 60
    },
    "cached": true
   },
   {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 1395,
-   "secs": 0.028,
-   "n": 4,
-   "hist": 0,
-   "lru": false,
-   "decider": "ngram",
-   "params": {
-    "n": 4,
-    "hist": 0,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 131,
-   "secs": 0.002,
-   "n": 2,
-   "hist": 1,
-   "lru": false,
-   "decider": "ngram",
-   "params": {
-    "n": 2,
-    "hist": 1,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 539,
+   "result": "LIMIT",
+   "configs": 4218,
    "secs": 0.01,
-   "n": 3,
-   "hist": 1,
-   "lru": false,
-   "decider": "ngram",
+   "b": 3,
+   "T": 3,
+   "blocks": 47,
+   "limit": "max_half",
+   "decider": "repwl3",
    "params": {
-    "n": 3,
-    "hist": 1,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
+    "b": 3,
+    "T": 3,
+    "secs": 10.0,
+    "max_configs": 50000,
+    "max_half": 60
    },
    "cached": true
   },
   {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 273,
-   "secs": 0.004,
-   "n": 2,
-   "hist": 2,
-   "lru": false,
-   "decider": "ngram",
+   "result": "LIMIT",
+   "configs": 35188,
+   "secs": 0.107,
+   "b": 4,
+   "T": 3,
+   "blocks": 98,
+   "limit": "max_half",
+   "decider": "repwl3",
    "params": {
-    "n": 2,
-    "hist": 2,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
+    "b": 4,
+    "T": 3,
+    "secs": 10.0,
+    "max_configs": 50000,
+    "max_half": 60
    },
    "cached": true
   },
   {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 36043,
-   "secs": 0.625,
-   "n": 2,
-   "hist": 12,
-   "lru": true,
-   "decider": "ngram",
+   "result": "LIMIT",
+   "configs": 50001,
+   "secs": 0.117,
+   "b": 6,
+   "T": 3,
+   "blocks": 317,
+   "limit": "max_configs",
+   "decider": "repwl3",
    "params": {
-    "n": 2,
-    "hist": 12,
-    "lru": true,
-    "secs": 20,
-    "max_ctx": 200000
+    "b": 6,
+    "T": 3,
+    "secs": 10.0,
+    "max_configs": 50000,
+    "max_half": 60
    },
    "cached": true
   },
   {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 418,
-   "secs": 0.006,
-   "n": 3,
-   "hist": 2,
-   "lru": false,
-   "decider": "ngram",
+   "result": "LIMIT",
+   "configs": 50001,
+   "secs": 0.165,
+   "b": 8,
+   "T": 3,
+   "blocks": 439,
+   "limit": "max_configs",
+   "decider": "repwl3",
    "params": {
-    "n": 3,
-    "hist": 2,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
+    "b": 8,
+    "T": 3,
+    "secs": 10.0,
+    "max_configs": 50000,
+    "max_half": 60
    },
    "cached": true
   },
   {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 4698,
-   "secs": 0.09,
-   "n": 3,
-   "hist": 12,
-   "lru": true,
-   "decider": "ngram",
+   "result": "LIMIT",
+   "configs": 50001,
+   "secs": 0.156,
+   "b": 12,
+   "T": 3,
+   "blocks": 962,
+   "limit": "max_configs",
+   "decider": "repwl3",
    "params": {
-    "n": 3,
-    "hist": 12,
-    "lru": true,
-    "secs": 20,
-    "max_ctx": 200000
+    "b": 12,
+    "T": 3,
+    "secs": 10.0,
+    "max_configs": 50000,
+    "max_half": 60
+   },
+   "cached": true
+  },
+  {
+   "result": "LIMIT",
+   "configs": 50001,
+   "secs": 0.159,
+   "b": 16,
+   "T": 3,
+   "blocks": 729,
+   "limit": "max_configs",
+   "decider": "repwl3",
+   "params": {
+    "b": 16,
+    "T": 3,
+    "secs": 10.0,
+    "max_configs": 50000,
+    "max_half": 60
+   },
+   "cached": true
+  },
+  {
+   "result": "LIMIT",
+   "configs": 60001,
+   "secs": 0.129,
+   "b": 24,
+   "T": 2,
+   "blocks": 1292,
+   "limit": "max_configs",
+   "decider": "repwl3",
+   "params": {
+    "b": 24,
+    "T": 2,
+    "secs": 10.0,
+    "max_configs": 60000,
+    "max_half": 200
+   },
+   "cached": true
+  },
+  {
+   "result": "LIMIT",
+   "configs": 60001,
+   "secs": 0.181,
+   "b": 32,
+   "T": 2,
+   "blocks": 2309,
+   "limit": "max_configs",
+   "decider": "repwl3",
+   "params": {
+    "b": 32,
+    "T": 2,
+    "secs": 10.0,
+    "max_configs": 60000,
+    "max_half": 200
+   },
+   "cached": true
+  },
+  {
+   "result": "LIMIT",
+   "configs": 60002,
+   "secs": 0.203,
+   "b": 48,
+   "T": 2,
+   "blocks": 3007,
+   "limit": "max_configs",
+   "decider": "repwl3",
+   "params": {
+    "b": 48,
+    "T": 2,
+    "secs": 10.0,
+    "max_configs": 60000,
+    "max_half": 200
+   },
+   "cached": true
+  },
+  {
+   "result": "LIMIT",
+   "configs": 60001,
+   "secs": 0.226,
+   "b": 64,
+   "T": 2,
+   "blocks": 3902,
+   "limit": "max_configs",
+   "decider": "repwl3",
+   "params": {
+    "b": 64,
+    "T": 2,
+    "secs": 10.0,
+    "max_configs": 60000,
+    "max_half": 200
+   },
+   "cached": true
+  },
+  {
+   "result": "PROVED_NONHALT",
+   "configs": 14594,
+   "secs": 0.057,
+   "b": 111,
+   "T": 2,
+   "blocks": 1273,
+   "check": {
+    "ok": true,
+    "msg": "closed: 14594 configs, b=111, T=2, 1273 blocks, 15935 successor checks, no halting config",
+    "checker": "repwl3_check-1"
+   },
+   "decider": "repwl3",
+   "params": {
+    "b": 111,
+    "T": 2,
+    "secs": 10.0,
+    "max_configs": 60000,
+    "max_half": 200
    },
    "cached": true
   }
  ],
- "text": "Undecided: 9 attempts in tier \"quick\" (0.0 s), none succeeded. This says nothing about the machine."
+ "text": "Proved non-halting by repwl3 b=111 T=2; certificate re-checked independently: closed: 14594 configs, b=111, T=2, 1273 blocks, 15935 successor checks, no halting config",
+ "cert_file": "cert_repwl3.json.gz"
 }

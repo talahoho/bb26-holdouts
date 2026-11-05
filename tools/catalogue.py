@@ -48,12 +48,26 @@ def _bouncer():
     return [('bouncer budget=%d' % b, 'bouncer', dict(budget=b, secs=60)) for b in (300_000, 1_500_000)]
 
 
+REPWL3_GRID = [(b, T) for b in (1, 2, 3, 4, 5, 6, 8, 10, 12, 16) for T in (2, 3, 4)]
+
+
+def _repwl3():
+    return [('repwl3 b=%d T=%d' % (b, T), 'repwl3', dict(b=b, T=T, secs=10.0, max_configs=50_000, max_half=60)) for (b, T) in REPWL3_GRID]
+
+
+REPWL3_BIG_GRID = [(24, 2), (32, 2), (48, 2), (64, 2), (111, 2), (111, 3), (222, 2)]
+
+
+def _repwl3big():
+    return [('repwl3 b=%d T=%d' % (b, T), 'repwl3', dict(b=b, T=T, secs=10.0, max_configs=60_000, max_half=200)) for (b, T) in REPWL3_BIG_GRID]
+
+
 def _wfar():
     return [('wfar n=%d w=%d m=%d' % (n, w, m), 'wfar', dict(n=n, wpairs=w, mem=m, nodes=20_000_000, secs=300.0)) for (n, w, m) in WFAR_GRID]
 
 
 WFAR_GRID = [(10, 1, 0), (12, 1, 0), (12, 1, 1), (14, 1, 0), (10, 2, 0), (10, 2, 1)]
-SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar, 'bouncer': _bouncer, 'wfar': _wfar}
+SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar, 'bouncer': _bouncer, 'wfar': _wfar, 'repwl3': _repwl3, 'repwl3big': _repwl3big}
 
 
 def machines(src, first):

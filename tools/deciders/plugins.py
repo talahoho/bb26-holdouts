@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar
+import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -226,6 +226,40 @@ class Bouncer(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(budget=200_000, secs=10), 'not_prove')]
 
 
+REPWL3_NEEDS_B2 = '5LB5RA5RB1RA1RA3LA_3RA1LA5RB0LB2RB3RB'    # random machine: closes at b=2, T=2 (215 configs); with b=1, T=2 or 3 the halves grow without bound
+REPWL3_NEEDS_T3 = '2RB0LB5RB4RA2RA3LA_0LA4RB0RA2RA3RB4RA'    # random machine: closes at b=1, T=3 (81 configs); T=2 does not close
+REPWL3_BB5 = '0RB---_1LA0LC_1RD1LC_1LC0RE_1LB1RE'    # BB(5) machine decided by mxdys' RepWL with block size 2, threshold 3 (bbchallenge-deciders, Coq-BB5 parameter list)
+
+
+class RepWL3(_CertDecider):
+    name = 'repwl3'; version = repwl3.VERSION + '+' + checkers.CHECKERS['repwl3'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(repwl3, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        c = copy.deepcopy(cert); c['configs'] = [x for x in c['configs'] if not (x[0] == 0 and x[1] == 0 and x[2] == [] and x[3] == [])]; out.append(('start config removed', c))
+        if len(cert['configs']) > 1:
+            c = copy.deepcopy(cert); c['configs'] = [x for x in c['configs'] if not (x[0] == 0 and x[1] == 0 and x[2] == [] and x[3] == [])][1:] + [[0, 0, [], []]]; out.append(('a reachable config removed', c))
+        c = copy.deepcopy(cert); c['configs'].append([0, 0, [[0, 1, 0]], []]); out.append(('config not in normal form (trailing blank item) added', c))
+        c = copy.deepcopy(cert); c['configs'][0][1] = len(c['blocks']) + 5; out.append(('head block id out of range', c))
+        c = copy.deepcopy(cert); c['blocks'][0][0] = 1; out.append(('blank block corrupted', c))
+        c = copy.deepcopy(cert); c['b'] += 1; out.append(('block size changed', c))
+        c = copy.deepcopy(cert); c['blocks'] = c['blocks'][:1]; out.append(('block table truncated', c))
+        return out
+    def selftests(self):
+        return [Case('right-mover is proved (b=1, T=2)', RIGHT_MOVER, dict(b=1, T=2, secs=5), 'prove'),
+                Case('right-mover is proved (b=3, T=3)', RIGHT_MOVER, dict(b=3, T=3, secs=5), 'prove'),
+                Case('a machine that needs block size 2 is proved (b=2, T=2)', REPWL3_NEEDS_B2, dict(b=2, T=2, secs=10), 'prove'),
+                Case('the same machine is not proved with b=1, T=2', REPWL3_NEEDS_B2, dict(b=1, T=2, secs=10, max_configs=20000), 'not_prove'),
+                Case('a machine that needs exponent threshold 3 is proved (b=1, T=3)', REPWL3_NEEDS_T3, dict(b=1, T=3, secs=10), 'prove'),
+                Case('the same machine is not proved with T=2', REPWL3_NEEDS_T3, dict(b=1, T=2, secs=10, max_configs=20000), 'not_prove'),
+                Case('a BB(5) machine from the published RepWL parameter list is proved (b=2, T=3)', REPWL3_BB5, dict(b=2, T=3, secs=10), 'prove', generic=True),
+                Case('the same machine is not proved with a too small block size (b=1)', REPWL3_BB5, dict(b=1, T=2, secs=10, max_configs=5000), 'not_prove', generic=True),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=1, T=2, secs=5), 'not_prove'),
+                Case('machine halting after 2 steps is not proved (b=2)', HALT_AFTER_TWO, dict(b=2, T=3, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, T=3, secs=5, max_configs=5000), 'not_prove')]
+
+
 WFAR_IRREGULAR = '1RB---_0RC1LC_1RD1RC_1LE1LD_0RA0LE'   # a 5-state 2-symbol machine decided by MITM-WFAR only with non-zero weights (community list, Iijil1 SolvedFullCerts.txt)
 
 
@@ -266,7 +300,7 @@ class WFAR(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(n=10, wpairs=1, nodes=2_000_000, secs=60), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
 
 
 def positive(result):
