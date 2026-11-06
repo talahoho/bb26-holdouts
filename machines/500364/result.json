@@ -1,0 +1,51 @@
+{
+ "id": 500364,
+ "string": "1RB2RA3RB4LA5LB---_2LA3RA4RB4LA1LB0LB",
+ "origin": "slice",
+ "status": "Proved",
+ "basis": "certificate",
+ "summary": "Proved non-halting by blockdfa b=1 mnc=2 mod=2 len1=3 len2=1 max_states=40000 max_tuples=60000; certificate re-checked independently: closed: 4007 tuples, 153 automaton states, 106+175 edges, 6 blocks, b=1, 7273 closure checks, no halting tuple",
+ "class": "not yet analysed (decider result only)",
+ "facts": [
+  {
+   "claim": "Never halts: block-DFA closure, mxdys RWL_mod form (block size b=1, count cap 2, modulus 2, history 3+1 runs; 153 automaton states, 4007 tuples, 6 blocks) certificate accepted by its independent checker (tools/deciders/blockdfa_check.py)",
+   "kind": "theorem",
+   "support": "certificate re-checked by blockdfa_check-1; independent code but same author as the search; not a Lean proof",
+   "proved": true
+  }
+ ],
+ "reproduce": [],
+ "open": "Behaviour extraction (stage 3) not done: no rule, law or Lean proof of the behaviour.",
+ "source_docs": [],
+ "status_history": [
+  {
+   "date": "2026-11-06",
+   "from": "Profile only/none",
+   "to": "Proved/certificate",
+   "why": "stage 2 certificate verified"
+  }
+ ],
+ "deciders": {
+  "blockdfa": {
+   "verdict": "Proved",
+   "tier": "blockdfa",
+   "attempts": 5,
+   "secs": 0.0,
+   "date": "2026-11-06",
+   "version": "stage2-1",
+   "decider": "blockdfa",
+   "params": {
+    "b": 1,
+    "mnc": 2,
+    "mod": 2,
+    "len1": 3,
+    "len2": 1,
+    "max_states": 40000,
+    "max_tuples": 60000,
+    "secs": 3.0
+   },
+   "cert_file": "auto/cert_blockdfa.json.gz",
+   "checked_by": "blockdfa_check-1"
+  }
+ }
+}

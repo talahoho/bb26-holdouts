@@ -42,6 +42,12 @@
    "kind": "negative",
    "support": "legacy tool; our tests/stage2.py n=2..5",
    "proved": false
+  },
+  {
+   "claim": "Never halts: block-DFA closure, mxdys RWL_mod form (block size b=2, count cap 2, modulus 1, history 2+1 runs; 599 automaton states, 9501 tuples, 15 blocks) certificate accepted by its independent checker (tools/deciders/blockdfa_check.py)",
+   "kind": "theorem",
+   "support": "certificate re-checked by blockdfa_check-1; independent code but same author as the search; not a Lean proof",
+   "proved": true
   }
  ],
  "runs": {
@@ -109,6 +115,27 @@
    "date": "2026-11-01",
    "version": "stage2-1",
    "note": "ladder exhausted; says nothing about the machine"
+  },
+  "blockdfa": {
+   "verdict": "Proved",
+   "tier": "blockdfa",
+   "attempts": 13,
+   "secs": 0.0,
+   "date": "2026-11-06",
+   "version": "stage2-1",
+   "decider": "blockdfa",
+   "params": {
+    "b": 2,
+    "mnc": 2,
+    "mod": 1,
+    "len1": 2,
+    "len2": 1,
+    "max_states": 40000,
+    "max_tuples": 60000,
+    "secs": 3.0
+   },
+   "cert_file": "auto/cert_blockdfa.json.gz",
+   "checked_by": "blockdfa_check-1"
   }
  }
 }

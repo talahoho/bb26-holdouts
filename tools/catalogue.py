@@ -67,7 +67,14 @@ def _wfar():
 
 
 WFAR_GRID = [(10, 1, 0), (12, 1, 0), (12, 1, 1), (14, 1, 0), (10, 2, 0), (10, 2, 1)]
-SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar, 'bouncer': _bouncer, 'wfar': _wfar, 'repwl3': _repwl3, 'repwl3big': _repwl3big}
+BLOCKDFA_GRID = [(b, mnc, mod, l1, l2) for b in (1, 2, 3, 4, 6, 8, 12) for (mnc, mod) in ((1, 5), (2, 1), (2, 2), (3, 2), (2, 3), (3, 1)) for (l1, l2) in ((2, 1), (3, 1), (4, 0), (8, 0))]
+
+
+def _blockdfa():
+    return [('blockdfa b=%d mnc=%d mod=%d len=%d+%d' % g, 'blockdfa', dict(b=g[0], mnc=g[1], mod=g[2], len1=g[3], len2=g[4], max_states=40_000, max_tuples=60_000, secs=3.0)) for g in BLOCKDFA_GRID]
+
+
+SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar, 'bouncer': _bouncer, 'wfar': _wfar, 'repwl3': _repwl3, 'repwl3big': _repwl3big, 'blockdfa': _blockdfa}
 
 
 def machines(src, first):

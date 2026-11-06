@@ -2,9 +2,9 @@
  "id": 500021,
  "string": "1RB2LA5RB4RA1LA0RA_2LB2LA3RB4LB1LA---",
  "origin": "slice",
- "status": "Empirical",
- "basis": "none",
- "summary": "No halt in 1e9 plain steps (span -918..908, width ~1.83 t^(1/3)). Conjectured exact cycle law at left-edge arrivals: C(j,k) -> C(j,k+2) in (k+2e+2)^2-2 steps (e=2^j, k odd <= 2e-1); C(j,2e+1) -> C(j+1,1) in 16e^2+12e-3 steps. Reproduces all 914 left events and 134 fresh cycles (j<=6). Not proved.",
+ "status": "Proved",
+ "basis": "certificate",
+ "summary": "Proved non-halting by a block-DFA closure certificate (mxdys' RWL_mod form, tool blockdfa), accepted by blockdfa_check; certificate machines/500021/auto/cert_blockdfa.json.gz. Not a Lean proof. The conjectured exact cycle law below is separate and still unproved: No halt in 1e9 plain steps (span -918..908, width ~1.83 t^(1/3)). Conjectured exact cycle law at left-edge arrivals: C(j,k) -> C(j,k+2) in (k+2e+2)^2-2 steps (e=2^j, k odd <= 2e-1); C(j,2e+1) -> C(j+1,1) in 16e^2+12e-3 steps. Reproduces all 914 left events and 134 fresh cycles (j<=6). Not proved.",
  "class": "Cubic bell candidate: nested doubling blocks with an exact quadratic cycle law (conjectured)",
  "facts": [
   {
@@ -30,6 +30,12 @@
    "kind": "observation",
    "support": "plain runs",
    "proved": false
+  },
+  {
+   "claim": "Never halts: block-DFA closure, mxdys RWL_mod form (block size b=1, count cap 2, modulus 2, history 8+0 runs; 662 automaton states, 20655 tuples, 6 blocks) certificate accepted by its independent checker (tools/deciders/blockdfa_check.py)",
+   "kind": "theorem",
+   "support": "certificate re-checked by blockdfa_check-1; independent code but same author as the search; not a Lean proof",
+   "proved": true
   }
  ],
  "runs": {
@@ -53,7 +59,7 @@
    "verified": "ran 2026-11-01: ALL OK; 134 cycles checked, bad = 0"
   }
  ],
- "open": "Prove the cycle lemma for all j, k: nested sweep lemmas for the passes (B2R^n, (A3R A1L A4L)^n, closers), a word-level macro map on the left-edge words, then a count-free Lean reachability proof (500009/500015 templates). A bounded run proves nothing (500013 halts at 3.4e9). Halt = B reading 5.",
+ "open": "A Lean proof of the certificate, or of the cycle lemma (nested sweep lemmas, word-level macro map, count-free reachability proof). Halt = B reading 5.",
  "source_docs": [
   "project: claude/README.md",
   "project: claude/build.py"
@@ -67,6 +73,35 @@
    "date": "2026-11-01",
    "version": "stage2-1",
    "note": "ladder exhausted; says nothing about the machine"
+  },
+  "blockdfa": {
+   "verdict": "Proved",
+   "tier": "blockdfa",
+   "attempts": 6,
+   "secs": 0.0,
+   "date": "2026-11-06",
+   "version": "stage2-1",
+   "decider": "blockdfa",
+   "params": {
+    "b": 1,
+    "mnc": 2,
+    "mod": 2,
+    "len1": 8,
+    "len2": 0,
+    "max_states": 40000,
+    "max_tuples": 60000,
+    "secs": 3.0
+   },
+   "cert_file": "auto/cert_blockdfa.json.gz",
+   "checked_by": "blockdfa_check-1"
   }
- }
+ },
+ "status_history": [
+  {
+   "date": "2026-11-06",
+   "from": "Empirical/none",
+   "to": "Proved/certificate",
+   "why": "stage 2 certificate verified"
+  }
+ ]
 }

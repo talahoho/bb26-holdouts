@@ -1,8 +1,12 @@
-# Migration ledger (RepWL v3 added 2026-11-05; WFAR / MITM-WFAR added 2026-11-04; stage 2b added 2026-11-03; stage 3 text 2026-11-01; stage 2 text 2026-10-31, unchanged except where marked)
+# Migration ledger (block-DFA / RWL_mod added 2026-11-06; RepWL v3 added 2026-11-05; WFAR / MITM-WFAR added 2026-11-04; stage 2b added 2026-11-03; stage 3 text 2026-11-01; stage 2 text 2026-10-31, unchanged except where marked)
+
+## Stage 2f (2026-11-06): block-DFA closure, mxdys' RWL_mod ("FAR RWL_mod" of the Stage 3 tables)
+
+Done: `tools/deciders/blockdfa.py`, `blockdfa_check.py`, tier `blockdfa`, catalogue set `blockdfa`, tests `tests/blockdfa_test.py`, data `tests/data/mxdys_rwlmod_sample.txt` (MIT); details in `docs/DECIDERS.md` ("Block-DFA closure"). Source: busycoq BB6 branch, `verify/CTL.v` (found by cloning; the wiki page names no source). Result: **34 new list machines proved** (41 in all with 7 re-proofs), among them the sqrt-width holdout 500006; 56 of 501 now have certificates. This is the "RepWL within FAR" idea of the previous entry: it is not RepWL inside FAR, it is a different decider (generated run-length-history automata) that bbchallenge counts as a FAR variant. Not done: the `simT` pre-simulation and the one-automaton FAR form of the Coq code; 500016 and 500022 undecided; a per-rung catalogue sweep.
 
 ## Stage 2e (2026-11-05): D3 RepWL in the literature form
 
-Done: `tools/deciders/repwl3.py`, `repwl3_check.py`, tier `repwl3`, catalogue sets `repwl3` / `repwl3big`, tests `tests/repwl3_test.py`; details in `docs/DECIDERS.md` ("RepWL in the literature form"). Result: **500010 proved** (b = 111, T = 2/3; b = 222, T = 2), 22 of 501 list machines now certificate-proved. The small grid proves none; 500006, 500016, 500022 resist 32 block sizes. NOT built: the "RepWL within FAR" hybrid (no definition found).
+Done: `tools/deciders/repwl3.py`, `repwl3_check.py`, tier `repwl3`, catalogue sets `repwl3` / `repwl3big`, tests `tests/repwl3_test.py`; details in `docs/DECIDERS.md` ("RepWL in the literature form"). Result: **500010 proved** (b = 111, T = 2/3; b = 222, T = 2), 22 of 501 list machines now certificate-proved. The small grid proves none; 500006, 500016, 500022 resist 32 block sizes. The "RepWL within FAR" hybrid turned out to be mxdys' RWL_mod: see stage 2f.
 
 ## Stage 2d (2026-11-04): MITM-WFAR
 

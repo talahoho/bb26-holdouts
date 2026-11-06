@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3
+import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -300,7 +300,46 @@ class WFAR(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(n=10, wpairs=1, nodes=2_000_000, secs=60), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
+BLOCKDFA_BB6 = '1RB0LE_0RC0RB_0LD1LE_1LD0LA_1LA0LF_---0LE'    # BB(6) machine from mxdys' RWL_mod list (busycoq BB6 branch): b=2, mnc 1, mod 5, len1 4, len2 0
+
+
+class BlockDFA(_CertDecider):
+    name = 'blockdfa'; version = blockdfa.VERSION + '+' + checkers.CHECKERS['blockdfa'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(blockdfa, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        c = copy.deepcopy(cert); c['tuples'] = [t for t in c['tuples'] if t != [0, 0, 0, 0]]; out.append(('start tuple removed', c))
+        if len(cert['tuples']) > 2:
+            c = copy.deepcopy(cert); c['tuples'] = [t for t in c['tuples'] if t != [0, 0, 0, 0]][1:] + [[0, 0, 0, 0]]; out.append(('a reachable tuple removed', c))
+        c = copy.deepcopy(cert); c['edgesL'] = [e for e in c['edgesL'] if e[:2] != [0, 0]]; out.append(('left blank loop removed', c))
+        c = copy.deepcopy(cert); c['edgesR'] = [e for e in c['edgesR'] if e[:2] != [0, 0]]; out.append(('right blank loop removed', c))
+        if len(cert['edgesL']) > 1:
+            c = copy.deepcopy(cert); c['edgesL'] = c['edgesL'][:1] + c['edgesL'][2:]; out.append(('a left edge removed', c))
+            c = copy.deepcopy(cert); e = c['edgesL'][1]; c['edgesL'].append([e[0], e[1], (e[2] + 1) % c['states']]); out.append(('left edge listed with two targets', c))
+        c = copy.deepcopy(cert); c['edgesR'] = []; out.append(('right edge table emptied', c))
+        c = copy.deepcopy(cert); c['blocks'][0][0] = 1; out.append(('blank block corrupted', c))
+        c = copy.deepcopy(cert); c['blocks'] = c['blocks'][:1]; out.append(('block table truncated', c))
+        c = copy.deepcopy(cert); c['b'] += 1; out.append(('block size changed', c))
+        c = copy.deepcopy(cert); c['tuples'][0][2] = c['states'] + 3; out.append(('state id out of range', c))
+        nq, k, Tm = repwl3.parse_machine(string)
+        halting = [(q, a) for (q, a), r in sorted(Tm.items()) if r is None]
+        if halting and cert['b'] == 1:
+            q, a = halting[0]; c = copy.deepcopy(cert); c['tuples'].append([2 * q, a, 0, 0]); out.append(('halting cell listed', c))
+        c = copy.deepcopy(cert); c['tuples'] = []; out.append(('empty tuple set', c))
+        return out
+    def selftests(self):
+        return [Case('right-mover is proved (b=1, mnc 2, mod 1, len1 2)', RIGHT_MOVER, dict(b=1, mnc=2, mod=1, len1=2, len2=0, secs=5), 'prove'),
+                Case('a BB(6) machine from mxdys\' RWL_mod list is proved (b=2, mnc 1, mod 5, len1 4)', BLOCKDFA_BB6, dict(b=2, mnc=1, mod=5, len1=4, len2=0, max_states=100000, max_tuples=300000, secs=30), 'prove', generic=True),
+                Case('the same machine is not proved with modulus 1 (no parity/period information)', BLOCKDFA_BB6, dict(b=2, mnc=1, mod=1, len1=4, len2=0, max_states=100000, max_tuples=300000, secs=30), 'not_prove', generic=True),
+                Case('the same machine is not proved with history length 2', BLOCKDFA_BB6, dict(b=2, mnc=1, mod=5, len1=2, len2=0, max_states=100000, max_tuples=300000, secs=30), 'not_prove', generic=True),
+                Case('the same machine is not proved with block size 1', BLOCKDFA_BB6, dict(b=1, mnc=1, mod=5, len1=4, len2=0, max_states=100000, max_tuples=300000, secs=30), 'not_prove', generic=True),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=1, mnc=2, mod=2, len1=2, len2=1, secs=5), 'not_prove'),
+                Case('machine halting after 2 steps is not proved (b=2)', HALT_AFTER_TWO, dict(b=2, mnc=2, mod=2, len1=2, len2=1, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, mnc=2, mod=2, len1=2, len2=1, max_states=5000, max_tuples=20000, secs=10), 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), BlockDFA(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
 
 
 def positive(result):

@@ -2,9 +2,9 @@
  "id": 500006,
  "string": "1RB3LB5LA5LB2RA3RA_2LA2LB4RB1RA0LB---",
  "origin": "slice",
- "status": "Empirical",
- "basis": "none",
- "summary": "No halt in 9.6e11 steps (validated sweep-skipping accelerator, not stored). Width ~ sqrt(n/2); right edge reaches p at n ~ 2p^2 with deviations ~4 p log2 p. No exact law, no proof.",
+ "status": "Proved",
+ "basis": "certificate",
+ "summary": "Proved non-halting by a block-DFA closure certificate (mxdys' RWL_mod form, tool blockdfa), accepted by blockdfa_check; certificate machines/500006/auto/cert_blockdfa.json.gz. Not a Lean proof. Observations from the earlier empirical work: No halt in 9.6e11 steps (validated sweep-skipping accelerator, not stored). Width ~ sqrt(n/2); right edge reaches p at n ~ 2p^2 with deviations ~4 p log2 p. No exact law, no proof.",
  "class": "Bouncer with a nested counter (quadratic growth)",
  "facts": [
   {
@@ -18,6 +18,12 @@
    "kind": "observation",
    "support": "snapshots (scripts not stored)",
    "proved": false
+  },
+  {
+   "claim": "Never halts: block-DFA closure, mxdys RWL_mod form (block size b=2, count cap 2, modulus 2, history 3+1 runs; 346 automaton states, 15567 tuples, 14 blocks) certificate accepted by its independent checker (tools/deciders/blockdfa_check.py)",
+   "kind": "theorem",
+   "support": "certificate re-checked by blockdfa_check-1; independent code but same author as the search; not a Lean proof",
+   "proved": true
   }
  ],
  "runs": {
@@ -26,7 +32,7 @@
   "tool": "sweep-skipping macro machine (not stored); plain C 3e9"
  },
  "reproduce": [],
- "open": "Exact sweep rules for the periodic regions and the prefix counter; any proof. Halt = B reading 5. Sources of the accelerator and scripts are not stored.",
+ "open": "Exact sweep rules for the periodic regions and the prefix counter (growth law); a Lean proof of the certificate. Halt = B reading 5.",
  "source_docs": [
   "project: claude/README.md",
   "project: claude/build.py"
@@ -40,6 +46,35 @@
    "date": "2026-11-01",
    "version": "stage2-1",
    "note": "ladder exhausted; says nothing about the machine"
+  },
+  "blockdfa": {
+   "verdict": "Proved",
+   "tier": "blockdfa",
+   "attempts": 17,
+   "secs": 0.0,
+   "date": "2026-11-06",
+   "version": "stage2-1",
+   "decider": "blockdfa",
+   "params": {
+    "b": 2,
+    "mnc": 2,
+    "mod": 2,
+    "len1": 3,
+    "len2": 1,
+    "max_states": 40000,
+    "max_tuples": 60000,
+    "secs": 3.0
+   },
+   "cert_file": "auto/cert_blockdfa.json.gz",
+   "checked_by": "blockdfa_check-1"
   }
- }
+ },
+ "status_history": [
+  {
+   "date": "2026-11-06",
+   "from": "Empirical/none",
+   "to": "Proved/certificate",
+   "why": "stage 2 certificate verified"
+  }
+ ]
 }

@@ -1,0 +1,114 @@
+{
+ "id": 500275,
+ "string": "1RB2LA5RB4RA3LA4LA_0LA3RA0LB0RB2RB---",
+ "version": "stage2-1",
+ "tier": "blockdfa",
+ "verdict": "Proved",
+ "secs": 0.0,
+ "attempts": [
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "states": 116,
+   "tuples": 879,
+   "blocks": 6,
+   "secs": 0.001,
+   "b": 1,
+   "mnc": 2,
+   "mod": 1,
+   "len1": 2,
+   "len2": 1,
+   "decider": "blockdfa",
+   "params": {
+    "b": 1,
+    "mnc": 2,
+    "mod": 1,
+    "len1": 2,
+    "len2": 1,
+    "max_states": 40000,
+    "max_tuples": 60000,
+    "secs": 3.0
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "states": 230,
+   "tuples": 1840,
+   "blocks": 6,
+   "secs": 0.001,
+   "b": 1,
+   "mnc": 2,
+   "mod": 1,
+   "len1": 3,
+   "len2": 1,
+   "decider": "blockdfa",
+   "params": {
+    "b": 1,
+    "mnc": 2,
+    "mod": 1,
+    "len1": 3,
+    "len2": 1,
+    "max_states": 40000,
+    "max_tuples": 60000,
+    "secs": 3.0
+   },
+   "cached": true
+  },
+  {
+   "result": "LIMIT",
+   "states": 6234,
+   "tuples": 60002,
+   "blocks": 6,
+   "secs": 0.063,
+   "b": 1,
+   "mnc": 2,
+   "mod": 1,
+   "len1": 8,
+   "len2": 0,
+   "limit": "max_tuples",
+   "decider": "blockdfa",
+   "params": {
+    "b": 1,
+    "mnc": 2,
+    "mod": 1,
+    "len1": 8,
+    "len2": 0,
+    "max_states": 40000,
+    "max_tuples": 60000,
+    "secs": 3.0
+   },
+   "cached": true
+  },
+  {
+   "result": "PROVED_NONHALT",
+   "states": 439,
+   "tuples": 8982,
+   "blocks": 6,
+   "secs": 0.007,
+   "b": 1,
+   "mnc": 2,
+   "mod": 2,
+   "len1": 2,
+   "len2": 1,
+   "check": {
+    "ok": true,
+    "msg": "closed: 8982 tuples, 439 automaton states, 897+56 edges, 6 blocks, b=1, 13881 closure checks, no halting tuple",
+    "checker": "blockdfa_check-1"
+   },
+   "decider": "blockdfa",
+   "params": {
+    "b": 1,
+    "mnc": 2,
+    "mod": 2,
+    "len1": 2,
+    "len2": 1,
+    "max_states": 40000,
+    "max_tuples": 60000,
+    "secs": 3.0
+   },
+   "cached": true
+  }
+ ],
+ "text": "Proved non-halting by blockdfa b=1 mnc=2 mod=2 len1=2 len2=1 max_states=40000 max_tuples=60000; certificate re-checked independently: closed: 8982 tuples, 439 automaton states, 897+56 edges, 6 blocks, b=1, 13881 closure checks, no halting tuple",
+ "cert_file": "cert_blockdfa.json.gz"
+}

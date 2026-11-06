@@ -45,6 +45,9 @@ def _bn(budget=300_000, secs=30.0):
 def _r3(b, T, secs=10.0, max_configs=50_000, max_half=60):
     return ('repwl3', dict(b=b, T=T, secs=secs, max_configs=max_configs, max_half=max_half))
 
+def _bd(b, mnc, mod, len1, len2, max_states=40_000, max_tuples=60_000, secs=3.0):
+    return ('blockdfa', dict(b=b, mnc=mnc, mod=mod, len1=len1, len2=len2, max_states=max_states, max_tuples=max_tuples, secs=secs))
+
 def _wf(n, wpairs=1, mem=0, nodes=20_000_000, secs=300.0):
     return ('wfar', dict(n=n, wpairs=wpairs, mem=mem, nodes=nodes, secs=secs))
 
@@ -67,6 +70,8 @@ TIERS = {
     'repwl3': [_r3(1, 2), _r3(1, 3), _r3(2, 2), _r3(2, 3), _r3(3, 3), _r3(4, 3), _r3(6, 3), _r3(8, 3), _r3(12, 3), _r3(16, 3), _r3(24, 2, max_configs=60_000, max_half=200),
                _r3(32, 2, max_configs=60_000, max_half=200), _r3(48, 2, max_configs=60_000, max_half=200), _r3(64, 2, max_configs=60_000, max_half=200),
                _r3(111, 2, max_configs=60_000, max_half=200), _r3(111, 3, max_configs=60_000, max_half=200), _r3(222, 2, max_configs=60_000, max_half=200)],   # literature-form RepWL; the b=111/222 rungs decided 500010
+    # block-DFA closure with mxdys' RWL_mod generator (docs/DECIDERS.md, stage 2f); cheap rungs first, the sweep behind the choice is in list/catalogue_blockdfa.tsv
+    'blockdfa': [_bd(b, mnc, mod, l1, l2) for b in (1, 2, 4, 6, 8, 12) for (mnc, mod) in ((2, 1), (2, 2), (3, 2), (2, 3)) for (l1, l2) in ((2, 1), (3, 1), (8, 0))],
     'block': [_bc(4, 3, secs=20)],                                # the rung that decided 500281
     'far': [_far(2), _far(3), _far(4, conflicts=150_000)],      # FAR only (the rungs that decided most list machines); about 6 s on a machine it cannot decide
     'deep': [_ng(n, h, l, secs=600, max_ctx=3_000_000) for n, h, l in ((5, 0, False), (6, 0, False), (4, 2, False), (4, 12, True), (5, 12, True), (6, 1, False))]
