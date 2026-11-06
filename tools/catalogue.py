@@ -74,7 +74,14 @@ def _blockdfa():
     return [('blockdfa b=%d mnc=%d mod=%d len=%d+%d' % g, 'blockdfa', dict(b=g[0], mnc=g[1], mod=g[2], len1=g[3], len2=g[4], max_states=40_000, max_tuples=60_000, secs=3.0)) for g in BLOCKDFA_GRID]
 
 
-SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar, 'bouncer': _bouncer, 'wfar': _wfar, 'repwl3': _repwl3, 'repwl3big': _repwl3big, 'blockdfa': _blockdfa}
+REPWLMOD_GRID = [(b, T, m) for b in (1, 2, 3, 4, 6, 8, 12, 16) for T in (2, 3) for m in (2, 3, 4, 6)]
+
+
+def _repwlmod():
+    return [('repwlmod b=%d T=%d m=%d' % g, 'repwlmod', dict(b=g[0], T=g[1], m=g[2], secs=3.0, max_configs=30_000, max_half=60)) for g in REPWLMOD_GRID]
+
+
+SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar, 'bouncer': _bouncer, 'wfar': _wfar, 'repwl3': _repwl3, 'repwl3big': _repwl3big, 'blockdfa': _blockdfa, 'repwlmod': _repwlmod}
 
 
 def machines(src, first):

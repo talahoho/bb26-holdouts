@@ -166,6 +166,18 @@ Contract: corruption tests for the checker (block table, normal form, start conf
 
 **Not done.** The unspecified "RepWL inside FAR" hybrid is not built (no source defines it; FAR over block symbols is the nearest sound idea). No Lean checker. Larger b / T with more budget for 500006, 500016, 500022 is the obvious next try.
 
+## RepWL with modular exponents (stage 2g): `repwlmod`
+
+`python3 tools/deciders/repwlmod.py <id|string> [--b B] [--T T] [--m M] [--max-configs N] [--cert FILE]`, tier `repwlmod` (64 rungs: b = 1, 2, 3, 4, 6, 8, 12, 16; T = 2, 3; m = 2, 3, 4, 6), catalogue set `repwlmod`. Whole-list run: `python3 tools/decide.py --list --tier repwlmod --no-external --out list/decide_repwlmod.tsv` (22 CPU-minutes).
+
+**What it is.** My own variant, designed from my first reading of "RWL_mod" before I found mxdys' source (which is a different decider, see `blockdfa`). It is `repwl3` with the count above the threshold replaced by a residue: items are exactly k copies of a block (k < T) or "c copies with c >= T and c = r (mod m)". Merging adds residues; taking a block off a modular item gives the residue minus one, plus a second case "exactly T copies" when r = T (mod m). With m = 1 it is `repwl3` (verified: identical verdicts and config counts on 150 random machines). Files: `repwlmod.py`, `repwlmod_check.py` (independent; argument in its docstring), plug-in `RepWLMod`, tests `tests/repwlmod_test.py` (7 checks, 30 s) and 50 contract checks.
+
+**Tests.** (1) reduction to `repwl3` at m = 1; (2) normal form / push / take of search and checker agree on 3000 random halves; (3) 300 random machines (21 halters): 239 certificates all accepted, no halter proved; (4) semantics along runs (48,315 block crossings) against a regular-expression reading of the items (s^k, or s^(T+j) (s^m)*); (5) 81 transplants onto halting mutants rejected; (6) two machines (3-state 3-symbol, 5-state 2-symbol, found by a hunt over 6000 random machines) are proved with m = 2 but not with m = 1 at b = 1, T = 2, so the modulus adds real power. No external reference exists for this variant; the evidence is internal.
+
+**Result on the list: no machine.** 0 of 501 over the 64-rung tier, and 0 of 6 sqrt-width/open machines (500006, 500010, 500014, 500016, 500021, 500022) over a wider grid (b up to 32, T = 2, 3, m = 2, 3, 4, 6, 8, 12 caps, 60,000 configs, 200 items per half): the failures are half-tape growth and config explosion, as for `repwl3`. A modulus on the exponent does not cure that: the problem on these machines is the number of distinct half-tape shapes, not the loss of parity.
+
+**Why `blockdfa` succeeds where this fails.** Both keep counts modulo m. `repwlmod` still lists every half tape as an explicit word of items, so every new arrangement of blocks is a new configuration and the search dies. `blockdfa` keeps only the newest and the oldest few runs and forgets the middle, so unboundedly many arrangements collapse into one automaton state, and the left and right halves are abstracted separately. The lesson of stages 2e-2g: on these holdouts, a coarser summary of the whole half beats a more precise abstraction of its exact shape.
+
 ## Block-DFA closure, mxdys' RWL_mod (stage 2f): `blockdfa`
 
 `python3 tools/deciders/blockdfa.py <id|string> [--b B] [--mnc N] [--mod M] [--len1 A] [--len2 B] [--cert FILE]`, tier `blockdfa` (72 rungs), catalogue set `blockdfa` (a per-rung sweep, not yet run on the whole list). Whole-list run: `python3 tools/decide.py --list --tier blockdfa --no-external --out list/decide_blockdfa.tsv` (29 CPU-minutes, about 15 minutes on 2 cores; rows in `list/decide_blockdfa.tsv`).
@@ -196,7 +208,7 @@ Not done: no differential run against the Coq checker (it needs Rocq); the evide
 
 ## Soundness evidence (what stands behind the counts)
 
-* a separate checker per certificate kind (`certcheck.py`, `block_cps_check.py`, `repwl_check.py`, `far_check.py`, `bouncer_check.py`, `wfar_check.py`, `repwl3_check.py`, `blockdfa_check.py`), each with its argument in the docstring; the macro step the checkers use (`macro_ref.py`) is separate code from the search's (`macro.py`) and the two were compared on 1,920 random steps
+* a separate checker per certificate kind (`certcheck.py`, `block_cps_check.py`, `repwl_check.py`, `far_check.py`, `bouncer_check.py`, `wfar_check.py`, `repwl3_check.py`, `blockdfa_check.py`, `repwlmod_check.py`), each with its argument in the docstring; the macro step the checkers use (`macro_ref.py`) is separate code from the search's (`macro.py`) and the two were compared on 1,920 random steps
 * `tests/stage2b.py`: no machine that halts within 20,000 steps is proved by any of 7 parameter sets (100 halters); no certificate is accepted for a machine mutated so that it halts (126 mutants, replaced-by-halt and flipped transitions); FAR weights are 1 along simulated runs and a random configuration of weight 1 never reaches weight 0 in one step; the two RepWL normal-form implementations agree on 3,000 random halves; block CPS with b = 1 agrees with n-gram CPS on 240 runs
 * `tests/deciders_contract.py`: positive and negative controls (including 500013, which halts after 3,398,524,063 steps) and corruption tests per decider
 

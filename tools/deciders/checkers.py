@@ -5,9 +5,9 @@ with the corresponding search (see each module's docstring for the soundness arg
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import certcheck, block_cps_check, repwl_check, far_check, bouncer_check, wfar_check, repwl3_check, blockdfa_check
+import certcheck, block_cps_check, repwl_check, far_check, bouncer_check, wfar_check, repwl3_check, blockdfa_check, repwlmod_check
 
-CHECKERS = {'ngram_cps': certcheck, 'block_cps': block_cps_check, 'repwl': repwl_check, 'far': far_check, 'bouncer': bouncer_check, 'wfar': wfar_check, 'repwl3': repwl3_check, 'blockdfa': blockdfa_check}
+CHECKERS = {'ngram_cps': certcheck, 'block_cps': block_cps_check, 'repwl': repwl_check, 'far': far_check, 'bouncer': bouncer_check, 'wfar': wfar_check, 'repwl3': repwl3_check, 'blockdfa': blockdfa_check, 'repwlmod': repwlmod_check}
 VERSION = '+'.join(m.VERSION for m in CHECKERS.values())
 
 
@@ -20,7 +20,7 @@ def check(string, cert):
 
 
 CHECKER_FILE = {'ngram_cps': 'tools/deciders/certcheck.py', 'block_cps': 'tools/deciders/block_cps_check.py',
-                'repwl': 'tools/deciders/repwl_check.py', 'far': 'tools/deciders/far_check.py', 'bouncer': 'tools/deciders/bouncer_check.py', 'wfar': 'tools/deciders/wfar_check.py', 'repwl3': 'tools/deciders/repwl3_check.py', 'blockdfa': 'tools/deciders/blockdfa_check.py'}
+                'repwl': 'tools/deciders/repwl_check.py', 'far': 'tools/deciders/far_check.py', 'bouncer': 'tools/deciders/bouncer_check.py', 'wfar': 'tools/deciders/wfar_check.py', 'repwl3': 'tools/deciders/repwl3_check.py', 'blockdfa': 'tools/deciders/blockdfa_check.py', 'repwlmod': 'tools/deciders/repwlmod_check.py'}
 
 
 def describe(cert):
@@ -39,6 +39,8 @@ def describe(cert):
         return 'bouncer induction (%d periodic regions growing linearly per sweep, base case at step %s%s)' % (nb, cert['T0'], ', mirrored' if cert.get('mirror') else '')
     if k == 'repwl3':
         return 'repeated word list, literature form (block size b=%s, exponent threshold T=%s, %d configs, %d blocks)' % (cert['b'], cert['T'], len(cert['configs']), len(cert['blocks']))
+    if k == 'repwlmod':
+        return 'repeated word list with modular exponents (block size b=%s, threshold T=%s, modulus m=%s, %d configs, %d blocks)' % (cert['b'], cert['T'], cert['m'], len(cert['configs']), len(cert['blocks']))
     if k == 'blockdfa':
         g = cert.get('generator', {})
         return 'block-DFA closure, mxdys RWL_mod form (block size b=%s, count cap %s, modulus %s, history %s+%s runs; %d automaton states, %d tuples, %d blocks)' % (cert['b'], g.get('mnc'), g.get('mod'), g.get('len1'), g.get('len2'), cert['states'], len(cert['tuples']), len(cert['blocks']))

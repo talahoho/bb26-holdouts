@@ -1,4 +1,8 @@
-# Migration ledger (block-DFA / RWL_mod added 2026-11-06; RepWL v3 added 2026-11-05; WFAR / MITM-WFAR added 2026-11-04; stage 2b added 2026-11-03; stage 3 text 2026-11-01; stage 2 text 2026-10-31, unchanged except where marked)
+# Migration ledger (RepWL-mod added 2026-11-06; block-DFA / RWL_mod added 2026-11-06; RepWL v3 added 2026-11-05; WFAR / MITM-WFAR added 2026-11-04; stage 2b added 2026-11-03; stage 3 text 2026-11-01; stage 2 text 2026-10-31, unchanged except where marked)
+
+## Stage 2g (2026-11-06): RepWL with modular exponents (my original reading of RWL_mod)
+
+Done: `tools/deciders/repwlmod.py`, `repwlmod_check.py`, tier `repwlmod`, catalogue set `repwlmod`, tests `tests/repwlmod_test.py`; details in `docs/DECIDERS.md`. Result: **no list machine** (0 of 501; 0 of the 6 open sqrt-width machines on a wider grid). With m = 1 it equals `repwl3`; with m > 1 it proves random machines that plain RepWL does not. Kept in the pipeline as an independent, cheap rung and as a negative result: modular counts on an exact word list do not help where the half-tape shapes proliferate (compare `blockdfa`).
 
 ## Stage 2f (2026-11-06): block-DFA closure, mxdys' RWL_mod ("FAR RWL_mod" of the Stage 3 tables)
 

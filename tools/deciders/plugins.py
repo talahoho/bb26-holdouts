@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa
+import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -339,7 +339,40 @@ class BlockDFA(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, mnc=2, mod=2, len1=2, len2=1, max_states=5000, max_tuples=20000, secs=10), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), BlockDFA(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
+REPWLMOD_A = '2LB1RA1RC_2RA0RC1LC_0LB2LC1LA'                 # 3-state 3-symbol machine found by a random hunt: proved with modulus 2 (b=1, T=2), not with modulus 1 (plain RepWL)
+REPWLMOD_B = '1LC0RE_1RA0RC_1RB1RE_1LD0LB_0RD0LA'           # 5-state 2-symbol machine, same property
+
+
+class RepWLMod(_CertDecider):
+    name = 'repwlmod'; version = repwlmod.VERSION + '+' + checkers.CHECKERS['repwlmod'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(repwlmod, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        c = copy.deepcopy(cert); c['configs'] = [x for x in c['configs'] if not (x[0] == 0 and x[1] == 0 and x[2] == [] and x[3] == [])]; out.append(('start config removed', c))
+        if len(cert['configs']) > 1:
+            c = copy.deepcopy(cert); c['configs'] = [x for x in c['configs'] if not (x[0] == 0 and x[1] == 0 and x[2] == [] and x[3] == [])][1:] + [[0, 0, [], []]]; out.append(('a reachable config removed', c))
+        c = copy.deepcopy(cert); c['configs'].append([0, 0, [[0, 1, 0]], []]); out.append(('config not in normal form (trailing blank item) added', c))
+        c = copy.deepcopy(cert); c['configs'].append([0, 0, [[1, cert['T'], 0]], []]); out.append(('exact item with count T added', c))
+        c = copy.deepcopy(cert); c['configs'].append([0, 0, [[1, cert['m'], 1]], []]); out.append(('modular item with residue m added', c))
+        c = copy.deepcopy(cert); c['configs'][0][1] = len(c['blocks']) + 5; out.append(('head block id out of range', c))
+        c = copy.deepcopy(cert); c['blocks'][0][0] = 1; out.append(('blank block corrupted', c))
+        c = copy.deepcopy(cert); c['m'] += 1; out.append(('modulus changed', c))
+        c = copy.deepcopy(cert); c['T'] += 1; out.append(('threshold changed', c))
+        c = copy.deepcopy(cert); c['blocks'] = c['blocks'][:1]; out.append(('block table truncated', c))
+        return out
+    def selftests(self):
+        return [Case('right-mover is proved (b=1, T=2, m=2)', RIGHT_MOVER, dict(b=1, T=2, m=2, secs=5), 'prove'),
+                Case('a machine that needs the modulus is proved (b=1, T=2, m=2)', REPWLMOD_A, dict(b=1, T=2, m=2, secs=10), 'prove', generic=True),
+                Case('the same machine is not proved with modulus 1 (plain RepWL)', REPWLMOD_A, dict(b=1, T=2, m=1, secs=10, max_configs=20000), 'not_prove', generic=True),
+                Case('a second machine that needs the modulus is proved (b=1, T=2, m=2)', REPWLMOD_B, dict(b=1, T=2, m=2, secs=10, max_configs=20000), 'prove', generic=True),
+                Case('the same machine is not proved with modulus 1', REPWLMOD_B, dict(b=1, T=2, m=1, secs=10, max_configs=20000), 'not_prove', generic=True),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=1, T=2, m=2, secs=5), 'not_prove'),
+                Case('machine halting after 2 steps is not proved (b=2)', HALT_AFTER_TWO, dict(b=2, T=3, m=2, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, T=3, m=2, secs=5, max_configs=5000), 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
 
 
 def positive(result):
