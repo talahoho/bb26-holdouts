@@ -12,6 +12,7 @@
 | `repwl3.py` + `repwl3_check.py` | RepWL in the literature form (mxdys / savask / bbchallenge): items B^k / B^k+ over one block of b cells, exponent threshold T, macro machine over blocks, branching on plus items; any alphabet; independent checker | **Proved** if the checker accepts (proves 500010) |
 | `repwlmod.py` + `repwlmod_check.py` | RepWL with modular exponents (my own variant): `repwl3` with counts above T kept as residues mod m; equals `repwl3` at m = 1; independent checker | **Proved** if the checker accepts (proves none of the list) |
 | `blockdfa.py` + `blockdfa_check.py` | block-DFA closure with generated automata (mxdys' RWL_mod from busycoq `CTL.v`): blocks of b cells, left/right DFA states = bounded run-length histories (count cap, count mod m, newest len1 and oldest len2 runs), set of (macro state, head block, left state, right state) closed under the macro step with inverse transitions over tabulated edges; independent checker takes any pair of partial transition tables | **Proved** if the checker accepts (proves 41 list machines, 34 of them new) |
+| `backward.py` + `backward_check.py` | backward reasoning from the halting cells (D4): patterns of known cells around the head with a radius cut, closed under predecessors, start configuration must not be matched; independent checker with a different representation (offset maps) | **Proved** if the checker accepts (proves none of the list; 9.5% of random 2x6 machines) |
 | `macro.py` / `macro_ref.py` | block macro machine: search-side implementation / checker-side reference implementation (no search imports the latter) | |
 | `checkers.py` | dispatches a certificate to its checker by `kind`; used by decide.py, registry.py, verify_cert.py | |
 | `external.py` | pinned wrappers for Ligocki's `CPS.py` and `CTL1..4.py` (fetched on demand into `.cache/ext/`, MIT) | **Claimed** only |
@@ -41,7 +42,7 @@ Cells carry an augmented symbol (value, history). The history of a cell is updat
 | `sligocki/busy-beaver` Code/CPS.py, CTL1-4.py | yes (claims only) | alphabet-general; runs on Python 3.13 although `pyproject.toml` asks for 3.14 |
 | `sligocki/busy-beaver` Quick_Sim, Macro_Simulator, Enumerate, Backtracking_Filter | not wrapped yet | see `MIGRATION.md` |
 | `bbchallenge/bbchallenge-deciders` RepWL, NGramCPS, FAR (Python reproductions) | **no** (replaced by our own k-symbol versions above) | written for 2 symbols; RepWL on `500014` printed "halting configuration reached", i.e. it misreads the alphabet; FAR hard-codes `range(2)` |
-| `bbchallenge/bbchallenge-deciders` bouncers (Rust; replaced by our own `bouncer.py`, see `docs/DECIDERS.md`), halting segment, backward reasoning, cyclers (Go) | **no** | BB(5)-specific |
+| `bbchallenge/bbchallenge-deciders` bouncers (Rust; replaced by our own `bouncer.py`, see `docs/DECIDERS.md`), backward reasoning (replaced by our own `backward.py`), halting segment, cyclers (Go) | **no** | BB(5)-specific |
 
 ## Usage
 

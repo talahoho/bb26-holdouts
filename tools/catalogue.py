@@ -81,7 +81,14 @@ def _repwlmod():
     return [('repwlmod b=%d T=%d m=%d' % g, 'repwlmod', dict(b=g[0], T=g[1], m=g[2], secs=3.0, max_configs=30_000, max_half=60)) for g in REPWLMOD_GRID]
 
 
-SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar, 'bouncer': _bouncer, 'wfar': _wfar, 'repwl3': _repwl3, 'repwl3big': _repwl3big, 'blockdfa': _blockdfa, 'repwlmod': _repwlmod}
+BACKWARD_GRID = [1, 2, 3, 4, 5, 6, 7]
+
+
+def _backward():
+    return [('backward k=%d' % k, 'backward', dict(k=k, secs=10.0, max_patterns=1_000_000)) for k in BACKWARD_GRID]
+
+
+SETS = {'grid': _grid, 'ladder': _ladder, 'deepfar': _deepfar, 'bouncer': _bouncer, 'wfar': _wfar, 'repwl3': _repwl3, 'repwl3big': _repwl3big, 'blockdfa': _blockdfa, 'repwlmod': _repwlmod, 'backward': _backward}
 
 
 def machines(src, first):

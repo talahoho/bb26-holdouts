@@ -51,6 +51,9 @@ def _rm(b, T, m, secs=3.0, max_configs=30_000, max_half=60):
 def _bd(b, mnc, mod, len1, len2, max_states=40_000, max_tuples=60_000, secs=3.0):
     return ('blockdfa', dict(b=b, mnc=mnc, mod=mod, len1=len1, len2=len2, max_states=max_states, max_tuples=max_tuples, secs=secs))
 
+def _bw(k, secs=20.0, max_patterns=1_000_000):
+    return ('backward', dict(k=k, secs=secs, max_patterns=max_patterns))
+
 def _wf(n, wpairs=1, mem=0, nodes=20_000_000, secs=300.0):
     return ('wfar', dict(n=n, wpairs=wpairs, mem=mem, nodes=nodes, secs=secs))
 
@@ -75,6 +78,7 @@ TIERS = {
                _r3(111, 2, max_configs=60_000, max_half=200), _r3(111, 3, max_configs=60_000, max_half=200), _r3(222, 2, max_configs=60_000, max_half=200)],   # literature-form RepWL; the b=111/222 rungs decided 500010
     # block-DFA closure with mxdys' RWL_mod generator (docs/DECIDERS.md, stage 2f); cheap rungs first, the sweep behind the choice is in list/catalogue_blockdfa.tsv
     'blockdfa': [_bd(b, mnc, mod, l1, l2) for b in (1, 2, 4, 6, 8, 12) for (mnc, mod) in ((2, 1), (2, 2), (3, 2), (2, 3)) for (l1, l2) in ((2, 1), (3, 1), (8, 0))],
+    'backward': [_bw(k) for k in (1, 2, 3, 4, 5, 6)],   # D4 backward reasoning (docs/DECIDERS.md, stage 2h)
     'repwlmod': [_rm(b, T, m) for b in (1, 2, 3, 4, 6, 8, 12, 16) for T in (2, 3) for m in (2, 3, 4, 6)],   # RepWL with modular exponents (my own variant, docs/DECIDERS.md stage 2g)
     'block': [_bc(4, 3, secs=20)],                                # the rung that decided 500281
     'far': [_far(2), _far(3), _far(4, conflicts=150_000)],      # FAR only (the rungs that decided most list machines); about 6 s on a machine it cannot decide

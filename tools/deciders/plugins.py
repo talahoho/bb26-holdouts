@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod
+import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -372,7 +372,39 @@ class RepWLMod(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, T=3, m=2, secs=5, max_configs=5000), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
+BACKWARD_K2 = '3RB1RA4LB4RA---4LB_2RB5RB1RB2LA0RB1RB'   # a random machine: the backward closure excludes the start at radius 2 (36 patterns), not at radius 1
+BACKWARD_K2B = '0RA0RA3LA0LB4LA1LA_5LA---5RA4LB5LA4LA'  # same property, 92 patterns
+
+
+class Backward(_CertDecider):
+    name = 'backward'; version = backward.VERSION + '+' + checkers.CHECKERS['backward'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(backward, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        nq, ns, Tm = repwl3.parse_machine(string)
+        halting = [(q, a) for (q, a), r in sorted(Tm.items()) if r is None]
+        c = copy.deepcopy(cert); c['patterns'].append([0, [], 0, []]); out.append(('pattern matching the start configuration added', c))
+        if halting:
+            q, a = halting[0]
+            c = copy.deepcopy(cert); c['patterns'] = [p for p in c['patterns'] if not (p[0] == q and p[2] == a and not p[1] and not p[3])]; out.append(('a halting pattern removed', c))
+        rest = [p for p in cert['patterns'] if p[1] or p[3]]
+        if rest:
+            c = copy.deepcopy(cert); c['patterns'].remove(rest[len(rest) // 2]); out.append(('a derived pattern removed', c))
+        c = copy.deepcopy(cert); c['patterns'] = []; out.append(('empty pattern set', c))
+        c = copy.deepcopy(cert); c['patterns'][0][0] = 7; out.append(('state id out of range', c))
+        c = copy.deepcopy(cert); c['k'] = 0; out.append(('radius 0', c))
+        return out
+    def selftests(self):
+        return [Case('a random machine is proved at radius 2 (36 patterns)', BACKWARD_K2, dict(k=2, secs=5), 'prove'),
+                Case('the same machine is not proved at radius 1 (too coarse)', BACKWARD_K2, dict(k=1, secs=5), 'not_prove'),
+                Case('a second random machine is proved at radius 2 (92 patterns)', BACKWARD_K2B, dict(k=2, secs=5), 'prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(k=2, secs=5), 'not_prove'),
+                Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(k=3, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(k=3, secs=10, max_patterns=200_000), 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
 
 
 def positive(result):

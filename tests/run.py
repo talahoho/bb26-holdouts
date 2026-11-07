@@ -171,6 +171,11 @@ def blockdfa_group():
     blockdfa_test.blockdfa_tests(check)
 
 
+def backward_group():
+    import backward_test
+    backward_test.backward_tests(check)
+
+
 def repwlmod_group():
     import repwlmod_test
     repwlmod_test.repwlmod_tests(check)
@@ -194,7 +199,7 @@ def stage3_group():
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage2b_group, bouncer_group, wfar_group, repwl3_group, blockdfa_group, repwlmod_group, stage3_group] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
+    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage2b_group, bouncer_group, wfar_group, repwl3_group, blockdfa_group, repwlmod_group, backward_group, stage3_group] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
     for g in groups:
         try:
             g()

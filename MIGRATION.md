@@ -1,4 +1,8 @@
-# Migration ledger (RepWL-mod added 2026-11-06; block-DFA / RWL_mod added 2026-11-06; RepWL v3 added 2026-11-05; WFAR / MITM-WFAR added 2026-11-04; stage 2b added 2026-11-03; stage 3 text 2026-11-01; stage 2 text 2026-10-31, unchanged except where marked)
+# Migration ledger (backward reasoning D4 added 2026-11-07; RepWL-mod added 2026-11-06; block-DFA / RWL_mod added 2026-11-06; RepWL v3 added 2026-11-05; WFAR / MITM-WFAR added 2026-11-04; stage 2b added 2026-11-03; stage 3 text 2026-11-01; stage 2 text 2026-10-31, unchanged except where marked)
+
+## Stage 2h (2026-11-07): D4 backward reasoning
+
+Done: `tools/deciders/backward.py`, `backward_check.py`, plug-in `Backward`, tier `backward` (radius 1..6), catalogue set `backward` (radius 1..7), tests `tests/backward_test.py` (7 checks) + 27 contract checks; details, tests and the measured depth analysis in `docs/DECIDERS.md` ("Backward reasoning"). Result: **no list machine** (0 of 501, radius 1..7; 135 hit the cap at 7). On 3,000 random 2x6 machines with 1-2 halting cells it proves about 9.5% and never a machine that halts. A forward n-gram filter (reduced product) was prototyped and removed no abstract path to the start, so it was not kept. Written new, not wrapped: Ligocki's `Backtracking_Filter.py` was not run (no network route to the pinned commit was tried), so there is no comparison with it. Not done: exact-depth unfolding as in the BB(5) decider (halting-witness mode), backward reasoning over the block macro machine, a product with the block-DFA abstraction.
 
 ## Stage 2g (2026-11-06): RepWL with modular exponents (my original reading of RWL_mod)
 
@@ -41,7 +45,7 @@ New dependency: `pip install python-sat` for the FAR rungs (without it they repo
 | D1 | **Bouncer decider, stronger engine** (gap G4) | a first version exists (`bouncer.py`, `bouncer_check.py`, sound, proves 0 of 501). The sqrt-width machines (500006, 500010, 500016, 500022) fail because growing blocks contain inner transfer loops; needs multivariate exponents and proved inner rules (a proof-system style engine) |
 | D2 | ~~True WFAR / MITM-WFAR~~ **done for MITM-WFAR (stage 2d)** | integer weights, non-regular languages, from Iijil1's source; proves no list machine at n <= 14 (n = 16 on 4 machines); a non-MITM WFAR definition could not be found |
 | D3 | **RepWL tuning to the literature version** - DONE (stage 2e): `repwl3`; proves 500010, none other | see `docs/DECIDERS.md` |
-| D4 | **Backward reasoning / halting-segment** (gap G6; wrap or rewrite Ligocki's `Backtracking_Filter`) | the machines have 1-2 halting cells; cheap to try, complementary to forward invariants |
+| D4 | ~~Backward reasoning~~ **done (stage 2h)**: `backward.py`, proves 0 of 501 (radius <= 7); halting-segment variant and Ligocki's `Backtracking_Filter` not done | the machines have 1-2 halting cells; the measured result is that the abstract backward path to the start survives every radius |
 | D5 | **Verified-by-us versions of Ligocki's CPS/CTL** (convert his certificates, gaps G1, G10) and the **`Enumerate.py` wrapper** at higher parameters (G7) | his results are only Claimed; also needed to compare strength with ours |
 | D6 | **Larger searches**: FAR d >= 5 with more conflicts / a stronger solver (CaDiCaL) and symmetry breaking; block CPS with history; C port of the n-gram and block CPS searches (improvement 1) | the 150k-conflict run found 6 machines that 20k missed, so the caps still hide proofs |
 | D7 | **A non-Python second checker** (Lean, gap G1) for the certificate formats | every Proved here rests on same-author Python checkers |
