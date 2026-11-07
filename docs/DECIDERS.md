@@ -112,6 +112,26 @@ How it works (no published k-symbol decider of this kind was found; the BB(5) bo
 Soundness: `bouncer_check.py` shares no code with `bouncer.py`; `tests/bouncer_test.py` (random corpus, transplant onto halting mutants: 21 tried, none accepted) and the contract corruptions. A failure proves nothing.
 Needed to reach the holdouts: multivariate exponents with proved inner rules (Ligocki-style proof system), i.e. a different engine. Listed as D1 in `MIGRATION.md`.
 
+### D1 attempt, stage 2i (2026-11-07): inner-loop acceleration in the checker. Negative result, nothing changed in the shipped decider
+
+What was tried. The checker's symbolic derivation was extended with a **loop rule**: configurations reached during the derivation are kept; when the current one has the same shape as an earlier one (same state, head cell, literals, block words and slopes) and the block exponents differ by constants (exactly one block draining by d, the others growing), the segment between them is a loop body. It is re-derived with the draining exponent lowered to find the least entry exponent M, then iterated k = floor((e - M)/d) + 1 times in one step (k affine in n when d divides the slope). Literal runs that grow in the loop were lifted to blocks of slope 1 so that the body is re-derived for every run length. Conditions that keep the chain-rule decisions (b mod g) identical across iterations were enforced. Soundness argument: induction on the number of iterations, every iteration is a real run.
+
+Measured (budget 300,000, mirror tried, 129 list machines that yield a consistent S(n) family; the same sweep as stage 2c):
+
+| Check | Result |
+|---|---|
+| List machines proved with the loop rule | **0 of 129** (0 of 501) |
+| Random corpus (300 random machines, budget 30,000) | 256 proved, **0 used the loop rule**, 0 unsound (no proved machine halts within 2e5 steps) |
+| Final failure of the family on the 129 machines | 56 "block may be empty" (a block is crossed by peeling because no chain rule applies), 51 no closure within 1,500 symbolic steps, 22 negative block exponent |
+| Why the loop rule declined (a machine can have several reasons) | no draining/growing pattern 62, exponent-residue condition 31, slope not divisible by d 9, body does not re-derive for longer runs 36 |
+
+Diagnosis (500011 traced by hand; the same picture in 500005, 500009, 500014). The head drains one block of the family (a counter-like transfer: the exponent falls by 2 per round trip) while literal runs on the other side grow by one cell per round trip (`1 5 1` becomes `1^2 5^2 1`, then `1^3 5^3 1`). Round trip number j takes time proportional to j, because the head walks through the growing runs each time (16 steps, then 44, ...). So the loop is **not a fixed body**: its length depends on the run lengths, and the re-derivation with run lengths treated as arbitrary fails because the body consumes the whole run. A proof needs a rule with two parameters (run length and remaining block) proved by induction on the run length: a nested induction, which is what Ligocki's proof system (`Proof_System.py`) and the Rocq-verified BB(5) bouncer deciders encode in their rule languages. The checker's single-parameter symbolic derivation cannot express it.
+
+Decision. The loop rule never fired on a real certificate, so it was **removed again** (a checker path that no positive test exercises is a soundness liability). The shipped bouncer decider and checker are unchanged (`bouncer-1`, `bouncer_check-2`); 359 contract checks pass. 500016 and 500022 were not helped: their tapes at the left-edge events are irregular (500022: a left part with no stable run structure, 167 left-edge events at 3e5 steps with no repeating shape), so even the family S(n) does not exist for them.
+
+What would be needed: a two-level rule language (rules `A^m B^p -> C^m D^(p+m)` with proved inductive steps, nested), a rule inference step (Ligocki's `Proof_System.py` is the available reference), and a certificate checker for the rule set. D1 stays open.
+
+
 ## MITM-WFAR (stage 2d): weighted automata with integer weights
 
 `python3 tools/deciders/wfar.py <id> [--n N] [--w PAIRS] [--mem M] [--nodes CAP] [--backend py|c]`, tier `wfar` (one rung also in `standard`, two in `deep`). Sweep: `python3 tools/catalogue.py run --set wfar --out list/catalogue_wfar.tsv`.
