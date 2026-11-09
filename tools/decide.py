@@ -57,6 +57,12 @@ def _bw(k, secs=20.0, max_patterns=1_000_000):
 def _wf(n, wpairs=1, mem=0, nodes=20_000_000, secs=300.0):
     return ('wfar', dict(n=n, wpairs=wpairs, mem=mem, nodes=nodes, secs=secs))
 
+def _bh(b, n, hist, lru=False, secs=15.0, max_ctx=200_000):
+    return ('bcps_h', dict(b=b, n=n, hist=hist, lru=lru, secs=secs, max_ctx=max_ctx))
+
+def _ct(b, offset, cutoff, max_blocks=20_000, secs=20.0):
+    return ('ctl', dict(b=b, offset=offset, cutoff=cutoff, max_blocks=max_blocks, secs=secs))
+
 def _ctl(kind, cutoff, block, offset, secs=60):
     return ('ligocki_ctl', dict(kind=kind, cutoff=cutoff, block_size=block, offset=offset, secs=secs))
 
@@ -78,6 +84,12 @@ TIERS = {
                _r3(111, 2, max_configs=60_000, max_half=200), _r3(111, 3, max_configs=60_000, max_half=200), _r3(222, 2, max_configs=60_000, max_half=200)],   # literature-form RepWL; the b=111/222 rungs decided 500010
     # block-DFA closure with mxdys' RWL_mod generator (docs/DECIDERS.md, stage 2f); cheap rungs first, the sweep behind the choice is in list/catalogue_blockdfa.tsv
     'blockdfa': [_bd(b, mnc, mod, l1, l2) for b in (1, 2, 4, 6, 8, 12) for (mnc, mod) in ((2, 1), (2, 2), (3, 2), (2, 3)) for (l1, l2) in ((2, 1), (3, 1), (8, 0))],
+    # D6.a: FAR beyond the 'far' tier (stage 2j): d = 5 split and shared at 150k conflicts, d = 6 split
+    'far6a': [_far(5, conflicts=150_000)],
+    'far6b': [_far(5, shared=True, conflicts=150_000), _far(6, conflicts=150_000)],
+    # D6.a block CPS with history (Ligocki's CPS configuration, with our checker): b in 1..6, n 2..3, fixed 1, 2 and LRU histories
+    'bcps_h': [_bh(b, n, h, lru) for b in (1, 2, 3, 4, 5, 6) for n in (2, 3) for (h, lru) in ((1, False), (2, False), (12, True))],
+    'ctl': [_ct(b, o, c) for b in (1, 2, 3, 4, 6) for o in range(b) for c in (20, 100, 400)],   # own CTL (block sets per side), stage 2j
     'backward': [_bw(k) for k in (1, 2, 3, 4, 5, 6)],   # D4 backward reasoning (docs/DECIDERS.md, stage 2h)
     'repwlmod': [_rm(b, T, m) for b in (1, 2, 3, 4, 6, 8, 12, 16) for T in (2, 3) for m in (2, 3, 4, 6)],   # RepWL with modular exponents (my own variant, docs/DECIDERS.md stage 2g)
     'block': [_bc(4, 3, secs=20)],                                # the rung that decided 500281

@@ -2,163 +2,76 @@
  "id": 500012,
  "string": "1RB5RB0RB1LB2RA4RB_0LB2RB3LA4LA1RB---",
  "version": "stage2-1",
- "tier": "quick",
- "verdict": "Undecided",
+ "tier": "bcps_h",
+ "verdict": "Proved",
  "secs": 0.0,
  "attempts": [
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 93,
-   "secs": 0.001,
-   "n": 2,
-   "hist": 0,
-   "lru": false,
-   "decider": "ngram",
-   "params": {
-    "n": 2,
-    "hist": 0,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 145,
-   "secs": 0.004,
-   "n": 3,
-   "hist": 0,
-   "lru": false,
-   "decider": "ngram",
-   "params": {
-    "n": 3,
-    "hist": 0,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 1191,
-   "secs": 0.098,
-   "n": 4,
-   "hist": 0,
-   "lru": false,
-   "decider": "ngram",
-   "params": {
-    "n": 4,
-    "hist": 0,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 67,
-   "secs": 0.001,
+   "contexts": 137,
+   "secs": 0.0,
+   "b": 1,
    "n": 2,
    "hist": 1,
    "lru": false,
-   "decider": "ngram",
+   "symbols": 16,
+   "decider": "bcps_h",
    "params": {
+    "b": 1,
     "n": 2,
     "hist": 1,
     "lru": false,
-    "secs": 20,
+    "secs": 15.0,
     "max_ctx": 200000
    },
    "cached": true
   },
   {
    "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 135,
-   "secs": 0.004,
-   "n": 3,
-   "hist": 1,
-   "lru": false,
-   "decider": "ngram",
-   "params": {
-    "n": 3,
-    "hist": 1,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 61,
-   "secs": 0.001,
+   "contexts": 142,
+   "secs": 0.0,
+   "b": 1,
    "n": 2,
    "hist": 2,
    "lru": false,
-   "decider": "ngram",
+   "symbols": 25,
+   "decider": "bcps_h",
    "params": {
+    "b": 1,
     "n": 2,
     "hist": 2,
     "lru": false,
-    "secs": 20,
+    "secs": 15.0,
     "max_ctx": 200000
    },
    "cached": true
   },
   {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 249,
-   "secs": 0.026,
+   "result": "PROVED_NONHALT",
+   "contexts": 623,
+   "secs": 0.002,
+   "b": 1,
    "n": 2,
    "hist": 12,
    "lru": true,
-   "decider": "ngram",
+   "symbols": 181,
+   "check": {
+    "ok": true,
+    "msg": "closed: b=1 n=2 history=12 LRU, 623 contexts, 295+78 n-grams, 181 symbols, 6 blocks, no halting context",
+    "checker": "bcps_h_check-1"
+   },
+   "decider": "bcps_h",
    "params": {
+    "b": 1,
     "n": 2,
     "hist": 12,
     "lru": true,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 191,
-   "secs": 0.005,
-   "n": 3,
-   "hist": 2,
-   "lru": false,
-   "decider": "ngram",
-   "params": {
-    "n": 3,
-    "hist": 2,
-    "lru": false,
-    "secs": 20,
-    "max_ctx": 200000
-   },
-   "cached": true
-  },
-  {
-   "result": "HALT_REACHABLE_IN_ABSTRACTION",
-   "contexts": 590,
-   "secs": 0.097,
-   "n": 3,
-   "hist": 12,
-   "lru": true,
-   "decider": "ngram",
-   "params": {
-    "n": 3,
-    "hist": 12,
-    "lru": true,
-    "secs": 20,
+    "secs": 15.0,
     "max_ctx": 200000
    },
    "cached": true
   }
  ],
- "text": "Undecided: 9 attempts in tier \"quick\" (0.0 s), none succeeded. This says nothing about the machine."
+ "text": "Proved non-halting by bcps_h b=1 n=2 hist=12 lru=True; certificate re-checked independently: closed: b=1 n=2 history=12 LRU, 623 contexts, 295+78 n-grams, 181 symbols, 6 blocks, no halting context",
+ "cert_file": "cert_bcps_h.json.gz"
 }

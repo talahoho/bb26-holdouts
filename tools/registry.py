@@ -82,7 +82,7 @@ def validate_one(mid, r):
             code = re.sub(r'/-.*?-/|--[^\n]*', '', src, flags=re.S)
             if 'native_decide' in code and not L.get('native_decide'): e('native_decide is used but not declared')
             if L.get('native_decide') and 'native_decide' not in code: e('native_decide declared but not used')
-            if st == 'Proved' and L.get('native_decide'): e('Proved but the Lean proof uses native_decide')
+            if st == 'Proved' and ba == 'lean' and L.get('native_decide'): e('Proved but the Lean proof uses native_decide')
     for rp in r['reproduce']:
         if 'cmd' not in rp or 'verified' not in rp: e('reproduce entry needs cmd and verified')
     s2p = os.path.join(mdir(mid), 'auto', 'stage2.json')
@@ -216,7 +216,7 @@ def sync(mid):
         if r['status'] != 'Proved' or r['basis'] in ('none', 'lean-missing'):
             r.setdefault('status_history', []).append({'date': today, 'from': '%s/%s' % (r['status'], r['basis']), 'to': 'Proved/certificate', 'why': 'stage 2 certificate verified'})
             r['status'] = 'Proved'
-            r['basis'] = 'certificate' if r['basis'] != 'lean' else 'lean'
+            r['basis'] = 'certificate'   # reached only when the record was not Proved (e.g. a conditional Lean result): the proof now rests on the certificate
             msg.append('upgraded to Proved')
         if created:
             r['summary'] = s2.get('text', '')

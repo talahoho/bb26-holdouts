@@ -2,9 +2,9 @@
  "id": 500012,
  "string": "1RB5RB0RB1LB2RA4RB_0LB2RB3LA4LA1RB---",
  "origin": "slice",
- "status": "Partial formal",
- "basis": "lean",
- "summary": "Conditional theorem proved in Lean here (not_halts_of_rules, axioms propext and Quot.sound): Rule1 (all m) and Rule2 (all even k) imply non-halting. Rules exact by simulation (m<=24, k<=22) and Lean-checked (m<=13, j<=8); not proved for all parameters.",
+ "status": "Proved",
+ "basis": "certificate",
+ "summary": "NON-HALTING PROVED (2026-11-09) by a block n-gram closed position set with LRU history (b=1, n=2, history 12; 623 contexts, 181 symbols), certificate accepted by the independent checker bcps_h_check (not a Lean proof). Earlier: conditional Lean theorem (not_halts_of_rules: Rule1 for all m and Rule2 for all even k imply non-halting; rules exact by simulation m<=24, k<=22 and Lean-checked m<=13, j<=8), which this certificate makes unconditional for the non-halting question only; the Pell-type rule proofs remain unproved.",
  "class": "Pell-type counter with nested recursion and a parity-gated halt",
  "facts": [
   {
@@ -35,6 +35,12 @@
    "claim": "Rule1 for all m and Rule2 for all j imply never halts",
    "kind": "theorem",
    "support": "lean:not_halts_of_rules",
+   "proved": true
+  },
+  {
+   "claim": "Never halts: block n-gram closed position set with history (block size b=1, n=2, history 12 LRU, 181 symbols) certificate accepted by its independent checker (tools/deciders/bcps_h_check.py)",
+   "kind": "theorem",
+   "support": "certificate re-checked by bcps_h_check-1; independent code but same author as the search; not a Lean proof",
    "proved": true
   }
  ],
@@ -69,7 +75,7 @@
    "verified": "ran 2026-11-01: OK"
   }
  ],
- "open": "Prove Rule1 (all m) and Rule2 (all even k): a two-branch Pell-type recursion f(m+2) = 2f(m+1) + f(m) + 2m + 12. Halt = B reading 5.",
+ "open": "Lean-grade proof of non-halting (the certificate is a same-author Python checker, not Lean); the Pell-type Rule1/Rule2 for all parameters is no longer needed for the verdict but is still unproved.",
  "source_docs": [
   "project: claude/README.md",
   "project: claude/build.py"
@@ -83,6 +89,33 @@
    "date": "2026-11-01",
    "version": "stage2-1",
    "note": "ladder exhausted; says nothing about the machine"
+  },
+  "bcps_h": {
+   "verdict": "Proved",
+   "tier": "bcps_h",
+   "attempts": 3,
+   "secs": 0.0,
+   "date": "2026-11-09",
+   "version": "stage2-1",
+   "decider": "bcps_h",
+   "params": {
+    "b": 1,
+    "n": 2,
+    "hist": 12,
+    "lru": true,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cert_file": "auto/cert_bcps_h.json.gz",
+   "checked_by": "bcps_h_check-1"
   }
- }
+ },
+ "status_history": [
+  {
+   "date": "2026-11-09",
+   "from": "Partial formal/lean",
+   "to": "Proved/certificate",
+   "why": "stage 2 certificate verified"
+  }
+ ]
 }

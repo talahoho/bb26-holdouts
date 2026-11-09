@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward
+import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -404,7 +404,53 @@ class Backward(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(k=3, secs=10, max_patterns=200_000), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
+class CTL(_CertDecider):
+    name = 'ctl'; version = ctl.VERSION + '+' + checkers.CHECKERS['ctl'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(ctl, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        c = copy.deepcopy(cert); c['cutoff'] = 0; out.append(('cutoff 0 (head not on a block edge)', c))
+        c = copy.deepcopy(cert); c['table'] = {k: [[x for x in v[0] if not any(x)], v[1], v[2]] for k, v in c['table'].items()}; out.append(('left sets stripped of every non-blank block', c))
+        c = copy.deepcopy(cert); k0 = sorted(c['table'])[0]; c['table'][k0][0] = [x for x in c['table'][k0][0] if any(x)]; out.append(('blank block removed from a set', c))
+        c = copy.deepcopy(cert); c['table'] = {}; out.append(('empty table', c))
+        c = copy.deepcopy(cert); c['b'] = c['b'] + 1; out.append(('block size changed', c))
+        c = copy.deepcopy(cert); k0 = sorted(c['table'])[-1]; c['table'][k0] = [[], [], []]; out.append(('a row emptied', c))
+        return out
+    def selftests(self):
+        return [Case('right-mover is proved (b=1)', RIGHT_MOVER, dict(b=1, offset=0, cutoff=10), 'prove'),
+                Case('a random machine (Ligocki CTL1 positive) is proved, b=1', CTL_POSITIVE, dict(b=1, offset=0, cutoff=100), 'prove'),
+                Case('the same machine is proved with b=2', CTL_POSITIVE, dict(b=2, offset=0, cutoff=100), 'prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=1, offset=0, cutoff=1), 'not_prove'),
+                Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(b=1, offset=0, cutoff=1), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, offset=0, cutoff=50, max_blocks=5000), 'not_prove')]
+
+
+class BlockCPSHist(_CertDecider):
+    name = 'bcps_h'; version = bcps_h.VERSION + '+' + checkers.CHECKERS['bcps_h'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(bcps_h, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        c = copy.deepcopy(cert); c['n'] += 1; out.append(('wrong n', c))
+        c = copy.deepcopy(cert); c['symbols'] = c['symbols'][:1]; out.append(('truncated symbol table', c))
+        c = copy.deepcopy(cert); c['SL'] = [g for g in c['SL'] if any(g)]; c['SR'] = [g for g in c['SR'] if any(g)]; out.append(('no blank n-gram', c))
+        c = copy.deepcopy(cert); c['blocks'] = c['blocks'][:1]; out.append(('block table truncated', c))
+        c = copy.deepcopy(cert); c['SR'] = c['SR'][:len(c['SR']) // 2] if len(c['SR']) > 2 else []; out.append(('right n-gram set halved', c))
+        if cert['hist'] >= 2 and any(len(hs) >= 2 for _, hs in cert['symbols']):
+            c = copy.deepcopy(cert); c['lru'] = not c['lru']; out.append(('history policy flipped', c))
+        return out
+    def selftests(self):
+        return [Case('right-mover is proved (b=2, n=2, history 1)', RIGHT_MOVER, dict(b=2, n=2, hist=1, secs=5), 'prove'),
+                Case('500127 is proved with b=1, n=3, LRU history', tm.from_list(500127), dict(b=1, n=3, hist=12, lru=True, secs=10), 'prove'),
+                Case('500281 is proved with b=4, n=3, history 1', tm.from_list(500281), dict(b=4, n=3, hist=1, secs=20), 'prove'),
+                Case('500127 with b=1, n=3 and no history is not proved', tm.from_list(500127), dict(b=1, n=3, secs=10), 'not_prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=2, n=2, hist=2, secs=5), 'not_prove'),
+                Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(b=2, n=3, hist=12, lru=True, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, n=3, hist=1, secs=5, max_ctx=50_000), 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
 
 
 def positive(result):
