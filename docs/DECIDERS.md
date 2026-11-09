@@ -132,6 +132,27 @@ Decision. The loop rule never fired on a real certificate, so it was **removed a
 What would be needed: a two-level rule language (rules `A^m B^p -> C^m D^(p+m)` with proved inductive steps, nested), a rule inference step (Ligocki's `Proof_System.py` is the available reference), and a certificate checker for the rule set. D1 stays open.
 
 
+### D1, stage 2k (2026-11-09): which machines are bouncers? Scan and failure taxonomy. No decider change
+
+Tool: `python3 tools/bouncer_scan.py [id ...]` (proves nothing), raw rows `list/catalogue_bouncer_layers.tsv` (501 machines, mirror tried, budget 1.5e6 steps). Two facts measured on the real run: **edge shape** (tape at left-edge events cut into literals and periodic blocks; "affine" = same shape and degree-1 exponents over the last 14 events at some stride) and **time law** (mean ratio of successive left-edge times: < 1.05 poly-like, >= 1.2 exponential-like).
+
+| Edge shape | poly-like | slow | exponential-like | few events |
+|---|---|---|---|---|
+| affine | **94** | 1 | 17 | 6 |
+| none | 203 | 10 | 74 | 85 |
+| non-polynomial exponents | 10 | 0 | 1 | 0 |
+
+Findings.
+* An affine edge shape alone is not a bouncer. 17 machines have it with exponential time (500042: edge tapes `0 1^n 3 2`, but the interval between edges is a binary-counter-like process on `3 5` words, gaps growing about 1.5x per event). A bouncer certificate would be the wrong tool there.
+* **The earlier D1 picture for 500011, 500005, 500009, 500014 was wrong for 500011 and 500005**: they are exponential counters (500011 rule 2 takes 2^(j+4) steps; 500005 takes 17*4^j - 5), not nested bouncers; 500009 and 500014 are polynomial (cubic) and already have complete Lean proofs. 500006 and 500010 (sqrt-width) are already proved by blockdfa / repwl3. The open irregular sqrt-width machines 500016 and 500022 have no edge family at all (shape 'none').
+* The real D1 target set is the **94 machines with affine edge shape and poly-like time; 8 are already proved by other deciders, 86 are open**: 500008, 500025, 500030, 500031, 500034, 500036, ... (list in the TSV: `edge_shape = affine`, `time_law = poly-like`, not Proved).
+* Failure of the shipped `bouncer-1` / `bouncer_check-2` on these 86 (budget 300,000, first failing peel): **33 have no candidate window** (exponents not affine over a long enough window, or negative slopes); **28 fail where a block is entered and the head leaves again by the near side in the same state** (reflecting block); **14 near side with a state change**; **11 cross the block with a state change that the group rule cannot repair** (slope not divisible). 0 proved.
+* Traced 500030 (`near`, same state): two blocks, `5^(2n+17)` left of the head and `3^(n+8)` right of it; every round trip drains one cell of each, while literal runs `2^k` (left) and `5^k` (right) grow by one per trip. Round trip k walks across both runs, so its length depends on k. This is the nested loop of stage 2i, now seen on ordinary machines, not only on the four named ones.
+
+What a proof needs (design, not built). Exponents as linear forms a*n + c*k + b over two parameters (outer sweep n, inner round trip k). Certificate = S(n), an inner invariant C(k), a bound K(n) = alpha*n + beta, and three symbolic claims proved by the same exact derivation: S(n) -> C(0); C(k) -> C(k+1) for 0 <= k < K(n); C(K(n)) -> S(n+1). The grown literal runs appear in C(k) as blocks with exponent k + const, so the existing chain rule crosses them in one move. Non-negativity of every exponent must be checked over the region n >= n0, 0 <= k <= K (extreme points (n0,0), (n0,K(n0)) and the rays (1,0), (1,alpha)). Inference: take turn configurations between two long-run edge events and match one whose shape repeats with constant exponent change. Not implemented: it needs a new checker (`bouncer2_check.py`) with the full soundness suite (halting-mutant transplants, deletion tests, random corpus), and the 33 no-window machines need windows with non-affine or periodic exponents first.
+
+Tests run for this stage: the unchanged suite, `python3 tests/run.py`: 592 checks, 0 failed (6.5 min); `registry.py validate`: 92 records, 0 errors. Nothing was proved; `bouncer-1` / `bouncer_check-2` are unchanged.
+
 ## MITM-WFAR (stage 2d): weighted automata with integer weights
 
 `python3 tools/deciders/wfar.py <id> [--n N] [--w PAIRS] [--mem M] [--nodes CAP] [--backend py|c]`, tier `wfar` (one rung also in `standard`, two in `deep`). Sweep: `python3 tools/catalogue.py run --set wfar --out list/catalogue_wfar.tsv`.
