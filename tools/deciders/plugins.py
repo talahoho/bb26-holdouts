@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h
+import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -220,6 +220,34 @@ class Bouncer(_CertDecider):
     def selftests(self):
         return [Case('random bouncer A is proved (budget 200000)', BOUNCER_A, dict(budget=200_000, secs=20), 'prove'),
                 Case('random bouncer B is proved (budget 200000)', BOUNCER_B, dict(budget=200_000, secs=20), 'prove'),
+                Case('right-mover is proved', RIGHT_MOVER, dict(budget=20_000, secs=10), 'prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, dict(budget=20_000, secs=5), 'not_prove'),
+                Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(budget=20_000, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(budget=200_000, secs=10), 'not_prove')]
+
+
+class RuleSet(_CertDecider):
+    name = 'ruleset'; version = ruleset.VERSION + '+' + checkers.CHECKERS['ruleset'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(ruleset, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        c = copy.deepcopy(cert); c['T0'] += 1; out.append(('base step T0 shifted', c))
+        c = copy.deepcopy(cert); c['mirror'] = not c['mirror']; out.append(('mirror flipped', c))
+        c = copy.deepcopy(cert); c['top']['shift'] = {k: v + '+1' for k, v in c['top']['shift'].items()}; out.append(('top shift changed', c))
+        c = copy.deepcopy(cert); c['top']['rhs']['R'] = c['top']['rhs']['R'] + [1]; out.append(('extra cell in top.rhs', c))
+        if c['rules']:
+            c = copy.deepcopy(cert); c['rules'] = c['rules'][1:]; out.append(('first lemma deleted', c))
+            c = copy.deepcopy(cert); c['rules'] = c['rules'][::-1]; out.append(('lemma order reversed', c))
+            c = copy.deepcopy(cert); c['top']['proof'] = c['top']['proof'][1:]; out.append(('first lemma application of the top proof removed', c))
+            ind = [r for r in c['rules'] if r.get('ind')]
+            if ind:
+                r = ind[0]; r['step'][-1]['sigma'][r['ind']] = r['ind']; out.append(('self application does not decrease the measure', c))
+                c = copy.deepcopy(cert); r = [r for r in c['rules'] if r.get('ind')][0]; r['ind'] = None; r['proof'] = r['step']; out.append(('induction removed from a self-calling lemma', c))
+        return out
+    def selftests(self):
+        return [Case('a list machine with two nested loops per sweep (500030) is proved', tm.from_list(500030), dict(budget=300_000, secs=40), 'prove'),
+                Case('random bouncer A is proved (budget 200000)', BOUNCER_A, dict(budget=200_000, secs=20), 'prove'),
                 Case('right-mover is proved', RIGHT_MOVER, dict(budget=20_000, secs=10), 'prove'),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(budget=20_000, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(budget=20_000, secs=5), 'not_prove'),
@@ -450,7 +478,7 @@ class BlockCPSHist(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, n=3, hist=1, secs=5, max_ctx=50_000), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), WFAR(), LigockiCPS(), LigockiCTL())}
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL())}
 
 
 def positive(result):

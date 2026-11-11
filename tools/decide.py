@@ -42,6 +42,9 @@ def _far(d, shared=False, det=False, conflicts=20_000):
 def _bn(budget=300_000, secs=30.0):
     return ('bouncer', dict(budget=budget, secs=secs))
 
+def _rs(budget=300_000, secs=40.0):
+    return ('ruleset', dict(budget=budget, secs=secs))
+
 def _r3(b, T, secs=10.0, max_configs=50_000, max_half=60):
     return ('repwl3', dict(b=b, T=T, secs=secs, max_configs=max_configs, max_half=max_half))
 
@@ -76,8 +79,9 @@ TIERS = {
                  _far(2), _far(3), _far(4, conflicts=50_000), _far(5, conflicts=50_000), _far(5, shared=True, conflicts=50_000),
                  _bc(2, 3), _bc(3, 3), _bc(4, 3), _bc(5, 2), _rw(1, 3, 3), _rw(2, 3, 3), _rw(3, 4, 3), _rw(4, 3, 3),
                  _ng(4, 1, secs=60, max_ctx=400_000), _ng(4, 12, True, secs=60, max_ctx=400_000), _ng(3, 3), _ng(5, 1, secs=120, max_ctx=800_000),
-                 _cps(max_block=6, secs=60), _cps(max_block=6, lru=True, secs=120), _cps(max_block=4, fixed_history=2, secs=120), _bn(), _wf(12, 1, 1)] + _CTLS,
+                 _cps(max_block=6, secs=60), _cps(max_block=6, lru=True, secs=120), _cps(max_block=4, fixed_history=2, secs=120), _bn(), _rs(), _wf(12, 1, 1)] + _CTLS,
     'bouncer': [_bn(300_000, 30.0), _bn(1_500_000, 120.0)],        # bouncer induction only; proves 0 of the 501 list machines (docs/DECIDERS.md)
+    'ruleset': [_rs(300_000, 40.0), _rs(1_500_000, 120.0)],        # rule-set induction (nested loops), stage 2k; tries bouncer families with lemmas
     'wfar': [_wf(10, 1, 0), _wf(12, 1, 0), _wf(12, 1, 1), _wf(14, 1, 0), _wf(10, 2, 0)],   # MITM-WFAR only; the sweep behind these parameters is in docs/DECIDERS.md
     'repwl3': [_r3(1, 2), _r3(1, 3), _r3(2, 2), _r3(2, 3), _r3(3, 3), _r3(4, 3), _r3(6, 3), _r3(8, 3), _r3(12, 3), _r3(16, 3), _r3(24, 2, max_configs=60_000, max_half=200),
                _r3(32, 2, max_configs=60_000, max_half=200), _r3(48, 2, max_configs=60_000, max_half=200), _r3(64, 2, max_configs=60_000, max_half=200),
