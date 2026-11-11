@@ -1,0 +1,49 @@
+{
+ "id": 500376,
+ "string": "1RB3RB4RB4LA0RB1LA_0LB2LA3RA---5LA1RA",
+ "origin": "slice",
+ "status": "Proved",
+ "basis": "certificate",
+ "summary": "Proved non-halting by bcps_h b=10 n=3 hist=12 lru=True; certificate re-checked independently: closed: b=10 n=3 history=12 LRU, 135339 contexts, 11542+42268 n-grams, 25705 symbols, 13279 blocks, no halting context",
+ "class": "not yet analysed (decider result only)",
+ "facts": [
+  {
+   "claim": "Never halts: block n-gram closed position set with history (block size b=10, n=3, history 12 LRU, 25705 symbols) certificate accepted by its independent checker (tools/deciders/bcps_h_check.py)",
+   "kind": "theorem",
+   "support": "certificate re-checked by bcps_h_check-2; independent code but same author as the search; not a Lean proof",
+   "proved": true
+  }
+ ],
+ "reproduce": [],
+ "open": "Behaviour extraction (stage 3) not done: no rule, law or Lean proof of the behaviour.",
+ "source_docs": [],
+ "status_history": [
+  {
+   "date": "2026-11-11",
+   "from": "Profile only/none",
+   "to": "Proved/certificate",
+   "why": "stage 2 certificate verified"
+  }
+ ],
+ "deciders": {
+  "bcps_h2": {
+   "verdict": "Proved",
+   "tier": "bcps_h2",
+   "attempts": 24,
+   "secs": 28.83,
+   "date": "2026-11-11",
+   "version": "stage2-1",
+   "decider": "bcps_h",
+   "params": {
+    "b": 10,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cert_file": "auto/cert_bcps_h.json.gz",
+   "checked_by": "bcps_h_check-2"
+  }
+ }
+}

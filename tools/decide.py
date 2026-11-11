@@ -93,6 +93,10 @@ TIERS = {
     'far6b': [_far(5, shared=True, conflicts=150_000), _far(6, conflicts=150_000)],
     # D6.a block CPS with history (Ligocki's CPS configuration, with our checker): b in 1..6, n 2..3, fixed 1, 2 and LRU histories
     'bcps_h': [_bh(b, n, h, lru) for b in (1, 2, 3, 4, 5, 6) for n in (2, 3) for (h, lru) in ((1, False), (2, False), (12, True))],
+    # D6 remainder (stage 2l): FAR at higher conflict budgets, bigger block-CPS-with-history grid, wider blockdfa grid for the open sqrt-width machines
+    'far6c': [_far(5, conflicts=600_000), _far(6, shared=True, conflicts=600_000), _far(6, conflicts=600_000)],
+    'bcps_h2': [_bh(b, n, h, lru, secs=30.0, max_ctx=400_000) for b in (6, 7, 8, 10, 12) for n in (2, 3) for (h, lru) in ((1, False), (2, False), (12, True))],
+    'blockdfa2': [_bd(b, mnc, mod, l1, l2, max_states=150_000, max_tuples=400_000, secs=40.0) for b in (12, 16, 24, 32) for (mnc, mod) in ((3, 2), (4, 2), (3, 3)) for (l1, l2) in ((3, 1), (8, 0), (6, 4))],
     'ctl': [_ct(b, o, c) for b in (1, 2, 3, 4, 6) for o in range(b) for c in (20, 100, 400)],   # own CTL (block sets per side), stage 2j
     'backward': [_bw(k) for k in (1, 2, 3, 4, 5, 6)],   # D4 backward reasoning (docs/DECIDERS.md, stage 2h)
     'repwlmod': [_rm(b, T, m) for b in (1, 2, 3, 4, 6, 8, 12, 16) for T in (2, 3) for m in (2, 3, 4, 6)],   # RepWL with modular exponents (my own variant, docs/DECIDERS.md stage 2g)

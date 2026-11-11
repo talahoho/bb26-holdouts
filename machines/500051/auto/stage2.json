@@ -1,0 +1,457 @@
+{
+ "id": 500051,
+ "string": "1RB3RB3RA---5RB0LA_2LA2RB1LB4LB5RB0LB",
+ "version": "stage2-1",
+ "tier": "bcps_h2",
+ "verdict": "Proved",
+ "secs": 6.96,
+ "attempts": [
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 5264,
+   "secs": 0.011,
+   "b": 6,
+   "n": 2,
+   "hist": 1,
+   "lru": false,
+   "symbols": 296,
+   "decider": "bcps_h",
+   "params": {
+    "b": 6,
+    "n": 2,
+    "hist": 1,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 13904,
+   "secs": 0.023,
+   "b": 6,
+   "n": 2,
+   "hist": 2,
+   "lru": false,
+   "symbols": 287,
+   "decider": "bcps_h",
+   "params": {
+    "b": 6,
+    "n": 2,
+    "hist": 2,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 6964,
+   "secs": 0.01,
+   "b": 6,
+   "n": 2,
+   "hist": 12,
+   "lru": true,
+   "symbols": 550,
+   "decider": "bcps_h",
+   "params": {
+    "b": 6,
+    "n": 2,
+    "hist": 12,
+    "lru": true,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 123987,
+   "secs": 0.185,
+   "b": 6,
+   "n": 3,
+   "hist": 1,
+   "lru": false,
+   "symbols": 411,
+   "decider": "bcps_h",
+   "params": {
+    "b": 6,
+    "n": 3,
+    "hist": 1,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "LIMIT",
+   "contexts": 400018,
+   "secs": 1.04,
+   "b": 6,
+   "n": 3,
+   "hist": 2,
+   "lru": false,
+   "symbols": 561,
+   "decider": "bcps_h",
+   "params": {
+    "b": 6,
+    "n": 3,
+    "hist": 2,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 21150,
+   "secs": 0.046,
+   "b": 6,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 629,
+   "decider": "bcps_h",
+   "params": {
+    "b": 6,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 65181,
+   "secs": 0.135,
+   "b": 7,
+   "n": 2,
+   "hist": 1,
+   "lru": false,
+   "symbols": 659,
+   "decider": "bcps_h",
+   "params": {
+    "b": 7,
+    "n": 2,
+    "hist": 1,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 10716,
+   "secs": 0.031,
+   "b": 7,
+   "n": 2,
+   "hist": 2,
+   "lru": false,
+   "symbols": 315,
+   "decider": "bcps_h",
+   "params": {
+    "b": 7,
+    "n": 2,
+    "hist": 2,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 10094,
+   "secs": 0.026,
+   "b": 7,
+   "n": 2,
+   "hist": 12,
+   "lru": true,
+   "symbols": 646,
+   "decider": "bcps_h",
+   "params": {
+    "b": 7,
+    "n": 2,
+    "hist": 12,
+    "lru": true,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 55471,
+   "secs": 0.091,
+   "b": 7,
+   "n": 3,
+   "hist": 1,
+   "lru": false,
+   "symbols": 516,
+   "decider": "bcps_h",
+   "params": {
+    "b": 7,
+    "n": 3,
+    "hist": 1,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "LIMIT",
+   "contexts": 400031,
+   "secs": 0.805,
+   "b": 7,
+   "n": 3,
+   "hist": 2,
+   "lru": false,
+   "symbols": 790,
+   "decider": "bcps_h",
+   "params": {
+    "b": 7,
+    "n": 3,
+    "hist": 2,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 224549,
+   "secs": 0.544,
+   "b": 7,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 1040,
+   "decider": "bcps_h",
+   "params": {
+    "b": 7,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 231940,
+   "secs": 0.514,
+   "b": 8,
+   "n": 2,
+   "hist": 1,
+   "lru": false,
+   "symbols": 995,
+   "decider": "bcps_h",
+   "params": {
+    "b": 8,
+    "n": 2,
+    "hist": 1,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 8985,
+   "secs": 0.017,
+   "b": 8,
+   "n": 2,
+   "hist": 2,
+   "lru": false,
+   "symbols": 453,
+   "decider": "bcps_h",
+   "params": {
+    "b": 8,
+    "n": 2,
+    "hist": 2,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 54149,
+   "secs": 0.075,
+   "b": 8,
+   "n": 2,
+   "hist": 12,
+   "lru": true,
+   "symbols": 1351,
+   "decider": "bcps_h",
+   "params": {
+    "b": 8,
+    "n": 2,
+    "hist": 12,
+    "lru": true,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "LIMIT",
+   "contexts": 400045,
+   "secs": 0.768,
+   "b": 8,
+   "n": 3,
+   "hist": 1,
+   "lru": false,
+   "symbols": 831,
+   "decider": "bcps_h",
+   "params": {
+    "b": 8,
+    "n": 3,
+    "hist": 1,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "LIMIT",
+   "contexts": 400002,
+   "secs": 1.21,
+   "b": 8,
+   "n": 3,
+   "hist": 2,
+   "lru": false,
+   "symbols": 851,
+   "decider": "bcps_h",
+   "params": {
+    "b": 8,
+    "n": 3,
+    "hist": 2,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 320893,
+   "secs": 0.78,
+   "b": 8,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 1648,
+   "decider": "bcps_h",
+   "params": {
+    "b": 8,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": false
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 13906,
+   "secs": 0.02,
+   "b": 10,
+   "n": 2,
+   "hist": 1,
+   "lru": false,
+   "symbols": 581,
+   "decider": "bcps_h",
+   "params": {
+    "b": 10,
+    "n": 2,
+    "hist": 1,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 22492,
+   "secs": 0.054,
+   "b": 10,
+   "n": 2,
+   "hist": 2,
+   "lru": false,
+   "symbols": 803,
+   "decider": "bcps_h",
+   "params": {
+    "b": 10,
+    "n": 2,
+    "hist": 2,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 199943,
+   "secs": 0.432,
+   "b": 10,
+   "n": 2,
+   "hist": 12,
+   "lru": true,
+   "symbols": 1836,
+   "decider": "bcps_h",
+   "params": {
+    "b": 10,
+    "n": 2,
+    "hist": 12,
+    "lru": true,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  },
+  {
+   "result": "PROVED_NONHALT",
+   "contexts": 122261,
+   "secs": 0.587,
+   "b": 10,
+   "n": 3,
+   "hist": 1,
+   "lru": false,
+   "symbols": 822,
+   "check": {
+    "ok": true,
+    "msg": "closed: b=10 n=3 history=1, 122261 contexts, 1419+3854 n-grams, 822 symbols, 778 blocks, no halting context",
+    "checker": "bcps_h_check-2"
+   },
+   "decider": "bcps_h",
+   "params": {
+    "b": 10,
+    "n": 3,
+    "hist": 1,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  }
+ ],
+ "text": "Proved non-halting by bcps_h b=10 n=3 hist=1 lru=False; certificate re-checked independently: closed: b=10 n=3 history=1, 122261 contexts, 1419+3854 n-grams, 822 symbols, 778 blocks, no halting context",
+ "cert_file": "cert_bcps_h.json.gz"
+}

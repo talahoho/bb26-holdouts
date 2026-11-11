@@ -101,6 +101,28 @@ def bcps_h_tests(check, n_random=100, seed=5):
         if r: cnt += r[0]; bad += r[1]
     check('bcps_h semantics: %d real block exits, augmented n-grams always listed' % cnt, cnt > 0 and bad == 0, 'bad=%d' % bad)
 
+    # 6. LARGE BLOCKS (stage 2l): the checker accepts b up to 16; stored list certificates with b = 10 / 12 are accepted, a b = 17 claim,
+    #    a transplant onto another list machine and single n-gram deletions are rejected
+    import gzip, json
+    root = os.path.join(HERE, '..', 'machines')
+    big = []
+    for mid in (500317, 500160):
+        pth = os.path.join(root, str(mid), 'auto', 'cert_bcps_h.json.gz')
+        if os.path.exists(pth):
+            big.append((tm.from_list(mid), json.load(gzip.open(pth, 'rt'))))
+    if big:
+        okc = sum(bcps_h_check.check(s, c)[0] for s, c in big)
+        c17 = copy.deepcopy(big[0][1]); c17['b'] = 17
+        other = tm.from_list(500343)
+        acc = sum(bcps_h_check.check(other, c)[0] for _, c in big) + bcps_h_check.check(big[0][0], c17)[0]
+        tried = dele = 0
+        for s, c in big:
+            for key in ('SL', 'SR'):
+                for j in range(0, len(c[key]), max(1, len(c[key]) // 4)):
+                    if not any(c[key][j]): continue
+                    d = copy.deepcopy(c); d[key].pop(j); tried += 1; dele += bcps_h_check.check(s, d)[0]
+        check('bcps_h large blocks: %d b>8 certificates accepted, b = 17 / transplant rejected, %d deletions rejected' % (len(big), tried), okc == len(big) and acc == 0 and dele == 0, 'ok=%d acc=%d dele=%d' % (okc, acc, dele))
+
 
 if __name__ == '__main__':
     res = []

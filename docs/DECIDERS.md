@@ -323,3 +323,23 @@ Tier `far6a` (one rung: d = 5 separate automata, NFA, 150k conflicts), whole lis
 * A checker is independent code by the same author; none of these proofs is a Lean proof. The README label for them is Proved by a re-checked certificate, as for 500127.
 * The FAR family here is defined in `far.py` (forward invariant over Boolean matrices) rather than copied from the literature; the wiki pages for FAR and WFAR give no formal definition, so it was derived and proved sound from scratch. Its relation to the BB(5) FAR/WFAR verifiers (Coq-BB5) is not established.
 * The list may already be partly decided elsewhere (gap G11 in `MIGRATION.md`): a proof here does not mean the machine was open in the community.
+
+## Stage 2l (2026-11-11): D6 remainder, FAR / block CPS with history / blockdfa at higher parameters. 115 -> 124 list machines proved (9 new)
+
+Run on the 386 list machines that had no proof (2 cores, no recording until the end; raw rows `list/decide_far6b.tsv`, `list/decide_bcps_h2.tsv`). Every new proof was accepted by its independent checker, sanity-simulated 3e8 steps without a halt (a check, not evidence), and recorded through `registry.sync`.
+
+| Sweep (tier) | Rungs per machine | Result | Time |
+|---|---|---|---|
+| `far6b`: FAR d = 5 shared and d = 6 split, NFA, 150k conflicts | 2 | **1 new: 500168** (d = 6 split). 768 LIMIT, 3 NO_AUTOMATON (500163, 500274, 500372: d = 5 shared has no automaton, i.e. UNSAT) | ~65 min |
+| `bcps_h2`: block CPS with history, b in {6, 7, 8, 10, 12} x n in {2, 3} x history (1, 2, LRU 12), 30 s, 400k contexts | 30 | **8 new: 500343 (b7 LRU), 500497 (b8 LRU), 500051, 500160 (b10 n3 h1), 500241, 500376, 500393 (b10 n3 LRU), 500317 (b12 n3 h1)**. All n = 3 | ~60 min |
+| `far6c` (600k conflicts: d = 5 split, d = 6 shared, d = 6 split) | 3 | only 500016, 500022, 500014 tried: all LIMIT, 42 to 69 s each | 9 min |
+| bcps_h n = 4 (b 4 / 6 / 8, 3M contexts) on 500016, 500022 | 3 | 500016 LIMIT (about 25 s); 500022 reaches a halting context in the abstraction | 1 min |
+| `blockdfa` with b in {12, 24}, 2M states / 3M tuples, and b in {2, 4} on 500016, 500022 | 4 each | all LIMIT or HALT_REACHABLE_IN_ABSTRACTION. 500016: 2M states in about 30 s (a million distinct blocks, so the closure is not finite-state at this generator); 500022 reaches a halting cell | 4 min |
+
+New proofs: **500168, 500343, 500497, 500051, 500160, 500241, 500317, 500376, 500393.**
+
+**Checker limit found and fixed.** The sweep exposed 21 `CERTIFICATE_REJECTED` rows on 6 machines (500051, 500160, 500241, 500317, 500376, 500393): the decider's closure at b = 10 / 12 was rejected by `bcps_h_check-1` with "bad parameters" because it capped b at 8. `macro_ref.macro_step` does not depend on b, so the cap was only a conservative limit; it is now 16 (`bcps_h_check-2`) and the six certificates are accepted. New test `bcps_h large blocks` (tests/bcps_h_test.py): two b > 8 certificates accepted, a b = 17 claim and a transplant onto another list machine rejected, 15 single n-gram deletions rejected. Lesson: a decider parameter range wider than its checker's silently drops proofs; a decider must not accept rungs the checker refuses.
+
+**What did not work.** FAR d = 5 shared and d = 6 add one machine in 386 (the cap is not the main limit any more: raising to 600k conflicts on the three open machines gave nothing). No d >= 5 FAR proof was ever found on machines whose width grows (500168 has width about 35). Block CPS n = 2 never closed where n = 3 did not. 500016 and 500022 are untouched by every variant tried so far.
+
+**Tests.** `python3 tests/run.py` after the stage: `python3 tests/run.py`: 694 checks, 0 failed (693 before, plus the large-block test); `registry.py validate`: 139 records, 0 errors. Caveat as before: same-author Python checkers, not Lean.

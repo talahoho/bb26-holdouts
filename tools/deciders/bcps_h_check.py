@@ -15,7 +15,7 @@ import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import tm
 import macro_ref
-VERSION = 'bcps_h_check-1'
+VERSION = 'bcps_h_check-2'
 
 
 def check(string, cert, max_contexts=5_000_000):
@@ -23,7 +23,7 @@ def check(string, cert, max_contexts=5_000_000):
         if cert.get('kind') != 'bcps_h':
             return False, 'unknown certificate kind', {}
         b = int(cert['b']); n = int(cert['n']); h = int(cert['hist']); lru = bool(cert['lru'])
-        if n < 2 or not 1 <= b <= 8 or h < 0:
+        if n < 2 or not 1 <= b <= 16 or h < 0:
             return False, 'bad parameters', {}
         T = tm.parse(string)
         blocks = [tuple(x) for x in cert['blocks']]
