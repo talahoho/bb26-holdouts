@@ -100,6 +100,22 @@ class LigockiCTL(Decider):
                 Case('machine halting after 2 steps is not claimed (CTL1)', HALT_AFTER_TWO, dict(kind=1, cutoff=100, block_size=1, offset=0, secs=30), 'not_prove')]
 
 
+class LigockiMacro(Decider):
+    """Ligocki's Macro_Simulator pipeline (reverse-engineer, block search, CTL2, accelerated simulator with the recursive rule prover).
+    Claim only: INF_PROOF_SYSTEM / INF_MACRO_STEP / INF_CHAIN_STEP come without a certificate."""
+    name = 'ligocki_macro'; version = external.VERSION + '+macro-' + external.LIGOCKI_MACRO['commit'][:8]; kind = 'claim'
+    def available(self):
+        try:
+            external.ensure_macro(); return True, ''
+        except Exception as e:
+            return False, str(e)[:120]
+    def run(self, string, config='rec', secs=15, **kw):
+        return external.run_macro(string, config, secs)
+    def selftests(self):
+        return [Case('right-mover is claimed non-halting', RIGHT_MOVER, dict(config='rec', secs=20), 'prove'),
+                Case('machine halting after 2 steps is not claimed', HALT_AFTER_TWO, dict(config='rec', secs=20), 'not_prove')]
+
+
 def _prove_and_check(mod, string, kw):
     """Run a search module; a certificate is always re-checked by the independent checker before it is reported."""
     d = mod.decide(string, **kw)
@@ -478,7 +494,7 @@ class BlockCPSHist(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, n=3, hist=1, secs=5, max_ctx=50_000), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL())}
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro())}
 
 
 def positive(result):

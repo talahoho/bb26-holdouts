@@ -1,0 +1,37 @@
+{
+ "id": 500033,
+ "string": "1RB3RA4LA1LB1RB---_2LA2LB4RB5LB0RA2LB",
+ "origin": "slice",
+ "status": "Halts",
+ "basis": "simulation",
+ "summary": "Halts after exactly 10,708,158,348 steps (state A reading 5; head -1,190; 8,233 non-zero cells; span -1,200..7,034). Found by Ligocki's Macro_Simulator (commit 62f9c36, Python 3.14) and confirmed by two independent plain C simulators (tools/fast.c and a second written from scratch), each about 1 minute.",
+ "class": "Halting machine (previously unrecorded)",
+ "facts": [
+  {
+   "claim": "Halts after exactly 10,708,158,348 steps in state A reading 5, head -1,190, 8,233 non-zero cells, span -1,200..7,034",
+   "kind": "theorem",
+   "support": "two independent plain C simulators agree on step count, head and non-zero count; Ligocki's accelerated simulator also reports a halt (log10 steps 10)",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 10708158348,
+  "halted": true,
+  "span": [
+   -1200,
+   7034
+  ],
+  "tool": "tools/fast.c (about 1 minute)"
+ },
+ "reproduce": [
+  {
+   "cmd": "python3 tests/run.py --slow",
+   "checks": "500033 halts after exactly 10,708,158,348 steps (state A, head -1,190, span -1,200..7,034)",
+   "verified": "ran 2026-11-12: plain C, 58 s"
+  }
+ ],
+ "open": "No Lean model compiled for this machine; no closed-form explanation of the halting time.",
+ "source_docs": [
+  "claude/reference/ENUMERATE_D5A.md"
+ ]
+}

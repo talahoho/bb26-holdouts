@@ -144,3 +144,5 @@ Standard tier = 29 rungs (our n-gram CPS up to n = 5 and history variants, Ligoc
 * **No duplicate work across the list:** the 501 machines have 501 distinct behavioural canonical keys, so de-duplication by canonical form (mirror, symbol relabelling) would save nothing on this slice.
 * **Early exits:** an abstract halting context ends a rung at once (a rung that is going to fail usually fails in milliseconds); a verified proof ends the ladder.
 * **Stage 1 first** (`triage.py <id> --decide`): if stage 1 has seen a halt the decider results are refused.
+
+* **D5.a done (stage 2m):** Ligocki's pipeline (commit 62f9c36e) over all 377 unproved machines, 4 configs: 0 non-halting claims; found halter 500033 (10,708,158,348 steps). `ligocki_macro` plugin + `macro` tier (claims only). See `docs/DECIDERS.md`; no certificates from upstream.

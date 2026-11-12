@@ -343,3 +343,22 @@ New proofs: **500168, 500343, 500497, 500051, 500160, 500241, 500317, 500376, 50
 **What did not work.** FAR d = 5 shared and d = 6 add one machine in 386 (the cap is not the main limit any more: raising to 600k conflicts on the three open machines gave nothing). No d >= 5 FAR proof was ever found on machines whose width grows (500168 has width about 35). Block CPS n = 2 never closed where n = 3 did not. 500016 and 500022 are untouched by every variant tried so far.
 
 **Tests.** `python3 tests/run.py` after the stage: `python3 tests/run.py`: 694 checks, 0 failed (693 before, plus the large-block test); `registry.py validate`: 139 records, 0 errors. Caveat as before: same-author Python checkers, not Lean.
+
+## Stage 2m: Ligocki's Enumerate / Macro_Simulator pipeline over all 377 unproved machines (D5.a complete)
+
+Upstream `sligocki/busy-beaver` at 62f9c36e (2026-11-11: limited rules on by default, rule lookup per state, `ExpressionTooComplex` unknown reason), Python 3.14 in its own venv (`uv`), driver `tools/run_upstream.py` (options from `Enumerate.get_options(2, 6, ...)`, i.e. the options the real tool uses: reverse-engineer, block-size search, CTL2, accelerated simulator + prover). Table: `list/enumerate_d5a_full.tsv`.
+
+| config (10 s per machine) | what it changes | decided of 377 |
+|---|---|---|
+| `default` | Enumerate defaults (no recursive rules) | 1 (halt: 500033) |
+| `rec` | `--recursive` (meta rules) | 0 |
+| `rec_exp` | `--recursive --exp-linear-rules` | 0 |
+| `rec_b8` | `--recursive`, block size search up to 8 | 0 |
+
+**No machine gets a non-halting claim from any config**: every run ends `over_time` (about 82%) or `over_tape` (about 18%). Rules were proved for 99 machines (levels: 98 with level-1 rules only, 3 with level 2: 500238, 500370, 500381); most rules (30, 19, 12 ...) come on 500431, 500480, 500060. Recursive rules and exp-linear rules add rules on only 16 machines; none reach a decision. So the stronger prover does not decide any list machine, and nothing here can be labelled Proved or even Claimed non-halting.
+
+**New halting machine: 500033** halts after exactly 10,708,158,348 steps (state A reading 5, head -1,190, 8,233 non-zero cells, span -1,200..7,034). Ligocki's `default` run reported it in 2.5 s (accelerated); `tools/fast.c` and a separately written C simulator agree exactly (about 1 minute each). Recorded as Halts (`machines/500033`, slow test in `tests/run.py --slow`). The `--recursive` configs did *not* reach the halt within 10 s (15 s earlier run, same): the recursive prover slows this machine, so `default` matters as well as `rec`.
+
+**Integration.** `ligocki_macro` plugin (claim decider, `external.run_macro`, pinned commit and own venv; reports `UNAVAILABLE` without `uv`) and tier `macro` in `decide.py` (`rec`, `rec_exp`, `rec_b8`, `rec_nolim`, 10 s each). A reported halt comes back as `HALT_REPORTED`: a lead to confirm with a plain simulator, never a result. Contract tests: 471 checks, 0 failed.
+
+**Limits.** 10 s per run is short (the upstream tool normally runs minutes); upstream gives no certificate, so even a future `INF_PROOF_SYSTEM` would be a Claim until a rule-set checker exists (the `ruleset` checker is the natural target: upstream rules would need conversion to lemmas with hints).

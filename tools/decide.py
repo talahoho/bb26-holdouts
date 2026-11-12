@@ -69,6 +69,9 @@ def _ct(b, offset, cutoff, max_blocks=20_000, secs=20.0):
 def _ctl(kind, cutoff, block, offset, secs=60):
     return ('ligocki_ctl', dict(kind=kind, cutoff=cutoff, block_size=block, offset=offset, secs=secs))
 
+def _lm(config='rec', secs=15):
+    return ('ligocki_macro', dict(config=config, secs=secs))
+
 _CTLS = [_ctl(k, c, b, o) for (c, b, o) in ((100, 1, 0), (200, 2, 0), (200, 2, 1)) for k in (1, 2, 3, 4)]
 
 TIERS = {
@@ -97,6 +100,8 @@ TIERS = {
     'far6c': [_far(5, conflicts=600_000), _far(6, shared=True, conflicts=600_000), _far(6, conflicts=600_000)],
     'bcps_h2': [_bh(b, n, h, lru, secs=30.0, max_ctx=400_000) for b in (6, 7, 8, 10, 12) for n in (2, 3) for (h, lru) in ((1, False), (2, False), (12, True))],
     'blockdfa2': [_bd(b, mnc, mod, l1, l2, max_states=150_000, max_tuples=400_000, secs=40.0) for b in (12, 16, 24, 32) for (mnc, mod) in ((3, 2), (4, 2), (3, 3)) for (l1, l2) in ((3, 1), (8, 0), (6, 4))],
+    # stage 2m: Ligocki's accelerated simulator + recursive rule prover (claims only; also the cheapest way to meet a late halter, which must then be confirmed with a plain simulator)
+    'macro': [_lm('rec', 10), _lm('rec_exp', 10), _lm('rec_b8', 10), _lm('rec_nolim', 10)],
     'ctl': [_ct(b, o, c) for b in (1, 2, 3, 4, 6) for o in range(b) for c in (20, 100, 400)],   # own CTL (block sets per side), stage 2j
     'backward': [_bw(k) for k in (1, 2, 3, 4, 5, 6)],   # D4 backward reasoning (docs/DECIDERS.md, stage 2h)
     'repwlmod': [_rm(b, T, m) for b in (1, 2, 3, 4, 6, 8, 12, 16) for T in (2, 3) for m in (2, 3, 4, 6)],   # RepWL with modular exponents (my own variant, docs/DECIDERS.md stage 2g)

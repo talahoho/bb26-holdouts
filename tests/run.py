@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for stages 0 and 1.  usage: tests/run.py [--slow] [--list]
---slow : also run 500013 (halts after 3,398,524,063 steps; about 1 minute)
+--slow : also run 500013 (halts after 3,398,524,063 steps; about 1 minute) and 500033 (10,708,158,348 steps; about 2 minutes)
 --list : cross-check every machine of the list at 2e6 steps (prof vs Python vs independent C; about 1.5 minutes)
 """
 import os, sys, json, tempfile, shutil, traceback
@@ -135,6 +135,11 @@ def slow_tests():
     check('500013 halts after exactly 3,398,524,063 steps (state B, head 34,783, span -213..51,443, 41,897 non-zero)',
           o['result']['halted'] and h.get('steps') == 3398524063 and h.get('head') == 34783 and o['result']['mn'] == -213 and o['result']['mx'] == 51443 and o['result']['nz'] == 41897, str(o['result']) + str(h))
     check('500013: simulators agree', o['simulators_agree'], str(o['cross_check']))
+    o = prof(500033, 1.2e10)
+    h = o.get('halt') or {}
+    check('500033 halts after exactly 10,708,158,348 steps (state A, head -1,190, span -1,200..7,034, 8,233 non-zero)',
+          o['result']['halted'] and h.get('steps') == 10708158348 and h.get('head') == -1190 and o['result']['mn'] == -1200 and o['result']['mx'] == 7034 and o['result']['nz'] == 8233, str(o['result']) + str(h))
+    check('500033: simulators agree', o['simulators_agree'], str(o['cross_check']))
 
 
 def list_tests():
