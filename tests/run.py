@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for stages 0 and 1.  usage: tests/run.py [--slow] [--list]
---slow : also run 500013 (halts after 3,398,524,063 steps; about 1 minute) and 500033 (10,708,158,348 steps; about 2 minutes)
+--slow : also run 500013 (halts after 3,398,524,063 steps; about 1 minute), 500033 (10,708,158,348 steps; about 2 minutes), 500026 and the macro-engine halters of stage 2o/2p (acck, about 10 minutes in all)
 --list : cross-check every machine of the list at 2e6 steps (prof vs Python vs independent C; about 1.5 minutes)
 """
 import os, sys, json, tempfile, shutil, traceback
@@ -140,6 +140,18 @@ def slow_tests():
     check('500033 halts after exactly 10,708,158,348 steps (state A, head -1,190, span -1,200..7,034, 8,233 non-zero)',
           o['result']['halted'] and h.get('steps') == 10708158348 and h.get('head') == -1190 and o['result']['mn'] == -1200 and o['result']['mx'] == 7034 and o['result']['nz'] == 8233, str(o['result']) + str(h))
     check('500033: simulators agree', o['simulators_agree'], str(o['cross_check']))
+    o = prof(500026, 5e8)
+    h = o.get('halt') or {}
+    check('500026 halts after exactly 398,807,144 steps (state A, head -4,628, span -4,637..9,091)',
+          o['result']['halted'] and h.get('steps') == 398807144 and h.get('head') == -4628 and o['result']['mn'] == -4637 and o['result']['mx'] == 9091, str(o['result']) + str(h))
+    check('500026: simulators agree', o['simulators_agree'], str(o['cross_check']))
+    # stage 2o/2p halters: the macro engine (tools/acck.cpp) reproduces the step count.  These are NOT plain-simulator checks; the plain-C
+    # confirmations (tools/jitk.py, 7e8 steps/s) were done once at registration and are recorded in machines/<id>/result.json.
+    import accelk
+    for mid, b, ph, steps in ((500352, 2, 0, 274885803134), (500179, 4, 2, 731608021432), (500193, -10, 0, 27489368396), (500109, -10, 0, 103010933541),
+                              (500324, -12, 0, 363991983105), (500175, 12, 0, 14824162199562910), (500187, 10, 0, 5627621117811), (500451, 6, 0, 8315065337087)):
+        d = accelk.decide(tm.from_list(mid), b, ph, 90, 0)
+        check('%d: acck (b=%d, phase %d) halts after exactly %s steps' % (mid, b, ph, format(steps, ',')), d.get('result') == 'HALT_REPORTED' and int(d.get('steps', -1)) == steps, str(d))
 
 
 def list_tests():

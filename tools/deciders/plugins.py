@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset
+import accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -114,6 +114,28 @@ class LigockiMacro(Decider):
     def selftests(self):
         return [Case('right-mover is claimed non-halting', RIGHT_MOVER, dict(config='rec', secs=20), 'prove'),
                 Case('machine halting after 2 steps is not claimed', HALT_AFTER_TWO, dict(config='rec', secs=20), 'not_prove')]
+
+
+class AccelK(Decider):
+    """Block-macro engine for any alphabet (tools/acck.cpp): phase-aligned blocks, exact in-engine non-halt reasoning, longitudinal extrapolation.
+    Claim only: its non-halting verdicts (inner block loop, run-away, exact edge repeat) have no independent checker."""
+    name = 'accel_k'; version = accelk.VERSION; kind = 'claim'
+    def available(self):
+        try:
+            accelk.ensure(); return True, ''
+        except Exception as e:
+            return False, str(e)[:120]
+    def run(self, string, b=6, phase=0, secs=10, fit=1, **kw):
+        # b > 0: direct block of b cells; b < 0: hashlife node of 2^(-b) cells
+        return accelk.decide(string, b, phase, secs, fit)
+    def selftests(self):
+        return [Case('right-mover is claimed non-halting (run-away over blank tape)', RIGHT_MOVER, dict(b=2, secs=5), 'prove'),
+                Case('machine halting at once is not claimed', HALT_AT_ONCE, dict(b=2, secs=5), 'not_prove'),
+                Case('machine halting after 2 steps is not claimed (b=3, phase 1)', HALT_AFTER_TWO, dict(b=3, phase=1, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not claimed', tm.from_list(500013), dict(b=6, secs=20), 'not_prove'),
+                Case('right-mover is claimed non-halting with hashlife blocks (b = -3: 8-cell nodes)', RIGHT_MOVER, dict(b=-3, secs=5), 'prove'),
+                Case('machine halting after 2 steps is not claimed (hashlife blocks, phase 3)', HALT_AFTER_TWO, dict(b=-4, phase=3, secs=5), 'not_prove'),
+                Case('500026 (halts after 398,807,144 steps) is not claimed (hashlife blocks)', tm.from_list(500026), dict(b=-10, secs=30), 'not_prove')]
 
 
 def _prove_and_check(mod, string, kw):
@@ -494,7 +516,7 @@ class BlockCPSHist(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, n=3, hist=1, secs=5, max_ctx=50_000), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro())}
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK())}
 
 
 def positive(result):
