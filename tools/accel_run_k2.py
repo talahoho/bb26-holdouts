@@ -8,6 +8,9 @@
  machines that are 'regular and non-halting' (verified polynomial series, extrapolated reach >= 1e18) are excluded from halt-hunting rounds (they go to the rule-extraction list).
  A halt found anywhere ends the machine's run; halts are logged for plain-C confirmation."""
 import subprocess, json, sys, os, math
+import gzip
+def _op(f):
+    return gzip.open(f+".gz","rt") if not os.path.exists(f) and os.path.exists(f+".gz") else open(f)
 from multiprocessing import Pool
 HERE=os.path.dirname(os.path.abspath(__file__)); ACK=os.path.join(HERE,"..",".cache","acck"); R=os.path.join(HERE,"..","list","accel")
 LIST=os.path.join(HERE,"..","list","holdouts_500000_500500.txt"); TSV=os.path.join(HERE,"..","list","ruleset_sweep_2n.tsv")
@@ -28,7 +31,7 @@ def w2(a):
     i,code,b,p,secs=a; return dict(id=i,code=code,rows=[run(code,b,p,secs,1)])
 def lg(x): return math.log10(x) if x>0 else 0.0
 def load(n):
-    f=os.path.join(R,n+".jsonl"); return {json.loads(l)["id"]:json.loads(l) for l in open(f)} if os.path.exists(f) else {}
+    f=os.path.join(R,n+".jsonl"); return {json.loads(l)["id"]:json.loads(l) for l in _op(f)} if os.path.exists(f) or os.path.exists(f+".gz") else {}
 def stage(name,fn,items):
     done=load(name); todo=[x for x in items if x[0] not in done]; print(name,"todo",len(todo),flush=True)
     if todo:

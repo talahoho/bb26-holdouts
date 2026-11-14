@@ -1,7 +1,10 @@
 import json,math,collections,os,statistics
+import gzip
+def _op(f):
+    return gzip.open(f+".gz","rt") if not os.path.exists(f) and os.path.exists(f+".gz") else open(f)
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","list","accel")
 def load(n):
-    f=os.path.join(R,n+".jsonl"); return {json.loads(l)["id"]:json.loads(l) for l in open(f)} if os.path.exists(f) else {}
+    f=os.path.join(R,n+".jsonl"); return {json.loads(l)["id"]:json.loads(l) for l in _op(f)} if os.path.exists(f) or os.path.exists(f+".gz") else {}
 r0,r1,r2,r3=[load("k2_r%d"%i) for i in range(4)]
 lg=lambda x:math.log10(x) if x>0 else 0
 KNOWN={500026,500179,500187,500352,500451}
@@ -38,7 +41,7 @@ for i,r in r1.items():
     if d and h: gap.append(lg(max(h))-lg(max(d)))
 print("r1 hashlife minus best direct (log10): median %.2f; hashlife ahead on %d of %d, by >1 order on %d"%(statistics.median(gap),sum(g>0 for g in gap),len(gap),sum(g>1 for g in gap)))
 g=[]; 
-prio=json.load(open(os.path.join(R,"k2_prio.json")))
+prio=json.load(_op(os.path.join(R,"k2_prio.json")))
 print("priority table: regular(excluded from hunt)",sum(1 for v in prio.values() if v[3]),"of",len(prio),"; g>1.0 (compounding):",sum(1 for v in prio.values() if v[1]>1.0),"; g median %.2f"%statistics.median(v[1] for v in prio.values()))
 fits=[s for s in summ if s[6]>=0]; print("machines with verified polynomial series:",len(fits),collections.Counter(s[6] for s in fits))
 out=open(os.path.join(R,"k2_summary.tsv"),"w");out.write("id\tstatus_best\tlog10_exact_reach\tround\tb\tph\tfitdeg\tmax_steps\tmax_jumps\thalt_steps\n")

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """analyze_k.py: summary of results/run_k.jsonl -> results/run_k_summary.tsv + printed statistics"""
 import json, math, collections, statistics, os
+import gzip
+def _op(f):
+    return gzip.open(f+".gz","rt") if not os.path.exists(f) and os.path.exists(f+".gz") else open(f)
 HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.join(HERE,"..","list","accel")
-rows=[json.loads(l) for l in open(os.path.join(R,"run_k.jsonl"))]
+rows=[json.loads(l) for l in _op(os.path.join(R,"run_k.jsonl"))]
 rows.sort(key=lambda r:r["id"])
 def lg(x): return math.log10(x) if x>0 else 0.0
 out=[]; st=collections.Counter(); phase_gain=[]; wins=collections.Counter(); base=[]; best_l=[]; ext=[]
