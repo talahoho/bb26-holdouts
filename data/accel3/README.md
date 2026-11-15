@@ -1,0 +1,6 @@
+# data/accel3: stage 2q run data (hl2, casc)
+`*.jsonl.gz`: one JSON object per line (`zcat t1.jsonl.gz | head`). Rows `{id, rows:[{eng, cfg, secs, status, steps, log}]}`; status 1 = exact halt, 0 = timeout (steps is then a lower bound), 8 = level cap (hl2) or window too long (casc), 4 = bad parameters.
+* `t1`: screen S1 (hl2 levels 10/12/14 x offsets 3/21845/40000/60001 at 0.5 s; casc k = 4, 6, 8, 10 at 0.5 s). `t2`: S2 (2 s). `t3`: S3 (15 s, level >= 13 machines). `t4`: S4 (2 s, levels 8/16).
+* `d1`: deep runs (20 s). `h2h`: equal-time comparison on 30 random machines (acck, hl2, casc u64 keys, 3 s). `h2h_casc2`: same machines, Cascade k = 11, 17, 23 (byte keys). `par`: parameter sweep (12 machines, 2 s). `feat`: hl2 telemetry at 1 s (level 12, offset 40000) for 377 machines (the 366 undecided and the 11 halters of stage 2o/2p).
+* `base2p.tsv`: stage 2p exact reach (log10), copied from the project table `k2_summary.tsv` by hand (two decimals), 366 undecided machines. `accel3_reach.tsv`: per machine, stage 2p reach, best exact reach of the new engines, its configuration, halting step where found.
+Configuration codes: `l12/p40000` = hl2 initial level 12, start offset 40000/65536 of the root; `kA,B` = casc windows (A cells left, B right of the head).

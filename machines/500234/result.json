@@ -1,0 +1,43 @@
+{
+ "id": 500234,
+ "string": "1RB2RB4RB1LA---3LB_2LA2LB3RB5RB5RB0RB",
+ "origin": "slice",
+ "status": "Halts",
+ "basis": "simulation",
+ "summary": "Halts after exactly 1,780,607,461,378 steps (state A reading 4, head -18, span -24..1,089,525). Found by hl2 (stage 2q) in a 15 s run: level 12, start offset 40000, 5.6 s, 22M nodes; five further configurations (levels 11 to 14, offsets 30000/40000/60001) give the same count. tools/jitck.py (plain C, six checkpointed slices, about 40 minutes) agrees. Wide growing tape (about 1.1 million cells); Cascade reached only 4e9 steps in 20 s. Stage 2p's acck reached 10^11.55.",
+ "class": "Halting machine (previously unrecorded); wide, growing tape",
+ "facts": [
+  {
+   "claim": "Halts after exactly 1,780,607,461,378 steps (state A reading 4, head -18, span -24..1,089,525)",
+   "kind": "theorem",
+   "support": "tools/jitck.py plain C (6 slices of 3.4e11) agrees; hl2 in 5 (level, offset) configurations agrees",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 1780607461378,
+  "halted": true,
+  "tool": "tools/hl2.cpp (unbounded hashlife); tools/jitck.py (plain C, checkpointed)",
+  "span": [
+   -24,
+   1089525
+  ]
+ },
+ "reproduce": [
+  {
+   "cmd": "python3 tools/jitck.py 1RB2RB4RB1LA---3LB_2LA2LB3RB5RB5RB0RB /tmp/ck234.bin 3.4e11   # repeat until HALT (6 runs)",
+   "checks": "plain C halts at the same step (HALT 1780607461378 state A sym 4 head -18 span -24 1089525)",
+   "verified": "ran 2026-11-15"
+  },
+  {
+   "cmd": "g++ -O2 -o hl2 tools/hl2.cpp && ./hl2 1RB2RB4RB1LA---3LB_2LA2LB3RB5RB5RB0RB 30 25 0 0 40000 12",
+   "checks": "hashlife reports status=1 steps=1780607461378",
+   "verified": "ran 2026-11-15"
+  }
+ ],
+ "open": "No Lean model, no closed form for the halting time. Not found by the 0.5 s and 2 s screens; only the 15 s run reached the halt (5.6 s of work).",
+ "source_docs": [
+  "project: claude/STAGE_2Q_PROGRESS.md",
+  "repo: docs/STAGE_2Q_PROGRESS.md"
+ ]
+}

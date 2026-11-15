@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regression tests for stages 0 and 1.  usage: tests/run.py [--slow] [--list]
---slow : also run 500013 (halts after 3,398,524,063 steps; about 1 minute), 500033 (10,708,158,348 steps; about 2 minutes), 500026 and the macro-engine halters of stage 2o/2p (acck, about 10 minutes in all)
+--slow : also run 500013 (halts after 3,398,524,063 steps; about 1 minute), 500033 (10,708,158,348 steps; about 2 minutes), 500026 and the macro-engine halters of stage 2o/2p (acck, about 10 minutes in all) and the four stage 2q halters (hl2 about 10 s, Cascade 500308 about 3 minutes)
 --list : cross-check every machine of the list at 2e6 steps (prof vs Python vs independent C; about 1.5 minutes)
 """
 import os, sys, json, tempfile, shutil, traceback
@@ -154,6 +154,16 @@ def slow_tests():
         check('%d: acck (b=%d, phase %d) halts after exactly %s steps' % (mid, b, ph, format(steps, ',')), d.get('result') == 'HALT_REPORTED' and int(d.get('steps', -1)) == steps, str(d))
 
 
+def engines3_group():
+    import engines3_test
+    engines3_test.engines3_tests(check)
+
+
+def engines3_slow_group():
+    import engines3_test
+    engines3_test.engines3_slow(check)
+
+
 def list_tests():
     import batch
     rows = batch.main.__globals__['Pool']  # noqa: just to make sure import worked
@@ -231,7 +241,7 @@ def stage3_group():
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage2b_group, bouncer_group, ruleset_group, wfar_group, repwl3_group, blockdfa_group, repwlmod_group, ctl_group, bcps_h_group, backward_group, stage3_group] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
+    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage2b_group, bouncer_group, ruleset_group, wfar_group, repwl3_group, blockdfa_group, repwlmod_group, ctl_group, bcps_h_group, backward_group, stage3_group, engines3_group] + ([slow_tests, engines3_slow_group] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
     for g in groups:
         try:
             g()
