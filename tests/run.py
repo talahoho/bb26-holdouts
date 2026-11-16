@@ -193,6 +193,11 @@ def repwl3_group():
     repwl3_test.repwl3_tests(check)
 
 
+def rwlacc_group():
+    import rwlacc_test
+    rwlacc_test.rwlacc_tests(check)
+
+
 def ruleset_group():
     import ruleset_test
     ruleset_test.ruleset_tests(check)
@@ -241,7 +246,7 @@ def stage3_group():
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage2b_group, bouncer_group, ruleset_group, wfar_group, repwl3_group, blockdfa_group, repwlmod_group, ctl_group, bcps_h_group, backward_group, stage3_group, engines3_group] + ([slow_tests, engines3_slow_group] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
+    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage2b_group, bouncer_group, ruleset_group, wfar_group, repwl3_group, blockdfa_group, repwlmod_group, ctl_group, bcps_h_group, backward_group, stage3_group, engines3_group, rwlacc_group] + ([slow_tests, engines3_slow_group] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
     for g in groups:
         try:
             g()

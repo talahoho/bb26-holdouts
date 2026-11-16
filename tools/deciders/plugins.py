@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset
+import accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset, rwlacc
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -516,7 +516,23 @@ class BlockCPSHist(_CertDecider):
                 Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, n=3, hist=1, secs=5, max_ctx=50_000), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK())}
+class RWLAcc(Decider):
+    """busycoq's RWLAcc (ccz181078/busycoq, branch BB6, RWLAcc.v) ported to Python for any alphabet (tools/deciders/rwlacc.py).
+    Claim only: the original is proved correct in Coq, this port is not; a verdict is cross-checked by replaying the induction step
+    (instance i -> instance i+1 of the generalised configuration) on the real machine, which is a sanity check, not a proof."""
+    name = 'rwlacc'; version = rwlacc.VERSION; kind = 'claim'
+    def run(self, string, bsz=4, bmaxT=3200, mnc=0, T=1_000_000, secs=10, **kw):
+        return rwlacc.decide(string, bsz=bsz, bmaxT=bmaxT, mnc=mnc, T=T, secs=secs)
+    def selftests(self):
+        return [Case('right-mover is claimed non-halting (bsz 1)', RIGHT_MOVER, dict(bsz=1, secs=5), 'prove'),
+                Case('random machine claimed non-halting (bsz 2)', CTL_POSITIVE, dict(bsz=2, secs=5), 'prove'),
+                Case('machine halting at once is not claimed', HALT_AT_ONCE, dict(bsz=2, secs=5), 'not_prove'),
+                Case('machine halting after 2 steps is not claimed', HALT_AFTER_TWO, dict(bsz=1, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not claimed', tm.from_list(500013), dict(bsz=2, secs=5), 'not_prove'),
+                Case('500013 (halts after 3,398,524,063 steps) is not claimed (bsz 4)', tm.from_list(500013), dict(bsz=4, secs=5), 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK(), RWLAcc())}
 
 
 def positive(result):

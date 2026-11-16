@@ -93,6 +93,8 @@ TIERS = {
     'blockdfa': [_bd(b, mnc, mod, l1, l2) for b in (1, 2, 4, 6, 8, 12) for (mnc, mod) in ((2, 1), (2, 2), (3, 2), (2, 3)) for (l1, l2) in ((2, 1), (3, 1), (8, 0))],
     # D6.a: FAR beyond the 'far' tier (stage 2j): d = 5 split and shared at 150k conflicts, d = 6 split
     # stage 2o: block-macro engine (tools/acck.cpp), claim only; phase-aligned blocks, exact in-engine proofs, longitudinal fits
+    # stage 2r: busycoq RWLAcc port (claim only); block sizes of the busycoq pipelines (2..10, 12, 15, 24, 30) first the small ones
+    'rwlacc': [('rwlacc', dict(bsz=b, bmaxT=3200, secs=10)) for b in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 24, 30)],
     'accelk': [('accel_k', dict(b=b, phase=ph, secs=10)) for (b, ph) in ((-10, 0), (-12, 0), (-8, 0), (-6, 0), (6, 0), (12, 6), (16, 8), (20, 0), (4, 2), (8, 4), (-10, 401), (-8, 101))],   # hashlife nodes (b<0) first: they found 500109 / 500193 in 3 s
     'far6a': [_far(5, conflicts=150_000)],
     'far6b': [_far(5, shared=True, conflicts=150_000), _far(6, conflicts=150_000)],
