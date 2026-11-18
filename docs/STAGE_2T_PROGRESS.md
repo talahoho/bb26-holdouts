@@ -10,7 +10,7 @@ Branch `decider-expansion`. New tool `tools/param_sweep.py` (resumable, rung-maj
 | **500286** | b=14 n=3 LRU 12 (also LRU 6 at b=14, LRU 12 at b=16) | 91,723 |
 | **500053** | n=4 b=3 fixed history 1 (also b=4, b=5) | 92,444 |
 
-## Sweeps run (362 undecided machines at start; `list/param_sweep_2t.tsv`, 18,000 rows)
+## Sweeps run (362 undecided machines at start; full rows in `list/param_sweep_2t.tsv`, repo only, 1.8 MB; compact per-machine table `list/param_sweep_2t_compact.tsv`, 27 KB, also in the project as `claude/data/param_sweep_2t_compact.tsv`; about 18,000 runs)
 | grid | parameters (all untried before) | machines | rungs done | result |
 |---|---|---|---|---|
 | `bcps_h3` | block CPS + history, n=3, **b in {9, 11, 13, 14, 16}** x (fixed 1, LRU 12), 20 s, 400k ctx | 362 | 10 of 10 | 3 new (500270, 500480, 500286) |
