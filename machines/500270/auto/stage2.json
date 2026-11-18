@@ -1,0 +1,37 @@
+{
+ "id": 500270,
+ "string": "1RB3LA0RB5LB0LB0LB_2LA2LB1RA4LB4RA---",
+ "version": "stage2-1",
+ "tier": "proof2t",
+ "verdict": "Proved",
+ "secs": 0.01,
+ "attempts": [
+  {
+   "result": "PROVED_NONHALT",
+   "contexts": 47103,
+   "secs": 0.106,
+   "b": 9,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 788,
+   "check": {
+    "ok": true,
+    "msg": "closed: b=9 n=3 history=12 LRU, 47103 contexts, 11836+639 n-grams, 788 symbols, 297 blocks, no halting context",
+    "checker": "bcps_h_check-2"
+   },
+   "decider": "bcps_h",
+   "params": {
+    "b": 9,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 20.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  }
+ ],
+ "text": "Proved non-halting by bcps_h b=9 n=3 hist=12 lru=True; certificate re-checked independently: closed: b=9 n=3 history=12 LRU, 47103 contexts, 11836+639 n-grams, 788 symbols, 297 blocks, no halting context",
+ "cert_file": "cert_bcps_h.json.gz"
+}

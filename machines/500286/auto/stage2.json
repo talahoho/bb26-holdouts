@@ -1,0 +1,77 @@
+{
+ "id": 500286,
+ "string": "1RB2RB4LB3LB0LA---_1LA3RB0LB0RA5RA2RA",
+ "version": "stage2-1",
+ "tier": "proof2t",
+ "verdict": "Proved",
+ "secs": 0.35,
+ "attempts": [
+  {
+   "result": "LIMIT",
+   "contexts": 400001,
+   "secs": 3.15,
+   "b": 9,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 106112,
+   "decider": "bcps_h",
+   "params": {
+    "b": 9,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 20.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  },
+  {
+   "result": "LIMIT",
+   "contexts": 400001,
+   "secs": 5.07,
+   "b": 13,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 270502,
+   "decider": "bcps_h",
+   "params": {
+    "b": 13,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 20.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  },
+  {
+   "result": "PROVED_NONHALT",
+   "contexts": 91723,
+   "secs": 0.781,
+   "b": 14,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 72469,
+   "check": {
+    "ok": true,
+    "msg": "closed: b=14 n=3 history=12 LRU, 91723 contexts, 37118+43624 n-grams, 72469 symbols, 40175 blocks, no halting context",
+    "checker": "bcps_h_check-2"
+   },
+   "decider": "bcps_h",
+   "params": {
+    "b": 14,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 20.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  }
+ ],
+ "text": "Proved non-halting by bcps_h b=14 n=3 hist=12 lru=True; certificate re-checked independently: closed: b=14 n=3 history=12 LRU, 91723 contexts, 37118+43624 n-grams, 72469 symbols, 40175 blocks, no halting context",
+ "cert_file": "cert_bcps_h.json.gz"
+}

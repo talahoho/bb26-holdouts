@@ -1,0 +1,97 @@
+{
+ "id": 500053,
+ "string": "1RB2RB3LB4LB5RA---_2LA4RB3LA1RA1LB2LA",
+ "version": "stage2-1",
+ "tier": "proof2t",
+ "verdict": "Proved",
+ "secs": 0.0,
+ "attempts": [
+  {
+   "result": "LIMIT",
+   "contexts": 400033,
+   "secs": 0.817,
+   "b": 9,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 3598,
+   "decider": "bcps_h",
+   "params": {
+    "b": 9,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 20.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  },
+  {
+   "result": "LIMIT",
+   "contexts": 400073,
+   "secs": 0.648,
+   "b": 13,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 6266,
+   "decider": "bcps_h",
+   "params": {
+    "b": 13,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 20.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  },
+  {
+   "result": "LIMIT",
+   "contexts": 400073,
+   "secs": 0.788,
+   "b": 14,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 6455,
+   "decider": "bcps_h",
+   "params": {
+    "b": 14,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 20.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  },
+  {
+   "result": "PROVED_NONHALT",
+   "contexts": 92444,
+   "secs": 0.187,
+   "b": 3,
+   "n": 4,
+   "hist": 1,
+   "lru": false,
+   "symbols": 113,
+   "check": {
+    "ok": true,
+    "msg": "closed: b=3 n=4 history=1, 92444 contexts, 1524+1337 n-grams, 113 symbols, 70 blocks, no halting context",
+    "checker": "bcps_h_check-2"
+   },
+   "decider": "bcps_h",
+   "params": {
+    "b": 3,
+    "n": 4,
+    "hist": 1,
+    "lru": false,
+    "secs": 30.0,
+    "max_ctx": 800000
+   },
+   "cached": true
+  }
+ ],
+ "text": "Proved non-halting by bcps_h b=3 n=4 hist=1 lru=False; certificate re-checked independently: closed: b=3 n=4 history=1, 92444 contexts, 1524+1337 n-grams, 113 symbols, 70 blocks, no halting context",
+ "cert_file": "cert_bcps_h.json.gz"
+}

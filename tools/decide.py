@@ -103,6 +103,12 @@ TIERS = {
     # D6 remainder (stage 2l): FAR at higher conflict budgets, bigger block-CPS-with-history grid, wider blockdfa grid for the open sqrt-width machines
     'far6c': [_far(5, conflicts=600_000), _far(6, shared=True, conflicts=600_000), _far(6, conflicts=600_000)],
     'bcps_h2': [_bh(b, n, h, lru, secs=30.0, max_ctx=400_000) for b in (6, 7, 8, 10, 12) for n in (2, 3) for (h, lru) in ((1, False), (2, False), (12, True))],
+    # stage 2t: untried parameter grids (tools/param_sweep.py).  bcps_h3: block sizes 9, 11, 13..16 (checker cap 16) at n = 3; bcps_h4: n = 4 at moderate b; blockdfa3: b 3, 5, 10 and moduli 4, 6, mnc 4, other history splits
+    'bcps_h3': [_bh(b, 3, h, lru, secs=20.0, max_ctx=400_000) for b in (9, 11, 13, 14, 16) for (h, lru) in ((1, False), (12, True))],
+    'bcps_h4': [_bh(b, 4, h, lru, secs=30.0, max_ctx=800_000) for b in (3, 4, 5, 6, 8) for (h, lru) in ((1, False), (12, True))],
+    'blockdfa3': [_bd(b, mnc, mod, l1, l2, max_states=60_000, max_tuples=100_000, secs=5.0) for b in (3, 5, 10) for (mnc, mod) in ((4, 4), (3, 6), (5, 2)) for (l1, l2) in ((4, 2), (1, 3), (3, 3))],
+    'bcps_h5': [_bh(b, 3, h, True, secs=20.0, max_ctx=400_000) for h in (6, 24) for b in (9, 10, 12, 14, 16)] + [_bh(15, 3, 12, True, secs=20.0, max_ctx=400_000)],   # stage 2t: other LRU depths
+    'proof2t': [_bh(9, 3, 12, True, secs=20.0, max_ctx=400_000), _bh(13, 3, 12, True, secs=20.0, max_ctx=400_000), _bh(14, 3, 12, True, secs=20.0, max_ctx=400_000), _bh(3, 4, 1, False, secs=30.0, max_ctx=800_000)],   # the rungs that decided 500270, 500480, 500286, 500053 (stage 2t)
     'blockdfa2': [_bd(b, mnc, mod, l1, l2, max_states=150_000, max_tuples=400_000, secs=40.0) for b in (12, 16, 24, 32) for (mnc, mod) in ((3, 2), (4, 2), (3, 3)) for (l1, l2) in ((3, 1), (8, 0), (6, 4))],
     # stage 2m: Ligocki's accelerated simulator + recursive rule prover (claims only; also the cheapest way to meet a late halter, which must then be confirmed with a plain simulator)
     'macro': [_lm('rec', 10), _lm('rec_exp', 10), _lm('rec_b8', 10), _lm('rec_nolim', 10)],
