@@ -1,0 +1,454 @@
+HASHLIFE HALTER SWEEP - FULL REPORT
+===================================
+List swept: 2x6_holdouts_389503.txt (389,503 machines, 2 states x 6 symbols). Run on 2 CPU cores.
+machine_id = 1-based line number in that list file (NOT the project's 5000xx numbering).
+steps      = transitions executed before the halt; the halting transition itself is not counted (same convention as the project's fast.c / acck / hl2).
+Result: 148 distinct halters. 100 from Session 1, 48 more from Session 2. Nothing was saved to the project.
+
+Session naming used in this file
+  Session 1 = the four original sweep passes (Pass 1, Pass 2, Pass 3, Sweep 2) plus their verification. Found 100 halters.
+  Session 2 = analysis of solved/unsolved machines, then an adaptive pass (Stages A, B, C, B', D) plus verification. Found 48 further halters.
+  (If you meant a different split, the per-halter table at the end shows every stage that found each machine, so it can be regrouped.)
+
+
+1. SUMMARY
+----------
+Stage            Machines run      Halters found   New (first found here)   Wall time (2 cores)
+S1 Pass 1        389,503           59              59                       1,953 s
+S1 Pass 2        5,853             22              22                       690 s
+S1 Pass 3        5,727             5               5                        1,714 s
+S1 Sweep 2       389,503           69              14                       3,121 s
+S2 Stage A       389,503           41              0                        ~14 min
+S2 Stage B       18,564            66              38                       ~13 min
+S2 Stage C       370,822           0               0                        ~13 min
+S2 Stage B'      8,687             11              7                        a few min (not timed)
+S2 Stage D       2,086             4               3                        a few min (not timed)
+Session 1 total 100 distinct; Session 2 adds 48; grand total 148.
+('Halters found' counts every halt seen in that stage, including machines already found earlier.)
+
+2. TOOLS
+--------
+Engine: the project's claude/tools/hl2.cpp (unbounded two-sided hashlife for k-symbol Turing machines, hash-consed binary tree, adaptive root level,
+copying GC, exact u128 step counts). It was read from the project, not modified there. All batch tools below embed a copy of its engine code and replace
+only main(); copies live in the session scratchpad (src/), not in the project.
+  hlb.cpp    batch driver: one process sweeps many machines; per-machine table reset; time check every 256 calls (hl2 checks every 16,384) so ms budgets are honoured.
+             usage: hlb LIST START STRIDE SECS_PER_CFG MB HL NCFG   (machines START, START+STRIDE, ...; NCFG configs tried in order; stops at first halt)
+             configs fixed in code: (level,phase) = (16,21845) (12,40000) (16,1000) (10,60001) (14,65000) (16,50000)
+  hlb2.cpp   as hlb, with 12 other configs: (8,30000) (18,12345) (20,50001) (14,8000) (12,2222) (16,33333) (10,47000) (18,55555) (13,17000) (20,3000) (9,62000) (15,26000);
+             also reports the halting state and symbol read.
+  hlx.cpp    instrumented batch tool: configs given on the command line as level:phase,...; for every run prints status, steps, log10 reach, final root level,
+             node count, GC count, calls, memo hits, time used, reach at 25% and 50% of the budget, and the halting cell. Optional run-all-configs mode.
+             usage: hlx LIST START STRIDE SECS MB HL CFGS [stop_on_halt=1]
+  cfgchk.cpp verification: runs each given machine under 6 configs (the Pass 1/2 set) and prints the step count per config ('?' = did not halt in time).
+  plain.c    independent plain tape simulator (64M-cell tape), plain2.c the same with a 4G-cell tape; used for exact cross-checks (cap given on command line).
+Parameters common to all engine runs
+  level, phase : initial root level and head start offset. Root = pair of 2^level-cell nodes; head starts at phase/65536 of the root (pos = phase << (level-16)).
+                 The root then grows on demand. These two numbers are the 'configuration'; reach and even the verdict depend strongly on them.
+  MB           : node table holds 2^MB nodes (hash table 2x that). GC (copying, memo cleared) when 75% full.
+  HL           : memo table has 2^HL entries.
+  SECS         : wall-clock budget per configuration per machine; reach reported on timeout is a valid lower bound on steps.
+Build: g++ -O3 -march=native.
+
+3. SESSION 1
+------------
+3.1 Pass 1 - full-list sweep, one configuration
+  Tool hlb. Command per process (2 in parallel, strides 0/1): hlb LIST s 2 0.01 18 17 1
+  Config (level,phase)=(16,21845), 10 ms, 2^18 nodes, 2^17 memo entries. Wall 1,953 s.
+  Result: 59 halters; 389,444 non-halters (reach histogram: median about 1e7; 5,818 reached >= 1e10; 107 >= 1e20; 104 hit the level cap, status 8).
+  Halters first found here (59):
+
+machine_id machine_code                             steps
+324972     1RB2LA---5RB5LB3LA_1LB1RA3RB4RB0LB4LB    148748413
+170685     1RB2LA---3LB5LB3LA_1LB1RA3RB4RB0LB4LB    148751133
+330698     1RB3LB4LB5RA2RA---_2LA4RB3LB1RA0RA0LB    161624859
+14922      1RB5LB3RB4LB0RB---_2LB2LA3RA0LB3LA2LB    193293849
+343675     1RB3LB0LB4RB1RA---_2LA0LA0RA5RA0RB0RB    193836604
+369518     1RB3LB0LB4RB2LA---_2LA0LA0RA5RA0RB0RB    193836604
+366235     1RB3RB5LB2RB3RB---_2LA5LA4LB0RA3LB3RB    259101817
+232119     1RB3LB0RA4LA0LA---_2LA5LB3RB4RB2RB0RA    289697367
+263431     1RB3LB1RB---5RA4LA_2LA3LA4RB0RB5RB4LB    499122124
+112377     1RB3LB0RB5LB2LB---_2LA2LA4RB2RA1LA3RA    536928924
+93068      1RB3LA3LB5LA---0RB_2LA4LA1LA2RA3RA3RB    729809198
+337397     1RB3LA3RA1LA3RB0RB_2LA4RA5RA4LB1RB---    918550265
+45745      1RB2LB---1LB1RA3LA_1LA3RB4RA0LA5LA3RB    1031467591
+199218     1RB4LA---0LA5LA0RA_2LB3LA3RA1RB5LB4RB    2192222981
+348316     1RB2LA5LA5LB---1RB_2LA4LA3LB5RA1RB2RB    2866044592
+136797     1RB3LB5LA4RB2LA2RA_2LA0LA0RA2RB---2RB    3451515962
+84280      1RB2RB1LA1RA---3RB_0LA3LA2RB4LB5RB5LA    4831848800
+383579     1RB2RB1LA4LB3LA3LB_1LA3RB5RA4RA1RA---    4959830384
+314909     1RB3RA1LA4LB1RA---_2LA0LA4RA1LB5RA1LA    4966056245
+229692     1RB3LA---1LB5LA2LA_2LB2LA1RB4RB2LB0RA    5506075291
+106954     1RB2RB4RA5LA1LB---_1LA3LA1LA2RA2LB0RB    6252435786
+249494     1RB3RA1LA4LB1RA---_2LA2RB4RA1LB5RA1LA    10066329857
+280743     1RB3RA4RB5LB5LA3LB_2LA---4RB2RA0RA3RA    17582525638
+263518     1RB4RA5RA4LA4RB2LB_2LB2LA3RB1LB1LA---    17651879561
+128328     1RB0RB5LB4RA3LA3LB_2LA---3RB3RA2LB4LA    20005426170
+8515       1RB3LA4LA---0LB2LB_2LA4LA5RA2LB2RB2RA    22548579948
+161746     1RB2LA5LA3LB2RA2RA_0LA3LA3RB4RB---0RA    30460392852
+184854     1RB2LA5LA4LB---2RA_0LA3LA3RB5RB5RB0RA    30460392853
+258109     1RB3LB5RA0LA3LA5LB_2LA4RA0RA1RA---3LA    31004298227
+41809      1RB2RB3RA4LA5RB3LA_1LA3RB---4RB3LB2RA    31138513652
+357921     1RB---3RA4LA5RB3LA_2LB2RB3LA4RB3LB2RA    31138513653
+131230     1RB3RA4RB2LA0RB---_2LA5LA3LB2RB1LA0LA    41833140592
+289596     1RB2RA4RA2RA5LA2LB_2LB2LA3LA---0LA2RB    49123734507
+71688      1RB3LA4RA0RB1RA---_2LA1RB3LB4LB5LB2RB    94441368699
+40845      1RB3LB---0RB5LB2RB_2LA3LA4RA1RB0LB1LA    193111171622
+127325     1RB3LB4RB0RA2LA2RB_2LA---4RA5RA0LA1LA    193111172105
+343925     1RB3LA4RA1RA5LB3RA_2LA4LA2LB0LB3RA---    195420999245
+253524     1RB3RA4RB5LA0LA5LB_2LA---4RA2RA1LB4RB    536616114167
+31754      1RB4LA---0LA5LA3RA_2LB3LA3RA1RB5LB4RB    744460998083
+309129     1RB2RB3LA4LA5LB4RA_2LA---2RB4RB2RA3RA    1028644678465
+190750     1RB1LA4RA4LA2LB---_2LB3RB1LA5LB0RA3LA    1884877090697
+79920      1RB3RA4RB5LB2LA1LA_2LA5RB1RB5RA---2LA    1995208043546
+95472      1RB---4LB2RB0RA4RA_2LB3LA3LB2RA5RA0LA    2080994693482
+37534      1RB2LB4LB5RA0RB3RA_2LA3LB3RA1RA---0RA    2126040787626
+335228     1RB3LB5RB---1LB2LA_2LA2RA4RB5RB3LA1LA    2501710679909
+203593     1RB3RA4LA5LB5RA4LA_2LA5LB4RA---0RA1RB    4947802325758
+25940      1RB0LB4LB2LB1RA---_2LA5LB3RA0RB3RB2RB    5050881543026
+252894     1RB3LB5RA0LA3LA2LB_2LA4RA0RA1RA---3LA    5050881543759
+230052     1RB3LB3LA5RA5RA3LA_2LA5LB4RA0RA---1RB    10170482557625
+326761     1RB1LA---0RB2RB4LA_2LA3RB4LB5RB3LB4RA    33809982565726
+294815     1RB3LB5LB---5RA2LA_2LA4LB4RB0LA2RB4LA    52776558123996
+86038      1RB3RA4LB1LA---2RB_2LA1RA3LA5LB3LB3RB    61675730414970
+92742      1RB3RB1LA5LA5RA2RA_2LA5RB4RB3RA---1LB    63771674417463
+176923     1RB3LA4LA1LA2RA3LB_2LA---5LA4RB5LA2RB    66520453482334
+230127     1RB2LA2RB4LA5RA4LA_2LA4RA3LB---0RA4LB    459595860414376
+18354      1RB1LB5LA4RA3LA4RB_2LA3RB3LB0LA1LA---    3157797395058249
+371344     1RB2LA5LB4RA5RA3LA_2LA---3RB5RB2RA0RA    53216362784360600
+353896     1RB3RB3RA4LB2RA---_2LA5RB3RB2LB0RA2RB    2864289363007636936
+313821     1RB0RB5LA4RA3LA4RB_2LA---3RB4RB2RB2LB    3026418949592976958
+
+3.2 Pass 2 - six configurations on the survivors
+  Survivor set (5,853 machines): Pass 1 reach >= 1e10, or any non-zero status (level cap), or reach < 1e5.
+  Tool hlb: hlb surv.txt s 2 0.04 20 19 6 ; configs (16,21845) (12,40000) (16,1000) (10,60001) (14,65000) (16,50000), 40 ms each, 2^20 nodes, 2^19 memo. Wall 690 s.
+  Result: 22 further halters.
+
+machine_id machine_code                             steps
+196849     1RB---0RB5LB5RB1RB_2LB3LA3RA4RA0RA4LB    11132384195
+375711     1RB1RB3LB4RA---2LB_2LA5RA3RB5RB5LB3LA    46868792741
+321566     1RB3LB4LA2RA1LB0RB_2LA5LA4LB---5RB5RA    65173839867
+384933     1RB3LB3LA4RA2LB1LB_2LA2RA3RB3RA5LB---    81470058864
+51762      1RB4LA3LA0LB5RA1RA_2LB2RB0LA4RB3LB---    97148159813
+250569     1RB3LB1LA4LB2RA---_2LA4RB1LB5RB5RA4RA    97764090747
+163905     1RB3RB3LB5LA0RA0RB_2LA1LA4RB1LB---3RA    125524250041
+181546     1RB1LB4RA2RB0RA3LA_2LA3RA2LB5LB4LB---    159017695286
+110031     1RB3LA4LA0RB5LA4LA_2LA3LB1LA1RA1LA---    274894717859
+304796     1RB3LA4LB5LA5LB3RA_2LA0RA4RB2LB4RA---    571919825207
+5093       1RB4RA4RB5LA2RB---_2LB3RB4LA1LB1LA4LA    635466590499
+180915     1RB5RA5RB---5LA2RB_2LB3LA5LA4RB1LB1LA    1112066532731
+312819     1RB3LB1LA4RA1LA1LB_2LA5RB0RA---5LB5RA    1319814952952
+352722     1RB0RB1RA3LB5RA3RB_2LA4RA3RB2LB3RA---    2541865829047
+131187     1RB0RB1RA3LB5RA0LA_2LA4RA3RB2LB3RA---    2541865829051
+339098     1RB3LA---1LB3RB4LB_2LA5RA3LA4LB1RA3RA    3177392072757
+700        1RB1LA3RA4RA5RA2LA_0LA2RB1LB4RB0LB---    3812805936080
+241866     1RB2RA2RB4LA5RA4LB_2LA3RB1LB---1LA4RA    17592186045081
+243059     1RB1RB4LA2RB5RA2LA_2LA4RB3LB2RB3LA---    1125899910011289
+62517      1RB3LA5LA1RA5LB3RA_2LA4LA0LA0LB3RA---    19562510881391587
+52705      1RB3LA5LA1RA5LB3RA_2LA4LA1LA0LB3RA---    39969446692914176
+286360     1RB3LA5LA1RA2LB3LA_2LA4LA3RB2LB1RB---    16429131440647571515
+
+  Verification of the 81 halters known at this point (Pass 1 + 2):
+    - cfgchk, 6 configs x 3 s: no step-count mismatch in any configuration that halted; 78 machines confirmed by >=2 configs, 3 by one.
+    - The 3 single-confirmed machines were rerun for 20 s (2^24 nodes): two gained a second matching configuration; the third, 1RB1RB4LA2RB5RA2LA_2LA4RB3LB2RB3LA---,
+      kept one confirming configuration (1,125,899,910,011,289 steps, about 2^50) in that run; no mismatch, but it has the weakest hashlife confirmation of the Session 1 set.
+    - plain.c/plain2.c: all 27 halters under 3e10 steps matched exactly (8 needed the 4G-cell tape; the 64M-cell tape had run out).
+
+3.3 Pass 3 - ten new configurations on the survivors, level-cap machines excluded
+  Set: 5,727 machines (survivors minus the 104 level-cap machines minus the 22 Pass 2 halters). Tool hlb2: hlb2 surv2.txt s 2 0.06 21 20 10,
+  configs (8,30000) (18,12345) (20,50001) (14,8000) (12,2222) (16,33333) (10,47000) (18,55555) (13,17000) (20,3000), 60 ms each, 2^21 nodes, 2^20 memo. Wall 1,714 s.
+  Result: 5 further halters.
+
+machine_id machine_code                             steps
+334272     1RB2LA0LB1LB5RA---_2LA0LB3RA4RA4LA1RA    206234078173
+52036      1RB2RA3LA1LB1LA3LB_2LA3RB5LB4RA3RA---    1320530270118
+288503     1RB3LA---1LB3RB4LB_2LA5RA5LA4LB1RA3RA    12724825961432
+288057     1RB4RA4RA3RB1LA---_2LB3LA5LB4RB0RB4LA    35184506366468
+74011      1RB3RB5RB4RB0LB---_2LA2RB1LB4RA2LB3LA    8764004874862989770
+
+  Verification: cfgchk (6 configs x 6 s, 2^24 nodes); every halting configuration matched; each new halter had >=2 independent configurations (counting the discovery run, which used a different config from the checker for one machine).
+
+3.4 Sweep 2 - full list again, two different configurations
+  Tool hlb2: hlb2 LIST s 2 0.008 18 17 2 ; configs (8,30000) then (18,12345), 8 ms each, 2^18 nodes, 2^17 memo. Wall 3,121 s (about 16 ms per machine).
+  Result: 69 halters of which 55 were already known, 14 new. It missed 31 of the 86 then known.
+  Verification: cfgchk (6 configs x 3 s): zero mismatches, every new halter confirmed by >=3 configurations; 7 shortest also matched plain2 exactly.
+  Halters first found here (14):
+
+machine_id machine_code                             steps
+359260     1RB2RB4RB1LA---0LB_2LA5RB3RB2LA5RA0RA    168560572
+264717     1RB2LA3LB4RB3LB---_0LA5LA3RB1LB1RA3RA    493150055
+134907     1RB3LA0LA4LB0RB2RB_2LA---5LA4RA1RA2RA    1087199726
+128540     1RB3RA4LB3RB5LA4RA_2LA---3LA4RA0RB2RB    4244439553
+341131     1RB0RA4LA3LA5RB2LA_2LB2LA3RB2RA5RA---    4259255598
+198587     1RB2LA0RB1LB5LB---_1LA3RA1RA4LB3LB2LB    12879206668
+179307     1RB2RB5RA2LB2RA2LA_2LA---3RB4LA2RB5LB    16106133313
+101396     1RB2LA0RB1LB0LA---_1LA3RA1RA4LA5LA3LA    109722741414
+279523     1RB5RA5LA---4RB4RA_2LB3LA4LB2RB1LA1LA    130352098480
+179771     1RB1RA3LB5RA4RA---_2LA4LB2RA1LA0LB3RB    159017695285
+228871     1RB2LA1RA2LB---2RA_0LA4LA3RB5LA0RA2RB    412367209029
+219522     1RB1RA4RA0LB5LA5RB_2LB2LA3RB1LA---2LB    2198975962262
+55203      1RB2LA5RB4LA3RA2LB_0LA---3RA5RA5RB2LA    3848291175741
+209952     1RB3LA4LB1RA1RA0LB_2LA2LB0LA3RA5RA---    10995116317745
+
+  Session 1 output: 100 halters (59 + 22 + 5 + 14).
+
+4. SESSION 2
+------------
+4.1 Analysis of the 100 solved machines (profile runs)
+  Tool hlx, 100 halters x 13 configs (the 12 hlb2 configs plus (16,21845)), 1.5 s each, 2^22 nodes, 2^21 memo, all configs run (no stop at halt).
+  Findings
+    - Findability: 56 of the 100 halt under all 13 configs; others under as few as 1 to 6. Single-config coverage 62 to 85 of 100.
+    - Time: successful runs have median 11 ms, p90 70 ms, p99 0.59 s. Best-config time to halt: median 12 ms, max 0.4 s.
+      Union of the 13 configs covers 40/100 at a 10 ms cap, 89/100 at 30 ms, 98/100 at 100 ms, 99/100 at 400 ms.
+    - Greedy portfolio at a 100 ms cap: (16,33333) 79, + (18,12345) 9, + (15,26000) 5, + (16,21845) 3, + (12,2222) 1, + (10,47000) 1 = 98.
+    - Root level at halt: min 8, median 20, max 58. Memo hit ratio median 0.61. Nodes at halt: median 43k, max 2.2M. GC never triggered on a successful run.
+    - Halting cell (state,symbol): A5 24, B5 20, B1 12, A2 10, B4 10, A4 8, A3 6, B3 6, A1 3, B2 1 (best configs). Directions 552 R / 548 L.
+    - Step counts: 54 of 100 odd; 6 within 1e-3 of a power of two, 2 within 3e-9 (near 2^44 and 2^50).
+4.2 How hashlife fared on failures (known halters used as ground truth)
+    - Failed runs: 346 of 1,300 (all timeouts). 345 of the 346 triggered the node-table GC (thrash): node table full of unique nodes, root level stuck near 15
+      (median), reach flat (median gain 0.00 orders between 25% and 50% of the budget). Failure rate by halt decade: 5% at 1e8, 12% at 1e9, 32% to 46% at 1e10 to 1e13.
+    - Interpretation: failures are bad alignments of the head start against the tree (thrash), not slowness: the same machine halts in milliseconds under another start.
+    - Sweep data: halters sit mostly where Pass 1 reach was already >= 1e10 (about 0.4% of machines in the 1e10 reach bin were later found to halt, versus 0.02% in the 1e9 bin and about 0.003% below that);
+      the 107 machines with reach >= 1e20 (exponential tape growth) contained no halter; 41 of the 100 halters had Pass 1 reach recorded, median 1e10.1, minimum 1e6.4.
+    - Calibration at a 4 ms probe (100 halters x 13 configs, 4,000 random non-halters x 3 configs; 0 of 12,000 random probes halted): features of machines that would
+      later halt versus random machines (medians): reach 8.67 vs 7.17, memo hit ratio 0.66 vs 0.54, calls per node 3.0 vs 2.3; root level p90 36 vs 18.
+      Rule lift (recall on later-halters / fraction of random passing): reach>=8.5 51%/4.9%; level>=24 24%/0.1%; (reach>=8 and hit>=0.6) 47%/5.1%.
+4.3 Adaptive pass (all with tool hlx)
+  Stage A - probe of everything: hlx LIST s 2 0.004 18 17 16:33333 1. One config, 4 ms, 2^18 nodes. About 14 min.
+    Result: 41 halters (all already known), 76 level-cap machines (reach >= 1e19.5 or non-zero status) dropped.
+    Tiering from the probe features:
+      cap : reach >= 1e19.5 or status != 0                          76 machines  (dropped)
+      T1  : reach >= 1e8.5, or root level >= 24, or (reach >= 1e8 and memo hit ratio >= 0.6)      18,564 machines
+      T2  : everything else                                         370,822 machines
+    Of the 59 known halters not caught at 4 ms: 35 fell in T1 (4.8% of the list), 24 in T2.
+  Stage B - promising machines, two diverse configs, longer budget: hlx T1.txt s 2 0.04 20 19 8:30000,18:12345 1. 40 ms per config, 2^20 nodes. About 13 min.
+    Result: 66 halters, 38 new, 28 already known.
+
+machine_id machine_code                             steps
+73727      1RB3LB3LB---2LB0RB_2LA5RB4RB0RA5LA2LA    986519076
+46772      1RB2LA0RB4RB1RA1LB_1LA3LB1RA5RA0RA---    998984117
+131296     1RB2LA0LB5LA1RA3RA_2LA3LB3RA4RB0LA---    1610620522
+106386     1RB3LA3LA0RB2LB3LA_2LA5LB4RA2RA4LB---    1703042834
+335665     1RB0RA3LB2RB5RA---_2LA1LB1RA4LA0LA1LA    6614292171
+32530      1RB4LA4LA1LA0RB0LB_2LB3RA4RA3LA5RA---    12884871413
+119475     1RB0LB5RA2LB---2LA_2LA4LB3RB0RB3RA5LB    13743897270
+31966      1RB2LB4LB3LB3RA---_1LA1RB3LB4LB5RB2RA    17188328721
+4446       1RB2RB2LA4RA2LB1LB_0LA3RB1LA4LA5RB---    29131940557
+243128     1RB3RB---1LB5RA1LB_2LA4RA0LB3LA1LA5RA    60133234163
+26003      1RB3RB---1LB5RA3RB_2LA4RA0LB3LA1LA5RA    64428464657
+310742     1RB3RB---1LB5RA1RB_2LA4RA0LB3LA1LA5RA    68723695151
+373884     1RB3RB---1LB5RA0RB_2LA4RA0LB3LA1LA5RA    73018925645
+374235     1RB0RB2RB4RA3LA5LA_2LB3RB4LA5RB---4RA    137438988332
+374146     1RB2RB2RB4RA3LA5LA_2LB3RB4LA5RB---4RA    137438988332
+299290     1RB1RB2RB4RA3LA5LA_2LB3RB4LA5RB---4RA    137438988332
+285896     1RB2RA2RB4RA3LA5LA_2LB3RB4LA5RB---4RA    137438988334
+100923     1RB3LB1LB2RA4LB---_2LA1RB3LB4LB5RB2RA    549772624014
+222910     1RB3RA4LB1LB5LB---_2LA1LB2RA4RB3LB4RA    550294816042
+68033      1RB0RB4LA1RA2RA---_2LA5LB3RB2RB1LB4RB    824692381776
+189431     1RB3RA1LA2LB1LB4LB_2LA4RB0RA5LB4RA---    1319814953010
+235176     1RB3RA4LB5RB---1LA_2LA5RB2RA3LB5LA1LB    3121553706123
+328671     1RB2RB1LA4LA5RA3RA_0LA3LA4RB4RB2LB---    6597069773375
+377460     1RB2RB1LA4LA5RA3RA_0LA3LA4RB4RB3LB---    6597069773375
+111762     1RB3RA4LB1LA2LA5RA_2LA1RB3RA5LB---1LA    10021305571843
+114926     1RB1LA3RA4LA2RA---_0LA2RB1LB5RB5LB1LB    17592186177211
+140167     1RB0RB4LA3LA2RA3RA_2LB2RB3RB4LA5RB---    17592186572372
+380885     1RB1RB4LA3LA2RA3RA_2LB2RB3RB4LA5RB---    17592186572372
+38699      1RB3RB4LB3LB3RA---_2LA3LB2RB4LB5RB1RA    17592186572374
+256671     1RB1RB3LB1RA---5LB_2LA3LB2RB4RB5LB1RA    17592186572374
+148754     1RB3LA4RB5LB5LA1RA_2LA---5LB2RA4LA2RB    17593260315542
+117400     1RB3RA2LB---0LB2LB_2LA5RB4RB4RA1LB1LA    17600788828076
+256248     1RB2LA1RB4RA5RA3LA_0LA3RB1LB1LB1RB---    26388379830930
+118190     1RB0RA3LB4LA3RA5LA_2LA---3LA2RA5LA4RB    40220922717795
+64640      1RB2LA1RB4RA5RA3LA_0LA3RB3RB2LB2RA---    105554728479428
+273960     1RB3RA2LA4LA1RA---_2LA4LB3RA5RA0LB1RA    140737689716375
+1002       1RB3RA2LA4LA1RA---_2LA4LB4LA5RA0LB1RA    281475110962842
+1102       1RB3RA2LA4RA1LA0LA_2LA5LB3RA---5RB1RB    281475379431104
+
+  Stage C - second probe for the rest: hlx T2.txt s 2 0.004 18 17 8:30000 1. 4 ms, 370,822 machines. About 13 min. Result: 0 halters.
+    Its features were re-tiered with the same rule: 8,687 machines promising (T1b).
+  Stage B' - T1b, two other configs: hlx T1b.txt s 2 0.04 20 19 18:12345,16:33333 1. 40 ms per config. Result: 11 halters, 7 new.
+
+machine_id machine_code                             steps
+109122     1RB2LB3RB4LB0RA---_1LA0RA5RA4LA1LB0RA    1984907063
+232903     1RB2LB3RB4LB2LA---_1LA0RA5RA4LA1LB0RA    1984907063
+177713     1RB3LA1LB2LB2RA---_2LA5LB4LA0RB4RB1RB    1996257593
+138447     1RB3RA4LA4LA5LB1LB_2LA---2RA4LB0RB4RA    285959912431
+366489     1RB2LA4RB2LA3LA4LA_0LA---3RA5RB3LB2RB    329149622621
+218267     1RB2RB3LA4RB2LA4LA_0LA---5RB2RA2LB3RB    332347025929
+97047      1RB1LA3RA4LA2RA---_0LA2RB1LB5RB2LB4RB    17592186177211
+
+  Stage D - steep-growth machines, bigger tables and longer budget. Selection: reach gained >= 1 order of magnitude between 50% and 100% of the 40 ms budget
+    in Stage B (704 machines) or B' (1,382 machines); 2,086 in total. hlx Dlist.txt s 2 0.25 22 21 16:21845,9:62000 1. 250 ms per config, 2^22 nodes, 2^21 memo.
+    Result: 4 halters, 3 new; 36 machines remained at reach >= 1e19.5 (probable exponential expanders); no run was thrashing in this stage.
+
+machine_id machine_code                             steps
+51547      1RB3RB5RB1LB0LB---_2LA2RB1LB4RA2LB3LA    6860483432361060392
+243811     1RB2RA3LA4LA2RB4RB_2LB1LA0LB1RA5RA---    18338657682652763644
+246467     1RB0LB4RB3LA5LA---_2LA4LB3RA1RB1RB2RB    251204284650442024488
+
+  Verification of the 48 new halters: hlx 13 configs x 1.0 s (2^22 nodes), every config run. Zero step-count mismatches; every machine confirmed by >=2 configurations
+  (2: 1 machine, 3: 7, 4: 10, 5: 3, 6: 8, 7: 3, 8: 8, 9: 1, 10: 1, 13: 6). plain2.c matched all 11 new halters below 2.5e10 steps exactly.
+  Session 2 output: 48 new halters (38 + 7 + 3). Union with Session 1: 148.
+  The adaptive pass alone recovered 69 of the 100 Session 1 halters.
+  Observation: 19 of the 48 new halters have step counts within 0.1% of a power of two (2^44: 8, 2^37: 4, 2^39: 2, 2^48: 2, 2^34, 2^36, 2^47: 1 each); likely a few machine families.
+  Largest: 1RB0LB4RB3LA5LA---_2LA4LB3RA1RB1RB2RB at 251,204,284,650,442,024,488 steps (about 2.5e20).
+
+5. CAVEATS
+----------
+  - The halt step counts come from hashlife; machines above about 3e10 steps have no independent engine, only agreement between hashlife configurations.
+  - Not exhaustive: each single pass missed many known halters (Sweep 2 missed 31 of 86, the adaptive run missed 31 of 100); more halters probably remain in the 2,000 unsolved
+    steep-growth machines or in the plateaued promising machines (about 17,700 in Stage B) that received only two configs at 40 ms.
+  - Stage timings for B' and D were not measured separately.
+  - This list was not compared against the project's known-halter records, so which of the 148 are new to the project is not established.
+
+6. ALL 148 HALTERS, WITH EVERY STAGE THAT FOUND EACH
+----------------------------------------------------
+
+machine_id machine_code                             steps                  found_by (first listed = first found)
+324972     1RB2LA---5RB5LB3LA_1LB1RA3RB4RB0LB4LB    148748413              S1 Pass 1
+170685     1RB2LA---3LB5LB3LA_1LB1RA3RB4RB0LB4LB    148751133              S1 Pass 1, S1 Sweep 2
+330698     1RB3LB4LB5RA2RA---_2LA4RB3LB1RA0RA0LB    161624859              S1 Pass 1, S1 Sweep 2
+359260     1RB2RB4RB1LA---0LB_2LA5RB3RB2LA5RA0RA    168560572              S1 Sweep 2
+14922      1RB5LB3RB4LB0RB---_2LB2LA3RA0LB3LA2LB    193293849              S1 Pass 1
+343675     1RB3LB0LB4RB1RA---_2LA0LA0RA5RA0RB0RB    193836604              S1 Pass 1, S1 Sweep 2, S2 Stage B'
+369518     1RB3LB0LB4RB2LA---_2LA0LA0RA5RA0RB0RB    193836604              S1 Pass 1, S1 Sweep 2, S2 Stage B'
+366235     1RB3RB5LB2RB3RB---_2LA5LA4LB0RA3LB3RB    259101817              S1 Pass 1
+232119     1RB3LB0RA4LA0LA---_2LA5LB3RB4RB2RB0RA    289697367              S1 Pass 1
+264717     1RB2LA3LB4RB3LB---_0LA5LA3RB1LB1RA3RA    493150055              S1 Sweep 2, S2 Stage B'
+263431     1RB3LB1RB---5RA4LA_2LA3LA4RB0RB5RB4LB    499122124              S1 Pass 1, S1 Sweep 2, S2 Stage A
+112377     1RB3LB0RB5LB2LB---_2LA2LA4RB2RA1LA3RA    536928924              S1 Pass 1
+93068      1RB3LA3LB5LA---0RB_2LA4LA1LA2RA3RA3RB    729809198              S1 Pass 1, S1 Sweep 2, S2 Stage A
+337397     1RB3LA3RA1LA3RB0RB_2LA4RA5RA4LB1RB---    918550265              S1 Pass 1, S1 Sweep 2, S2 Stage A
+73727      1RB3LB3LB---2LB0RB_2LA5RB4RB0RA5LA2LA    986519076              S2 Stage B
+46772      1RB2LA0RB4RB1RA1LB_1LA3LB1RA5RA0RA---    998984117              S2 Stage B
+45745      1RB2LB---1LB1RA3LA_1LA3RB4RA0LA5LA3RB    1031467591             S1 Pass 1
+134907     1RB3LA0LA4LB0RB2RB_2LA---5LA4RA1RA2RA    1087199726             S1 Sweep 2
+131296     1RB2LA0LB5LA1RA3RA_2LA3LB3RA4RB0LA---    1610620522             S2 Stage B
+106386     1RB3LA3LA0RB2LB3LA_2LA5LB4RA2RA4LB---    1703042834             S2 Stage B
+109122     1RB2LB3RB4LB0RA---_1LA0RA5RA4LA1LB0RA    1984907063             S2 Stage B'
+232903     1RB2LB3RB4LB2LA---_1LA0RA5RA4LA1LB0RA    1984907063             S2 Stage B'
+177713     1RB3LA1LB2LB2RA---_2LA5LB4LA0RB4RB1RB    1996257593             S2 Stage B'
+199218     1RB4LA---0LA5LA0RA_2LB3LA3RA1RB5LB4RB    2192222981             S1 Pass 1, S1 Sweep 2, S2 Stage A
+348316     1RB2LA5LA5LB---1RB_2LA4LA3LB5RA1RB2RB    2866044592             S1 Pass 1, S1 Sweep 2, S2 Stage A
+136797     1RB3LB5LA4RB2LA2RA_2LA0LA0RA2RB---2RB    3451515962             S1 Pass 1, S1 Sweep 2, S2 Stage A
+128540     1RB3RA4LB3RB5LA4RA_2LA---3LA4RA0RB2RB    4244439553             S1 Sweep 2
+341131     1RB0RA4LA3LA5RB2LA_2LB2LA3RB2RA5RA---    4259255598             S1 Sweep 2
+84280      1RB2RB1LA1RA---3RB_0LA3LA2RB4LB5RB5LA    4831848800             S1 Pass 1, S1 Sweep 2, S2 Stage A
+383579     1RB2RB1LA4LB3LA3LB_1LA3RB5RA4RA1RA---    4959830384             S1 Pass 1, S1 Sweep 2, S2 Stage A
+314909     1RB3RA1LA4LB1RA---_2LA0LA4RA1LB5RA1LA    4966056245             S1 Pass 1, S1 Sweep 2, S2 Stage A
+229692     1RB3LA---1LB5LA2LA_2LB2LA1RB4RB2LB0RA    5506075291             S1 Pass 1, S1 Sweep 2, S2 Stage A
+106954     1RB2RB4RA5LA1LB---_1LA3LA1LA2RA2LB0RB    6252435786             S1 Pass 1, S1 Sweep 2, S2 Stage A
+335665     1RB0RA3LB2RB5RA---_2LA1LB1RA4LA0LA1LA    6614292171             S2 Stage B
+249494     1RB3RA1LA4LB1RA---_2LA2RB4RA1LB5RA1LA    10066329857            S1 Pass 1, S1 Sweep 2, S2 Stage A
+196849     1RB---0RB5LB5RB1RB_2LB3LA3RA4RA0RA4LB    11132384195            S1 Pass 2
+198587     1RB2LA0RB1LB5LB---_1LA3RA1RA4LB3LB2LB    12879206668            S1 Sweep 2
+32530      1RB4LA4LA1LA0RB0LB_2LB3RA4RA3LA5RA---    12884871413            S2 Stage B
+119475     1RB0LB5RA2LB---2LA_2LA4LB3RB0RB3RA5LB    13743897270            S2 Stage B
+179307     1RB2RB5RA2LB2RA2LA_2LA---3RB4LA2RB5LB    16106133313            S1 Sweep 2, S2 Stage B
+31966      1RB2LB4LB3LB3RA---_1LA1RB3LB4LB5RB2RA    17188328721            S2 Stage B
+280743     1RB3RA4RB5LB5LA3LB_2LA---4RB2RA0RA3RA    17582525638            S1 Pass 1, S1 Sweep 2, S2 Stage A
+263518     1RB4RA5RA4LA4RB2LB_2LB2LA3RB1LB1LA---    17651879561            S1 Pass 1, S1 Sweep 2, S2 Stage B
+128328     1RB0RB5LB4RA3LA3LB_2LA---3RB3RA2LB4LA    20005426170            S1 Pass 1, S1 Sweep 2, S2 Stage B
+8515       1RB3LA4LA---0LB2LB_2LA4LA5RA2LB2RB2RA    22548579948            S1 Pass 1, S1 Sweep 2, S2 Stage A
+4446       1RB2RB2LA4RA2LB1LB_0LA3RB1LA4LA5RB---    29131940557            S2 Stage B
+161746     1RB2LA5LA3LB2RA2RA_0LA3LA3RB4RB---0RA    30460392852            S1 Pass 1, S1 Sweep 2, S2 Stage A
+184854     1RB2LA5LA4LB---2RA_0LA3LA3RB5RB5RB0RA    30460392853            S1 Pass 1, S1 Sweep 2, S2 Stage A
+258109     1RB3LB5RA0LA3LA5LB_2LA4RA0RA1RA---3LA    31004298227            S1 Pass 1, S1 Sweep 2, S2 Stage A
+41809      1RB2RB3RA4LA5RB3LA_1LA3RB---4RB3LB2RA    31138513652            S1 Pass 1, S1 Sweep 2, S2 Stage A
+357921     1RB---3RA4LA5RB3LA_2LB2RB3LA4RB3LB2RA    31138513653            S1 Pass 1, S1 Sweep 2, S2 Stage A
+131230     1RB3RA4RB2LA0RB---_2LA5LA3LB2RB1LA0LA    41833140592            S1 Pass 1, S1 Sweep 2, S2 Stage A
+375711     1RB1RB3LB4RA---2LB_2LA5RA3RB5RB5LB3LA    46868792741            S1 Pass 2, S2 Stage B
+289596     1RB2RA4RA2RA5LA2LB_2LB2LA3LA---0LA2RB    49123734507            S1 Pass 1, S1 Sweep 2, S2 Stage A
+243128     1RB3RB---1LB5RA1LB_2LA4RA0LB3LA1LA5RA    60133234163            S2 Stage B
+26003      1RB3RB---1LB5RA3RB_2LA4RA0LB3LA1LA5RA    64428464657            S2 Stage B
+321566     1RB3LB4LA2RA1LB0RB_2LA5LA4LB---5RB5RA    65173839867            S1 Pass 2, S1 Sweep 2, S2 Stage B
+310742     1RB3RB---1LB5RA1RB_2LA4RA0LB3LA1LA5RA    68723695151            S2 Stage B
+373884     1RB3RB---1LB5RA0RB_2LA4RA0LB3LA1LA5RA    73018925645            S2 Stage B
+384933     1RB3LB3LA4RA2LB1LB_2LA2RA3RB3RA5LB---    81470058864            S1 Pass 2, S1 Sweep 2, S2 Stage B
+71688      1RB3LA4RA0RB1RA---_2LA1RB3LB4LB5LB2RB    94441368699            S1 Pass 1, S1 Sweep 2, S2 Stage B
+51762      1RB4LA3LA0LB5RA1RA_2LB2RB0LA4RB3LB---    97148159813            S1 Pass 2, S2 Stage B
+250569     1RB3LB1LA4LB2RA---_2LA4RB1LB5RB5RA4RA    97764090747            S1 Pass 2, S2 Stage B
+101396     1RB2LA0RB1LB0LA---_1LA3RA1RA4LA5LA3LA    109722741414           S1 Sweep 2, S2 Stage B
+163905     1RB3RB3LB5LA0RA0RB_2LA1LA4RB1LB---3RA    125524250041           S1 Pass 2, S2 Stage B
+279523     1RB5RA5LA---4RB4RA_2LB3LA4LB2RB1LA1LA    130352098480           S1 Sweep 2
+374235     1RB0RB2RB4RA3LA5LA_2LB3RB4LA5RB---4RA    137438988332           S2 Stage B
+374146     1RB2RB2RB4RA3LA5LA_2LB3RB4LA5RB---4RA    137438988332           S2 Stage B
+299290     1RB1RB2RB4RA3LA5LA_2LB3RB4LA5RB---4RA    137438988332           S2 Stage B
+285896     1RB2RA2RB4RA3LA5LA_2LB3RB4LA5RB---4RA    137438988334           S2 Stage B
+179771     1RB1RA3LB5RA4RA---_2LA4LB2RA1LA0LB3RB    159017695285           S1 Sweep 2
+181546     1RB1LB4RA2RB0RA3LA_2LA3RA2LB5LB4LB---    159017695286           S1 Pass 2
+40845      1RB3LB---0RB5LB2RB_2LA3LA4RA1RB0LB1LA    193111171622           S1 Pass 1, S1 Sweep 2, S2 Stage A
+127325     1RB3LB4RB0RA2LA2RB_2LA---4RA5RA0LA1LA    193111172105           S1 Pass 1, S1 Sweep 2, S2 Stage A
+343925     1RB3LA4RA1RA5LB3RA_2LA4LA2LB0LB3RA---    195420999245           S1 Pass 1, S1 Sweep 2, S2 Stage A
+334272     1RB2LA0LB1LB5RA---_2LA0LB3RA4RA4LA1RA    206234078173           S1 Pass 3, S2 Stage B
+110031     1RB3LA4LA0RB5LA4LA_2LA3LB1LA1RA1LA---    274894717859           S1 Pass 2, S2 Stage B
+138447     1RB3RA4LA4LA5LB1LB_2LA---2RA4LB0RB4RA    285959912431           S2 Stage B'
+366489     1RB2LA4RB2LA3LA4LA_0LA---3RA5RB3LB2RB    329149622621           S2 Stage B'
+218267     1RB2RB3LA4RB2LA4LA_0LA---5RB2RA2LB3RB    332347025929           S2 Stage B'
+228871     1RB2LA1RA2LB---2RA_0LA4LA3RB5LA0RA2RB    412367209029           S1 Sweep 2, S2 Stage B'
+253524     1RB3RA4RB5LA0LA5LB_2LA---4RA2RA1LB4RB    536616114167           S1 Pass 1, S2 Stage B
+100923     1RB3LB1LB2RA4LB---_2LA1RB3LB4LB5RB2RA    549772624014           S2 Stage B
+222910     1RB3RA4LB1LB5LB---_2LA1LB2RA4RB3LB4RA    550294816042           S2 Stage B
+304796     1RB3LA4LB5LA5LB3RA_2LA0RA4RB2LB4RA---    571919825207           S1 Pass 2, S1 Sweep 2, S2 Stage B
+5093       1RB4RA4RB5LA2RB---_2LB3RB4LA1LB1LA4LA    635466590499           S1 Pass 2, S2 Stage B
+31754      1RB4LA---0LA5LA3RA_2LB3LA3RA1RB5LB4RB    744460998083           S1 Pass 1, S1 Sweep 2, S2 Stage A
+68033      1RB0RB4LA1RA2RA---_2LA5LB3RB2RB1LB4RB    824692381776           S2 Stage B
+309129     1RB2RB3LA4LA5LB4RA_2LA---2RB4RB2RA3RA    1028644678465          S1 Pass 1, S1 Sweep 2, S2 Stage A
+180915     1RB5RA5RB---5LA2RB_2LB3LA5LA4RB1LB1LA    1112066532731          S1 Pass 2, S2 Stage B
+312819     1RB3LB1LA4RA1LA1LB_2LA5RB0RA---5LB5RA    1319814952952          S1 Pass 2, S2 Stage B
+189431     1RB3RA1LA2LB1LB4LB_2LA4RB0RA5LB4RA---    1319814953010          S2 Stage B
+52036      1RB2RA3LA1LB1LA3LB_2LA3RB5LB4RA3RA---    1320530270118          S1 Pass 3, S2 Stage B
+190750     1RB1LA4RA4LA2LB---_2LB3RB1LA5LB0RA3LA    1884877090697          S1 Pass 1, S1 Sweep 2, S2 Stage B
+79920      1RB3RA4RB5LB2LA1LA_2LA5RB1RB5RA---2LA    1995208043546          S1 Pass 1, S1 Sweep 2, S2 Stage A
+95472      1RB---4LB2RB0RA4RA_2LB3LA3LB2RA5RA0LA    2080994693482          S1 Pass 1, S1 Sweep 2, S2 Stage A
+37534      1RB2LB4LB5RA0RB3RA_2LA3LB3RA1RA---0RA    2126040787626          S1 Pass 1, S1 Sweep 2, S2 Stage A
+219522     1RB1RA4RA0LB5LA5RB_2LB2LA3RB1LA---2LB    2198975962262          S1 Sweep 2, S2 Stage B
+335228     1RB3LB5RB---1LB2LA_2LA2RA4RB5RB3LA1LA    2501710679909          S1 Pass 1, S1 Sweep 2, S2 Stage A
+352722     1RB0RB1RA3LB5RA3RB_2LA4RA3RB2LB3RA---    2541865829047          S1 Pass 2
+131187     1RB0RB1RA3LB5RA0LA_2LA4RA3RB2LB3RA---    2541865829051          S1 Pass 2
+235176     1RB3RA4LB5RB---1LA_2LA5RB2RA3LB5LA1LB    3121553706123          S2 Stage B
+339098     1RB3LA---1LB3RB4LB_2LA5RA3LA4LB1RA3RA    3177392072757          S1 Pass 2
+700        1RB1LA3RA4RA5RA2LA_0LA2RB1LB4RB0LB---    3812805936080          S1 Pass 2
+55203      1RB2LA5RB4LA3RA2LB_0LA---3RA5RA5RB2LA    3848291175741          S1 Sweep 2, S2 Stage B
+203593     1RB3RA4LA5LB5RA4LA_2LA5LB4RA---0RA1RB    4947802325758          S1 Pass 1, S1 Sweep 2, S2 Stage A
+25940      1RB0LB4LB2LB1RA---_2LA5LB3RA0RB3RB2RB    5050881543026          S1 Pass 1, S1 Sweep 2, S2 Stage A
+252894     1RB3LB5RA0LA3LA2LB_2LA4RA0RA1RA---3LA    5050881543759          S1 Pass 1, S1 Sweep 2, S2 Stage A
+328671     1RB2RB1LA4LA5RA3RA_0LA3LA4RB4RB2LB---    6597069773375          S2 Stage B
+377460     1RB2RB1LA4LA5RA3RA_0LA3LA4RB4RB3LB---    6597069773375          S2 Stage B
+111762     1RB3RA4LB1LA2LA5RA_2LA1RB3RA5LB---1LA    10021305571843         S2 Stage B
+230052     1RB3LB3LA5RA5RA3LA_2LA5LB4RA0RA---1RB    10170482557625         S1 Pass 1, S1 Sweep 2, S2 Stage B
+209952     1RB3LA4LB1RA1RA0LB_2LA2LB0LA3RA5RA---    10995116317745         S1 Sweep 2
+288503     1RB3LA---1LB3RB4LB_2LA5RA5LA4LB1RA3RA    12724825961432         S1 Pass 3
+241866     1RB2RA2RB4LA5RA4LB_2LA3RB1LB---1LA4RA    17592186045081         S1 Pass 2
+114926     1RB1LA3RA4LA2RA---_0LA2RB1LB5RB5LB1LB    17592186177211         S2 Stage B
+97047      1RB1LA3RA4LA2RA---_0LA2RB1LB5RB2LB4RB    17592186177211         S2 Stage B'
+140167     1RB0RB4LA3LA2RA3RA_2LB2RB3RB4LA5RB---    17592186572372         S2 Stage B
+380885     1RB1RB4LA3LA2RA3RA_2LB2RB3RB4LA5RB---    17592186572372         S2 Stage B
+38699      1RB3RB4LB3LB3RA---_2LA3LB2RB4LB5RB1RA    17592186572374         S2 Stage B
+256671     1RB1RB3LB1RA---5LB_2LA3LB2RB4RB5LB1RA    17592186572374         S2 Stage B
+148754     1RB3LA4RB5LB5LA1RA_2LA---5LB2RA4LA2RB    17593260315542         S2 Stage B
+117400     1RB3RA2LB---0LB2LB_2LA5RB4RB4RA1LB1LA    17600788828076         S2 Stage B
+256248     1RB2LA1RB4RA5RA3LA_0LA3RB1LB1LB1RB---    26388379830930         S2 Stage B
+326761     1RB1LA---0RB2RB4LA_2LA3RB4LB5RB3LB4RA    33809982565726         S1 Pass 1, S1 Sweep 2, S2 Stage A
+288057     1RB4RA4RA3RB1LA---_2LB3LA5LB4RB0RB4LA    35184506366468         S1 Pass 3
+118190     1RB0RA3LB4LA3RA5LA_2LA---3LA2RA5LA4RB    40220922717795         S2 Stage B
+294815     1RB3LB5LB---5RA2LA_2LA4LB4RB0LA2RB4LA    52776558123996         S1 Pass 1, S1 Sweep 2, S2 Stage A
+86038      1RB3RA4LB1LA---2RB_2LA1RA3LA5LB3LB3RB    61675730414970         S1 Pass 1, S1 Sweep 2, S2 Stage A
+92742      1RB3RB1LA5LA5RA2RA_2LA5RB4RB3RA---1LB    63771674417463         S1 Pass 1, S1 Sweep 2, S2 Stage B
+176923     1RB3LA4LA1LA2RA3LB_2LA---5LA4RB5LA2RB    66520453482334         S1 Pass 1, S1 Sweep 2, S2 Stage B
+64640      1RB2LA1RB4RA5RA3LA_0LA3RB3RB2LB2RA---    105554728479428        S2 Stage B
+273960     1RB3RA2LA4LA1RA---_2LA4LB3RA5RA0LB1RA    140737689716375        S2 Stage B
+1002       1RB3RA2LA4LA1RA---_2LA4LB4LA5RA0LB1RA    281475110962842        S2 Stage B
+1102       1RB3RA2LA4RA1LA0LA_2LA5LB3RA---5RB1RB    281475379431104        S2 Stage B
+230127     1RB2LA2RB4LA5RA4LA_2LA4RA3LB---0RA4LB    459595860414376        S1 Pass 1, S1 Sweep 2, S2 Stage A
+243059     1RB1RB4LA2RB5RA2LA_2LA4RB3LB2RB3LA---    1125899910011289       S1 Pass 2
+18354      1RB1LB5LA4RA3LA4RB_2LA3RB3LB0LA1LA---    3157797395058249       S1 Pass 1, S1 Sweep 2, S2 Stage A
+62517      1RB3LA5LA1RA5LB3RA_2LA4LA0LA0LB3RA---    19562510881391587      S1 Pass 2, S2 Stage B
+52705      1RB3LA5LA1RA5LB3RA_2LA4LA1LA0LB3RA---    39969446692914176      S1 Pass 2, S2 Stage B
+371344     1RB2LA5LB4RA5RA3LA_2LA---3RB5RB2RA0RA    53216362784360600      S1 Pass 1, S1 Sweep 2, S2 Stage A
+353896     1RB3RB3RA4LB2RA---_2LA5RB3RB2LB0RA2RB    2864289363007636936    S1 Pass 1, S1 Sweep 2, S2 Stage A
+313821     1RB0RB5LA4RA3LA4RB_2LA---3RB4RB2RB2LB    3026418949592976958    S1 Pass 1, S1 Sweep 2, S2 Stage A
+51547      1RB3RB5RB1LB0LB---_2LA2RB1LB4RA2LB3LA    6860483432361060392    S2 Stage D
+74011      1RB3RB5RB4RB0LB---_2LA2RB1LB4RA2LB3LA    8764004874862989770    S1 Pass 3, S2 Stage D
+286360     1RB3LA5LA1RA2LB3LA_2LA4LA3RB2LB1RB---    16429131440647571515   S1 Pass 2, S2 Stage B
+243811     1RB2RA3LA4LA2RB4RB_2LB1LA0LB1RA5RA---    18338657682652763644   S2 Stage D
+246467     1RB0LB4RB3LA5LA---_2LA4LB3RA1RB1RB2RB    251204284650442024488  S2 Stage D

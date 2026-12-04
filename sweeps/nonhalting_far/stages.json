@@ -1,0 +1,56 @@
+{
+ "T": {
+  "d": 4,
+  "conflicts": 6000,
+  "chunk": 20,
+  "limit": 60,
+  "input": "all"
+ },
+ "S1": {
+  "d": 4,
+  "conflicts": 6000,
+  "chunk": 1000,
+  "input": "all"
+ },
+ "S2": {
+  "d": 5,
+  "conflicts": 6000,
+  "chunk": 1000,
+  "input": "S1"
+ },
+ "S3": {
+  "d": 5,
+  "conflicts": 24000,
+  "chunk": 500,
+  "input": "S2",
+  "shuffle": 20261122
+ },
+ "S4": {
+  "d": 5,
+  "conflicts": 24000,
+  "chunk": 250,
+  "input_file": "S4cand.tsv",
+  "note": "pocket: S2 survivors with hashlife reach 1e10..1e14 not yet covered by S3"
+ },
+ "S5": {
+  "d": 5,
+  "conflicts": 100000,
+  "chunk": 100,
+  "input": "S4",
+  "note": "pocket survivors, 100k conflicts"
+ },
+ "S5b": {
+  "d": 5,
+  "conflicts": 100000,
+  "chunk": 100,
+  "input_file": "S5b_cand.tsv",
+  "note": "deep setting on all other undecided machines, reach descending (>=1e14 last)"
+ },
+ "S3b": {
+  "d": 5,
+  "conflicts": 24000,
+  "chunk": 500,
+  "input_file": "S3b_cand.tsv",
+  "note": "completeness run of d5/24k on the untried remainder (mostly subsumed by S5b)"
+ }
+}
