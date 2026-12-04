@@ -1,0 +1,32 @@
+Non-halting decider sweep: intermediate report (generated from /tmp/claude-0/-home-claude/46bd1a1e-9c6a-5218-a144-b635c54d8def/scratchpad/ns/nrun)
+
+Stage S1: far d=4 shared=False det=False conflicts=6000 ; input all ; 389190/389190 machines done in 390/390 chunks
+   proved 2543 (0.653%); LIMIT 386647; NO_AUTOMATON 0; core-seconds 44314 (0.1139 s/machine; proofs 0.0505 s each, LIMIT 0.1143 s each)
+   independent checker: {'OK': 2543}
+   proofs by list decile (position in holdout list): 251 269 250 261 261 242 245 241 256 267
+Stage S2: far d=5 shared=False det=False conflicts=6000 ; input S1 ; 386647/386647 machines done in 387/387 chunks
+   proved 646 (0.167%); LIMIT 386001; NO_AUTOMATON 0; core-seconds 58643 (0.1517 s/machine; proofs 0.0881 s each, LIMIT 0.1518 s each)
+   independent checker: {'OK': 646}
+   proofs by list decile (position in holdout list): 71 57 64 67 89 61 52 58 62 65
+Stage S3: far d=5 shared=False det=False conflicts=24000 ; input S2 ; 66000/386001 machines done in 132/773 chunks
+   proved 400 (0.606%); LIMIT 65600; NO_AUTOMATON 0; core-seconds 46483 (0.7043 s/machine; proofs 0.4042 s each, LIMIT 0.7061 s each)
+   independent checker: {'OK': 400}
+   proofs by list decile (position in holdout list): 50 51 40 38 26 42 45 31 42 35
+Stage S4: far d=5 shared=False det=False conflicts=24000 ; input all ; 17410/17410 machines done in 70/70 chunks
+   proved 696 (3.998%); LIMIT 16714; NO_AUTOMATON 0; core-seconds 11810 (0.6784 s/machine; proofs 0.4013 s each, LIMIT 0.6899 s each)
+   independent checker: {'OK': 696}
+   proofs by list decile (position in holdout list): 64 66 62 63 73 70 74 63 74 87
+Stage S5: far d=5 shared=False det=False conflicts=100000 ; input S4 ; 16714/16714 machines done in 168/168 chunks
+   proved 1207 (7.221%); LIMIT 15507; NO_AUTOMATON 0; core-seconds 58222 (3.4834 s/machine; proofs 1.7957 s each, LIMIT 3.6148 s each)
+   independent checker: {'OK': 1207}
+   proofs by list decile (position in holdout list): 116 117 138 124 115 128 121 125 116 107
+Stage S5b: far d=5 shared=False det=False conflicts=100000 ; input all ; 368191/368191 machines done in 3682/3682 chunks
+   proved 4789 (1.301%); LIMIT 363402; NO_AUTOMATON 0; core-seconds 1491116 (4.0498 s/machine; proofs 1.6982 s each, LIMIT 4.0808 s each)
+   independent checker: {'OK': 4789}
+   proofs by list decile (position in holdout list): 486 505 484 504 477 501 478 432 471 451
+Stage S3b: far d=5 shared=False det=False conflicts=24000 ; input all ; 302591/302591 machines done in 606/606 chunks
+   proved 1166 (0.385%); LIMIT 301425; NO_AUTOMATON 0; core-seconds 211605 (0.6993 s/machine; proofs 0.4076 s each, LIMIT 0.7004 s each)
+   independent checker: {'OK': 1166}
+   proofs by list decile (position in holdout list): 125 124 117 140 101 110 115 100 120 114
+
+Total machines proved non-halting (unique): 10281 ; checker-accepted: 10281

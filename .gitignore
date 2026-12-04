@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 machines/*/raw/
+sweeps/halter_sweeps/bin/
+sweeps/halter_sweeps/run*/
+sweeps/nonhalting_far/nrun/
+sweeps/nonhalting_far/__pycache__/
