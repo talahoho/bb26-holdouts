@@ -6,3 +6,8 @@ sweeps/halter_sweeps/bin/
 sweeps/halter_sweeps/run*/
 sweeps/nonhalting_far/nrun/
 sweeps/nonhalting_far/__pycache__/
+sweeps/farx_sweep/bin/
+sweeps/farx_sweep/build/
+sweeps/farx_sweep/results/*/*.tmp
+sweeps/farx_sweep/results/*/*.raw
+sweeps/farx_sweep/run.log
