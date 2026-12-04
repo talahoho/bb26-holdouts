@@ -1,0 +1,31 @@
+{
+ "id": 500231,
+ "string": "1RB3LA---1RA1LB4LA_2LA5LA4LA3RB1LA1LA",
+ "version": "stage2-1",
+ "tier": "ruleset",
+ "verdict": "Proved",
+ "secs": 0.04,
+ "attempts": [
+  {
+   "result": "PROVED_NONHALT",
+   "tried": 1,
+   "secs": 0.038,
+   "check_msg": "ruleset proved: 8 rules, S(lo) reached at step 236, mirror=False",
+   "stride": 4,
+   "mirror": false,
+   "check": {
+    "ok": true,
+    "msg": "ruleset proved: 8 rules, S(lo) reached at step 236, mirror=False",
+    "checker": "ruleset_check-1"
+   },
+   "decider": "ruleset",
+   "params": {
+    "budget": 300000,
+    "secs": 40.0
+   },
+   "cached": false
+  }
+ ],
+ "text": "Proved non-halting by ruleset budget=300000; certificate re-checked independently: ruleset proved: 8 rules, S(lo) reached at step 236, mirror=False",
+ "cert_file": "cert_ruleset.json.gz"
+}

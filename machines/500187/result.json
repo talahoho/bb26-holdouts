@@ -1,0 +1,35 @@
+{
+ "id": 500187,
+ "string": "1RB3RA4RB5RB3LA2LA_2LA---4RA0LB0LA4LA",
+ "origin": "slice",
+ "status": "Halts",
+ "basis": "simulation",
+ "summary": "Halts after exactly 5,627,621,117,811 steps (final state not recorded). Found by acck b=8 phase 4 (4 s, stage 2o). acck gives exactly this count for b = 2 (plain machine with run-length chain steps), 4, 6, 8, 10, 12, 16, 20 in many phases; the other configs time out. Plain C (tools/jitk.py, about 2.2 h at 7e8 steps/s) NOT yet run.",
+ "class": "Halting machine (previously unrecorded)",
+ "facts": [
+  {
+   "claim": "Halts after exactly 5,627,621,117,811 steps (final state not recorded)",
+   "kind": "theorem",
+   "support": "acck gives exactly this count for b = 2 (plain machine with run-length chain steps), 4, 6, 8, 10, 12, 16, 20 in many phases; the other configs time out. Plain C (tools/jitk.py, about 2.2 h at 7e8 steps/s) NOT yet run.",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 5627621117811,
+  "halted": true,
+  "tool": "tools/acck.cpp (macro engine)"
+ },
+ "reproduce": [
+  {
+   "cmd": "python3 tests/run.py --slow",
+   "checks": "acck reproduces the halting step count",
+   "verified": "ran 2026-11-14"
+  }
+ ],
+ "open": "No Lean model, no closed form for the halting time. Plain-C confirmation not possible at this size; evidence is the macro engine in several block/phase configurations.",
+ "source_docs": [
+  "project: claude/STAGE_2O_PROGRESS.md",
+  "project: claude/STAGE_2P_PROGRESS.md",
+  "project: claude/machines/FINDINGS_500187.md"
+ ]
+}

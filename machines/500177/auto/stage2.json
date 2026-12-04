@@ -1,0 +1,51 @@
+{
+ "id": 500177,
+ "string": "1RB2LB2LB4LA5RB---_2LA0RA3RB4LB2LB0RB",
+ "version": "stage2-1",
+ "tier": "far",
+ "verdict": "Proved",
+ "secs": 0.19,
+ "attempts": [
+  {
+   "d": 2,
+   "shared": false,
+   "det": false,
+   "vars": 544,
+   "clauses": 1445,
+   "secs": 0.02,
+   "result": "NO_AUTOMATON",
+   "decider": "far",
+   "params": {
+    "d": 2,
+    "shared": false,
+    "det": false,
+    "conflicts": 20000
+   },
+   "cached": true
+  },
+  {
+   "d": 3,
+   "shared": false,
+   "det": false,
+   "vars": 1707,
+   "clauses": 4813,
+   "secs": 0.101,
+   "result": "PROVED_NONHALT",
+   "check": {
+    "ok": true,
+    "msg": "closed: d=3, separate left/right automata, nondeterministic, 66 inequalities hold, halting cells have weight 0",
+    "checker": "far_check-1"
+   },
+   "decider": "far",
+   "params": {
+    "d": 3,
+    "shared": false,
+    "det": false,
+    "conflicts": 20000
+   },
+   "cached": true
+  }
+ ],
+ "text": "Proved non-halting by far d=3 shared=False det=False; certificate re-checked independently: closed: d=3, separate left/right automata, nondeterministic, 66 inequalities hold, halting cells have weight 0",
+ "cert_file": "cert_far.json.gz"
+}

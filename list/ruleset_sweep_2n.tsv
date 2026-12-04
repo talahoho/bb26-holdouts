@@ -1,0 +1,376 @@
+id	result	tried	class	secs	detail
+500003	NO_RULESET_FOUND	0	no_family	0.1	
+500002	NO_RULESET_FOUND	6	time_limit	20.0	time limit
+500004	NO_RULESET_FOUND	6	time_limit	20.0	time limit
+500007	NO_RULESET_FOUND	0	no_family	0.1	
+500008	NO_RULESET_FOUND	0	no_family	0.1	
+500005	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500016	NO_RULESET_FOUND	0	no_family	0.1	
+500017	NO_RULESET_FOUND	0	no_family	0.1	
+500011	NO_RULESET_FOUND	4	time_limit	20.0	time limit
+500018	NO_RULESET_FOUND	0	no_family	0.0	
+500023	NO_RULESET_FOUND	0	no_family	0.0	
+500022	NO_RULESET_FOUND	0	no_family	0.1	
+500024	NO_RULESET_FOUND	0	no_family	0.0	
+500025	NO_RULESET_FOUND	0	no_family	0.1	
+500026	NO_RULESET_FOUND	0	no_family	0.1	
+500027	NO_RULESET_FOUND	0	no_family	0.0	
+500029	NO_RULESET_FOUND	0	no_family	0.0	
+500032	NO_RULESET_FOUND	0	no_family	0.1	
+500035	NO_RULESET_FOUND	0	no_family	0.0	
+500037	NO_RULESET_FOUND	0	no_family	0.0	
+500041	NO_RULESET_FOUND	0	no_family	0.0	
+500040	NO_RULESET_FOUND	20	derivation_failed	19.0	cannot peel a copy: the block may be empty
+500043	NO_RULESET_FOUND	0	no_family	0.1	
+500044	NO_RULESET_FOUND	0	no_family	0.0	
+500042	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500047	NO_RULESET_FOUND	0	no_family	0.1	
+500046	NO_RULESET_FOUND	6	time_limit	20.0	time limit
+500049	NO_RULESET_FOUND	0	no_family	0.0	
+500052	NO_RULESET_FOUND	0	no_family	0.1	
+500053	NO_RULESET_FOUND	0	no_family	0.1	
+500054	NO_RULESET_FOUND	0	no_family	0.0	
+500055	NO_RULESET_FOUND	0	no_family	0.0	
+500056	NO_RULESET_FOUND	0	no_family	0.0	
+500057	NO_RULESET_FOUND	0	no_family	0.1	
+500058	NO_RULESET_FOUND	0	no_family	0.1	
+500059	NO_RULESET_FOUND	0	no_family	0.1	
+500060	NO_RULESET_FOUND	0	no_family	0.1	
+500061	NO_RULESET_FOUND	0	no_family	0.1	
+500062	NO_RULESET_FOUND	0	no_family	0.0	
+500048	NO_RULESET_FOUND	12	time_limit	20.0	time limit
+500064	NO_RULESET_FOUND	0	no_family	0.1	
+500063	NO_RULESET_FOUND	4	time_limit	20.0	time limit
+500066	NO_RULESET_FOUND	0	no_family	0.1	
+500067	NO_RULESET_FOUND	0	no_family	0.1	
+500068	NO_RULESET_FOUND	0	no_family	0.1	
+500069	NO_RULESET_FOUND	0	no_family	0.0	
+500070	NO_RULESET_FOUND	0	no_family	0.0	
+500071	NO_RULESET_FOUND	0	no_family	0.0	
+500065	NO_RULESET_FOUND	7	time_limit	20.0	time limit
+500073	NO_RULESET_FOUND	3	derivation_failed	4.4	cannot peel a copy: the block may be empty
+500075	NO_RULESET_FOUND	0	no_family	0.1	
+500076	NO_RULESET_FOUND	0	no_family	0.1	
+500077	NO_RULESET_FOUND	0	no_family	0.0	
+500078	NO_RULESET_FOUND	0	no_family	0.1	
+500079	NO_RULESET_FOUND	0	no_family	0.1	
+500080	NO_RULESET_FOUND	0	no_family	0.0	
+500081	NO_RULESET_FOUND	0	no_family	0.0	
+500074	NO_RULESET_FOUND	7	time_limit	20.0	time limit
+500085	NO_RULESET_FOUND	0	no_family	0.1	
+500087	NO_RULESET_FOUND	0	no_family	0.1	
+500088	NO_RULESET_FOUND	0	no_family	0.1	
+500090	NO_RULESET_FOUND	0	no_family	0.0	
+500091	NO_RULESET_FOUND	0	no_family	0.0	
+500092	NO_RULESET_FOUND	0	no_family	0.0	
+500093	NO_RULESET_FOUND	0	no_family	0.1	
+500094	NO_RULESET_FOUND	0	no_family	0.1	
+500096	NO_RULESET_FOUND	0	no_family	0.1	
+500099	NO_RULESET_FOUND	0	no_family	0.1	
+500083	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500101	NO_RULESET_FOUND	0	no_family	0.1	
+500103	NO_RULESET_FOUND	0	no_family	0.1	
+500104	NO_RULESET_FOUND	0	no_family	0.1	
+500105	NO_RULESET_FOUND	0	no_family	0.1	
+500106	NO_RULESET_FOUND	0	no_family	0.1	
+500107	NO_RULESET_FOUND	0	no_family	0.1	
+500109	NO_RULESET_FOUND	0	no_family	0.1	
+500110	NO_RULESET_FOUND	3	derivation_failed	0.1	cannot peel a copy: the block may be empty
+500111	NO_RULESET_FOUND	0	no_family	0.0	
+500112	NO_RULESET_FOUND	0	no_family	0.0	
+500100	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500114	NO_RULESET_FOUND	0	no_family	0.1	
+500115	NO_RULESET_FOUND	0	no_family	0.1	
+500116	NO_RULESET_FOUND	0	no_family	0.0	
+500117	NO_RULESET_FOUND	0	no_family	0.1	
+500113	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500119	NO_RULESET_FOUND	0	no_family	0.0	
+500120	NO_RULESET_FOUND	0	no_family	0.0	
+500121	NO_RULESET_FOUND	0	no_family	0.0	
+500122	NO_RULESET_FOUND	0	no_family	0.1	
+500123	NO_RULESET_FOUND	0	no_family	0.1	
+500118	NO_RULESET_FOUND	2	time_limit	20.0	time limit
+500126	NO_RULESET_FOUND	0	no_family	0.1	
+500128	NO_RULESET_FOUND	0	no_family	0.1	
+500129	NO_RULESET_FOUND	38	derivation_failed	0.4	cannot peel a copy: the block may be empty
+500125	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500131	NO_RULESET_FOUND	0	no_family	0.1	
+500130	NO_RULESET_FOUND	6	time_limit	20.0	time limit
+500134	NO_RULESET_FOUND	0	no_family	0.0	
+500132	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500139	NO_RULESET_FOUND	6	derivation_failed	0.1	cannot peel a copy: the block may be empty
+500136	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500140	NO_RULESET_FOUND	6	time_limit	20.0	time limit
+500143	NO_RULESET_FOUND	0	no_family	0.1	
+500141	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500146	NO_RULESET_FOUND	0	no_family	0.1	
+500147	NO_RULESET_FOUND	0	no_family	0.1	
+500148	NO_RULESET_FOUND	0	no_family	0.1	
+500149	NO_RULESET_FOUND	0	no_family	0.1	
+500150	NO_RULESET_FOUND	0	no_family	0.1	
+500151	NO_RULESET_FOUND	0	no_family	0.0	
+500152	NO_RULESET_FOUND	3	derivation_failed	0.1	cannot peel a copy: the block may be empty
+500153	NO_RULESET_FOUND	0	no_family	0.1	
+500154	NO_RULESET_FOUND	0	no_family	0.1	
+500155	NO_RULESET_FOUND	0	no_family	0.1	
+500156	NO_RULESET_FOUND	0	no_family	0.0	
+500157	NO_RULESET_FOUND	0	no_family	0.1	
+500158	NO_RULESET_FOUND	0	no_family	0.0	
+500159	NO_RULESET_FOUND	0	no_family	0.0	
+500161	NO_RULESET_FOUND	0	no_family	0.0	
+500162	NO_RULESET_FOUND	0	no_family	0.0	
+500163	NO_RULESET_FOUND	0	no_family	0.1	
+500164	NO_RULESET_FOUND	0	no_family	0.1	
+500144	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500166	NO_RULESET_FOUND	0	no_family	0.1	
+500165	NO_RULESET_FOUND	11	time_limit	20.0	time limit
+500169	NO_RULESET_FOUND	0	no_family	0.0	
+500170	NO_RULESET_FOUND	0	no_family	0.1	
+500171	NO_RULESET_FOUND	0	no_family	0.0	
+500172	NO_RULESET_FOUND	0	no_family	0.0	
+500167	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500175	NO_RULESET_FOUND	0	no_family	0.1	
+500176	NO_RULESET_FOUND	0	no_family	0.1	
+500179	NO_RULESET_FOUND	0	no_family	0.0	
+500180	NO_RULESET_FOUND	0	no_family	0.1	
+500182	NO_RULESET_FOUND	0	no_family	0.0	
+500183	NO_RULESET_FOUND	0	no_family	0.1	
+500173	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500185	NO_RULESET_FOUND	0	no_family	0.1	
+500186	NO_RULESET_FOUND	0	no_family	0.0	
+500187	NO_RULESET_FOUND	0	no_family	0.0	
+500188	NO_RULESET_FOUND	0	no_family	0.0	
+500190	NO_RULESET_FOUND	0	no_family	0.0	
+500184	NO_RULESET_FOUND	4	time_limit	20.0	time limit
+500192	NO_RULESET_FOUND	0	no_family	0.0	
+500193	NO_RULESET_FOUND	0	no_family	0.0	
+500194	NO_RULESET_FOUND	0	no_family	0.1	
+500196	NO_RULESET_FOUND	7	derivation_failed	11.9	cannot peel a copy: the block may be empty
+500191	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500198	NO_RULESET_FOUND	0	no_family	0.1	
+500199	NO_RULESET_FOUND	0	no_family	0.1	
+500200	NO_RULESET_FOUND	0	no_family	0.1	
+500201	NO_RULESET_FOUND	0	no_family	0.0	
+500202	NO_RULESET_FOUND	0	no_family	0.0	
+500204	NO_RULESET_FOUND	0	no_family	0.1	
+500205	NO_RULESET_FOUND	0	no_family	0.0	
+500206	NO_RULESET_FOUND	0	no_family	0.1	
+500208	NO_RULESET_FOUND	2	derivation_failed	9.5	cannot peel a copy: the block may be empty
+500210	NO_RULESET_FOUND	0	no_family	0.1	
+500197	NO_RULESET_FOUND	6	time_limit	20.0	time limit
+500211	NO_RULESET_FOUND	2	time_limit	20.0	time limit
+500213	NO_RULESET_FOUND	0	no_family	0.1	
+500214	NO_RULESET_FOUND	0	no_family	0.0	
+500215	NO_RULESET_FOUND	0	no_family	0.1	
+500212	NO_RULESET_FOUND	4	time_limit	20.0	time limit
+500216	NO_RULESET_FOUND	4	time_limit	20.0	time limit
+500218	NO_RULESET_FOUND	0	no_family	0.1	
+500219	NO_RULESET_FOUND	0	no_family	0.1	
+500220	NO_RULESET_FOUND	0	no_family	0.1	
+500217	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500224	NO_RULESET_FOUND	0	no_family	0.1	
+500225	NO_RULESET_FOUND	0	no_family	0.1	
+500226	NO_RULESET_FOUND	0	no_family	0.1	
+500227	NO_RULESET_FOUND	0	no_family	0.1	
+500223	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500230	NO_RULESET_FOUND	0	no_family	0.0	
+500233	NO_RULESET_FOUND	0	no_family	0.1	
+500234	NO_RULESET_FOUND	0	no_family	0.0	
+500235	NO_RULESET_FOUND	38	derivation_failed	0.4	cannot peel a copy: the block may be empty
+500229	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500237	NO_RULESET_FOUND	0	no_family	0.1	
+500238	NO_RULESET_FOUND	0	no_family	0.1	
+500236	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500243	NO_RULESET_FOUND	0	no_family	0.1	
+500244	NO_RULESET_FOUND	0	no_family	0.0	
+500245	NO_RULESET_FOUND	0	no_family	0.1	
+500246	NO_RULESET_FOUND	0	no_family	0.0	
+500247	NO_RULESET_FOUND	0	no_family	0.1	
+500242	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500249	NO_RULESET_FOUND	0	no_family	0.0	
+500251	NO_RULESET_FOUND	0	no_family	0.0	
+500248	NO_RULESET_FOUND	3	derivation_failed	5.2	cannot peel a copy: the block may be empty
+500253	NO_RULESET_FOUND	0	no_family	0.0	
+500254	NO_RULESET_FOUND	0	no_family	0.0	
+500256	NO_RULESET_FOUND	0	no_family	0.1	
+500257	NO_RULESET_FOUND	0	no_family	0.0	
+500258	NO_RULESET_FOUND	0	no_family	0.1	
+500259	NO_RULESET_FOUND	0	no_family	0.0	
+500261	NO_RULESET_FOUND	0	no_family	0.0	
+500262	NO_RULESET_FOUND	0	no_family	0.0	
+500263	NO_RULESET_FOUND	0	no_family	0.0	
+500252	NO_RULESET_FOUND	6	time_limit	20.0	time limit
+500267	NO_RULESET_FOUND	3	derivation_failed	0.1	cannot peel a copy: the block may be empty
+500268	NO_RULESET_FOUND	0	no_family	0.1	
+500266	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500270	NO_RULESET_FOUND	0	no_family	0.1	
+500269	NO_RULESET_FOUND	5	time_limit	20.0	time limit
+500274	NO_RULESET_FOUND	0	no_family	0.0	
+500276	NO_RULESET_FOUND	0	no_family	0.0	
+500277	NO_RULESET_FOUND	38	derivation_failed	0.4	cannot peel a copy: the block may be empty
+500278	NO_RULESET_FOUND	0	no_family	0.1	
+500271	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500280	NO_RULESET_FOUND	0	no_family	0.1	
+500279	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500283	NO_RULESET_FOUND	0	no_family	0.1	
+500284	NO_RULESET_FOUND	0	no_family	0.1	
+500285	NO_RULESET_FOUND	0	no_family	0.1	
+500286	NO_RULESET_FOUND	0	no_family	0.1	
+500288	NO_RULESET_FOUND	0	no_family	0.0	
+500290	NO_RULESET_FOUND	0	no_family	0.1	
+500292	NO_RULESET_FOUND	0	no_family	0.1	
+500282	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500294	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500296	NO_RULESET_FOUND	11	time_limit	20.0	time limit
+500298	NO_RULESET_FOUND	0	no_family	0.0	
+500299	NO_RULESET_FOUND	0	no_family	0.1	
+500300	NO_RULESET_FOUND	0	no_family	0.0	
+500302	NO_RULESET_FOUND	0	no_family	0.1	
+500304	NO_RULESET_FOUND	0	no_family	0.1	
+500305	NO_RULESET_FOUND	0	no_family	0.0	
+500306	NO_RULESET_FOUND	0	no_family	0.1	
+500308	NO_RULESET_FOUND	0	no_family	0.0	
+500309	NO_RULESET_FOUND	0	no_family	0.1	
+500310	NO_RULESET_FOUND	0	no_family	0.0	
+500297	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500313	NO_RULESET_FOUND	0	no_family	0.1	
+500314	NO_RULESET_FOUND	0	no_family	0.1	
+500316	NO_RULESET_FOUND	0	no_family	0.0	
+500311	NO_RULESET_FOUND	7	time_limit	20.0	time limit
+500320	NO_RULESET_FOUND	0	no_family	0.0	
+500319	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500323	NO_RULESET_FOUND	0	no_family	0.1	
+500324	NO_RULESET_FOUND	0	no_family	0.1	
+500325	NO_RULESET_FOUND	0	no_family	0.1	
+500321	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500327	NO_RULESET_FOUND	0	no_family	0.1	
+500328	NO_RULESET_FOUND	0	no_family	0.1	
+500326	NO_RULESET_FOUND	2	time_limit	20.0	time limit
+500331	NO_RULESET_FOUND	0	no_family	0.1	
+500332	NO_RULESET_FOUND	0	no_family	0.1	
+500333	NO_RULESET_FOUND	0	no_family	0.1	
+500330	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500335	NO_RULESET_FOUND	0	no_family	0.1	
+500336	NO_RULESET_FOUND	0	no_family	0.1	
+500337	NO_RULESET_FOUND	0	no_family	0.1	
+500338	NO_RULESET_FOUND	0	no_family	0.0	
+500339	NO_RULESET_FOUND	0	no_family	0.1	
+500334	NO_RULESET_FOUND	7	time_limit	20.0	time limit
+500342	NO_RULESET_FOUND	0	no_family	0.0	
+500344	NO_RULESET_FOUND	0	no_family	0.0	
+500341	NO_RULESET_FOUND	7	time_limit	20.0	time limit
+500345	NO_RULESET_FOUND	2	time_limit	20.0	time limit
+500347	NO_RULESET_FOUND	0	no_family	0.1	
+500348	NO_RULESET_FOUND	0	no_family	0.0	
+500350	NO_RULESET_FOUND	0	no_family	0.0	
+500346	NO_RULESET_FOUND	7	time_limit	20.0	time limit
+500352	NO_RULESET_FOUND	0	no_family	0.1	
+500353	NO_RULESET_FOUND	0	no_family	0.0	
+500355	NO_RULESET_FOUND	0	no_family	0.1	
+500356	NO_RULESET_FOUND	6	derivation_failed	1.4	cannot peel a copy: the block may be empty
+500357	NO_RULESET_FOUND	0	no_family	0.0	
+500358	NO_RULESET_FOUND	14	derivation_failed	0.1	cannot peel a copy: the block may be empty
+500351	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500359	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500362	NO_RULESET_FOUND	0	no_family	0.0	
+500361	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500365	NO_RULESET_FOUND	0	no_family	0.1	
+500363	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500366	NO_RULESET_FOUND	2	time_limit	20.0	time limit
+500368	NO_RULESET_FOUND	0	no_family	0.1	
+500367	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500370	NO_RULESET_FOUND	0	no_family	0.1	
+500372	NO_RULESET_FOUND	38	derivation_failed	0.5	cannot peel a copy: the block may be empty
+500374	NO_RULESET_FOUND	0	no_family	0.0	
+500378	NO_RULESET_FOUND	0	no_family	0.1	
+500379	NO_RULESET_FOUND	0	no_family	0.0	
+500380	NO_RULESET_FOUND	0	no_family	0.1	
+500381	NO_RULESET_FOUND	0	no_family	0.1	
+500383	NO_RULESET_FOUND	0	no_family	0.0	
+500384	NO_RULESET_FOUND	0	no_family	0.0	
+500369	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500386	NO_RULESET_FOUND	0	no_family	0.1	
+500387	NO_RULESET_FOUND	0	no_family	0.1	
+500388	NO_RULESET_FOUND	0	no_family	0.0	
+500389	NO_RULESET_FOUND	0	no_family	0.0	
+500391	NO_RULESET_FOUND	0	no_family	0.1	
+500392	NO_RULESET_FOUND	0	no_family	0.0	
+500398	NO_RULESET_FOUND	0	no_family	0.1	
+500400	NO_RULESET_FOUND	0	no_family	0.0	
+500401	NO_RULESET_FOUND	0	no_family	0.1	
+500402	NO_RULESET_FOUND	0	no_family	0.1	
+500403	NO_RULESET_FOUND	0	no_family	0.0	
+500404	NO_RULESET_FOUND	0	no_family	0.0	
+500385	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500405	NO_RULESET_FOUND	4	time_limit	20.0	time limit
+500407	NO_RULESET_FOUND	0	no_family	0.1	
+500408	NO_RULESET_FOUND	0	no_family	0.0	
+500406	NO_RULESET_FOUND	4	time_limit	20.0	time limit
+500411	NO_RULESET_FOUND	0	no_family	0.0	
+500412	NO_RULESET_FOUND	0	no_family	0.0	
+500414	NO_RULESET_FOUND	0	no_family	0.1	
+500416	NO_RULESET_FOUND	0	no_family	0.0	
+500418	NO_RULESET_FOUND	0	no_family	0.0	
+500419	NO_RULESET_FOUND	0	no_family	0.0	
+500420	NO_RULESET_FOUND	0	no_family	0.0	
+500422	NO_RULESET_FOUND	0	no_family	0.1	
+500423	NO_RULESET_FOUND	0	no_family	0.1	
+500409	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500425	NO_RULESET_FOUND	0	no_family	0.1	
+500426	NO_RULESET_FOUND	0	no_family	0.1	
+500427	NO_RULESET_FOUND	0	no_family	0.1	
+500429	NO_RULESET_FOUND	0	no_family	0.1	
+500430	NO_RULESET_FOUND	0	no_family	0.0	
+500431	NO_RULESET_FOUND	0	no_family	0.1	
+500432	NO_RULESET_FOUND	0	no_family	0.1	
+500433	NO_RULESET_FOUND	0	no_family	0.1	
+500424	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500437	NO_RULESET_FOUND	0	no_family	0.0	
+500439	NO_RULESET_FOUND	0	no_family	0.1	
+500440	NO_RULESET_FOUND	2	derivation_failed	11.5	cannot peel a copy: the block may be empty
+500441	NO_RULESET_FOUND	0	no_family	0.1	
+500442	NO_RULESET_FOUND	0	no_family	0.1	
+500444	NO_RULESET_FOUND	0	no_family	0.1	
+500447	NO_RULESET_FOUND	0	no_family	0.1	
+500435	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500450	NO_RULESET_FOUND	6	derivation_failed	1.3	target not reached
+500451	NO_RULESET_FOUND	0	no_family	0.1	
+500452	NO_RULESET_FOUND	0	no_family	0.1	
+500448	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500454	NO_RULESET_FOUND	0	no_family	0.0	
+500453	NO_RULESET_FOUND	6	time_limit	20.0	time limit
+500458	NO_RULESET_FOUND	0	no_family	0.1	
+500459	NO_RULESET_FOUND	0	no_family	0.0	
+500460	NO_RULESET_FOUND	0	no_family	0.0	
+500463	NO_RULESET_FOUND	0	no_family	0.0	
+500464	NO_RULESET_FOUND	0	no_family	0.1	
+500465	NO_RULESET_FOUND	0	no_family	0.1	
+500467	NO_RULESET_FOUND	0	no_family	0.0	
+500468	NO_RULESET_FOUND	0	no_family	0.0	
+500469	NO_RULESET_FOUND	0	no_family	0.1	
+500470	NO_RULESET_FOUND	0	no_family	0.0	
+500471	NO_RULESET_FOUND	0	no_family	0.1	
+500472	NO_RULESET_FOUND	0	no_family	0.1	
+500457	NO_RULESET_FOUND	3	time_limit	20.0	time limit
+500474	NO_RULESET_FOUND	0	no_family	0.1	
+500475	NO_RULESET_FOUND	0	no_family	0.1	
+500476	NO_RULESET_FOUND	0	no_family	0.0	
+500473	NO_RULESET_FOUND	11	time_limit	20.0	time limit
+500478	NO_RULESET_FOUND	8	time_limit	20.0	time limit
+500480	NO_RULESET_FOUND	0	no_family	0.1	
+500481	NO_RULESET_FOUND	0	no_family	0.1	
+500482	NO_RULESET_FOUND	0	no_family	0.0	
+500484	NO_RULESET_FOUND	0	no_family	0.0	
+500479	NO_RULESET_FOUND	4	time_limit	20.0	time limit
+500486	NO_RULESET_FOUND	0	no_family	0.0	
+500485	NO_RULESET_FOUND	2	time_limit	20.0	time limit
+500488	NO_RULESET_FOUND	0	no_family	0.1	
+500487	NO_RULESET_FOUND	4	time_limit	20.0	time limit
+500491	NO_RULESET_FOUND	0	no_family	0.1	
+500492	NO_RULESET_FOUND	0	no_family	0.1	
+500493	NO_RULESET_FOUND	0	no_family	0.1	
+500494	NO_RULESET_FOUND	0	no_family	0.1	
+500498	NO_RULESET_FOUND	0	no_family	0.1	
+500499	NO_RULESET_FOUND	0	no_family	0.1	
+500500	NO_RULESET_FOUND	0	no_family	0.1	
+500490	NO_RULESET_FOUND	6	time_limit	20.0	time limit

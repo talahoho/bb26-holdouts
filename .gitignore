@@ -1,6 +1,6 @@
+*.pyc
 .cache/
 __pycache__/
-*.pyc
 machines/*/raw/
 sweeps/halter_sweeps/bin/
 sweeps/halter_sweeps/run*/

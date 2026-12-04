@@ -1,0 +1,40 @@
+{
+ "id": 500352,
+ "string": "1RB2LA4RA3RA5LA3LB_1LA3RA1RB0LA---3RB",
+ "origin": "slice",
+ "status": "Halts",
+ "basis": "simulation",
+ "summary": "Halts after exactly 274,885,803,134 steps (state B reading 4, head 100, span -524,285..192). Found by acck b=2 (stage 2o run). tools/jitk.py (machine-specific plain C, 7 min) halts at the same step with the same state, symbol, head and span; acck gives the same count in 12 of 12 configs",
+ "class": "Halting machine (previously unrecorded)",
+ "facts": [
+  {
+   "claim": "Halts after exactly 274,885,803,134 steps (state B reading 4, head 100, span -524,285..192)",
+   "kind": "theorem",
+   "support": "tools/jitk.py (machine-specific plain C, 7 min) halts at the same step with the same state, symbol, head and span; acck gives the same count in 12 of 12 configs",
+   "proved": false
+  }
+ ],
+ "runs": {
+  "max_steps": 274885803134,
+  "halted": true,
+  "tool": "tools/acck.cpp (macro engine); tools/jitk.py (plain C)"
+ },
+ "reproduce": [
+  {
+   "cmd": "python3 tests/run.py --slow",
+   "checks": "acck reproduces the halting step count",
+   "verified": "ran 2026-11-14"
+  },
+  {
+   "cmd": "python3 tools/jitk.py 1RB2LA4RA3RA5LA3LB_1LA3RA1RB0LA---3RB 2e12",
+   "checks": "plain C halts at the same step",
+   "verified": "ran 2026-11-13/14"
+  }
+ ],
+ "open": "No Lean model, no closed form for the halting time.",
+ "source_docs": [
+  "project: claude/STAGE_2O_PROGRESS.md",
+  "project: claude/STAGE_2P_PROGRESS.md",
+  "project: claude/machines/FINDINGS_500352.md"
+ ]
+}

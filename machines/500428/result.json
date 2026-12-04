@@ -1,0 +1,45 @@
+{
+ "id": 500428,
+ "string": "1RB3RA0LB1LA5LA3LB_2LB1RB3RB4LA---1LA",
+ "origin": "slice",
+ "status": "Proved",
+ "basis": "certificate",
+ "summary": "Proved non-halting by ruleset budget=300000; certificate re-checked independently: ruleset proved: 8 rules, S(lo) reached at step 664, mirror=False",
+ "class": "not yet analysed (decider result only)",
+ "facts": [
+  {
+   "claim": "Never halts: rule-set induction (8 lemmas, 4 proved by induction, 16 lemma applications, base case at step 664) certificate accepted by its independent checker (tools/deciders/ruleset_check.py)",
+   "kind": "theorem",
+   "support": "certificate re-checked by ruleset_check-1; independent code but same author as the search; not a Lean proof",
+   "proved": true
+  }
+ ],
+ "reproduce": [],
+ "open": "Behaviour extraction (stage 3) not done: no rule, law or Lean proof of the behaviour.",
+ "source_docs": [],
+ "status_history": [
+  {
+   "date": "2026-11-10",
+   "from": "Profile only/none",
+   "to": "Proved/certificate",
+   "why": "stage 2 certificate verified"
+  }
+ ],
+ "deciders": {
+  "ruleset": {
+   "verdict": "Proved",
+   "tier": "ruleset",
+   "attempts": 1,
+   "secs": 0.04,
+   "date": "2026-11-10",
+   "version": "stage2-1",
+   "decider": "ruleset",
+   "params": {
+    "budget": 300000,
+    "secs": 40.0
+   },
+   "cert_file": "auto/cert_ruleset.json.gz",
+   "checked_by": "ruleset_check-1"
+  }
+ }
+}

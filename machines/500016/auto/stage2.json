@@ -1,0 +1,164 @@
+{
+ "id": 500016,
+ "string": "1RB3RA4LB---1LB2LB_2LA2RB5RB4RB3LA1LA",
+ "version": "stage2-1",
+ "tier": "quick",
+ "verdict": "Undecided",
+ "secs": 0.0,
+ "attempts": [
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 122,
+   "secs": 0.001,
+   "n": 2,
+   "hist": 0,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 2,
+    "hist": 0,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 422,
+   "secs": 0.003,
+   "n": 3,
+   "hist": 0,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 3,
+    "hist": 0,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 4614,
+   "secs": 0.054,
+   "n": 4,
+   "hist": 0,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 4,
+    "hist": 0,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 212,
+   "secs": 0.001,
+   "n": 2,
+   "hist": 1,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 2,
+    "hist": 1,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 408,
+   "secs": 0.003,
+   "n": 3,
+   "hist": 1,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 3,
+    "hist": 1,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 214,
+   "secs": 0.002,
+   "n": 2,
+   "hist": 2,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 2,
+    "hist": 2,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 599,
+   "secs": 0.006,
+   "n": 2,
+   "hist": 12,
+   "lru": true,
+   "decider": "ngram",
+   "params": {
+    "n": 2,
+    "hist": 12,
+    "lru": true,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 1079,
+   "secs": 0.009,
+   "n": 3,
+   "hist": 2,
+   "lru": false,
+   "decider": "ngram",
+   "params": {
+    "n": 3,
+    "hist": 2,
+    "lru": false,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 13362,
+   "secs": 0.235,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "decider": "ngram",
+   "params": {
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 20,
+    "max_ctx": 200000
+   },
+   "cached": true
+  }
+ ],
+ "text": "Undecided: 9 attempts in tier \"quick\" (0.0 s), none succeeded. This says nothing about the machine."
+}

@@ -1,0 +1,57 @@
+{
+ "id": 500480,
+ "string": "1RB3RB5RB1LB2LA2LA_2LA3LA4RB1RA0RB---",
+ "version": "stage2-1",
+ "tier": "proof2t",
+ "verdict": "Proved",
+ "secs": 0.0,
+ "attempts": [
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 2059,
+   "secs": 0.003,
+   "b": 9,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 242,
+   "decider": "bcps_h",
+   "params": {
+    "b": 9,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 20.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  },
+  {
+   "result": "PROVED_NONHALT",
+   "contexts": 6345,
+   "secs": 0.013,
+   "b": 13,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 280,
+   "check": {
+    "ok": true,
+    "msg": "closed: b=13 n=3 history=12 LRU, 6345 contexts, 564+268 n-grams, 280 symbols, 200 blocks, no halting context",
+    "checker": "bcps_h_check-2"
+   },
+   "decider": "bcps_h",
+   "params": {
+    "b": 13,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 20.0,
+    "max_ctx": 400000
+   },
+   "cached": true
+  }
+ ],
+ "text": "Proved non-halting by bcps_h b=13 n=3 hist=12 lru=True; certificate re-checked independently: closed: b=13 n=3 history=12 LRU, 6345 contexts, 564+268 n-grams, 280 symbols, 200 blocks, no halting context",
+ "cert_file": "cert_bcps_h.json.gz"
+}

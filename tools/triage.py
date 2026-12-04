@@ -2,7 +2,8 @@
 """One command per machine: stage 0 then stage 1, then a readable machines/<id>/auto/profile.md.
 
 usage: triage.py <id> [--budget 1e9] [--force] [--string S] [--no-c-check]
-Stages 2 to 5 (deciders, behaviour extraction, templates, verdict) are not implemented yet; see PROCESS.md.
+usage addition: --decide [quick|standard|deep] also runs stage 2 (tools/decide.py) and appends its table to profile.md.
+Stages 3 to 5 (behaviour extraction, templates, verdict) are not implemented yet; see PROCESS.md.
 """
 import os, sys, json, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -113,10 +114,18 @@ def main():
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--string')
     ap.add_argument('--no-c-check', action='store_true')
+    ap.add_argument('--decide', nargs='?', const='quick', choices=['quick', 'standard', 'deep'])
     a = ap.parse_args()
     s0 = intake.run(a.id, a.string)
     s1 = profile.run(a.id, a.budget, a.force, not a.no_c_check)
     md = report(s0, s1)
+    if a.decide:
+        import decide
+        s2 = decide.run(a.id, a.decide, string=a.string)
+        if a.string is None:
+            import registry
+            md += '\nRecord: %s\n' % registry.sync(a.id)
+        md += '\n## Stage 2: deciders (tier %s)\n\n**%s.** %s\n\nDetails: `stage2.md`.\n' % (a.decide, s2['verdict'], s2['text'])
     p = os.path.join(tm.ROOT, 'machines', str(a.id), 'auto', 'profile.md')
     open(p, 'w').write(md)
     print(s1['verdict'], '| growth:', s1['growth'].get('class'), '| simulators agree:', s1['simulators_agree'], '| cached' if s1.get('cached') else '')

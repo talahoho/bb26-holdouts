@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Regression tests for stages 0 and 1.  usage: tests/run.py [--slow] [--list]
---slow : also run 500013 (halts after 3,398,524,063 steps; about 1 minute)
+--slow : also run 500013 (halts after 3,398,524,063 steps; about 1 minute), 500033 (10,708,158,348 steps; about 2 minutes), 500026 and the macro-engine halters of stage 2o/2p (acck, about 10 minutes in all) and the four stage 2q halters (hl2 about 10 s, Cascade 500308 about 3 minutes)
 --list : cross-check every machine of the list at 2e6 steps (prof vs Python vs independent C; about 1.5 minutes)
 """
 import os, sys, json, tempfile, shutil, traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'tools')); sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..', 'tools')); sys.path.insert(0, os.path.join(HERE, '..', 'tools', 'deciders')); sys.path.insert(0, HERE)
 import tm, intake, profile, laws
 from known import *
 
@@ -135,6 +135,33 @@ def slow_tests():
     check('500013 halts after exactly 3,398,524,063 steps (state B, head 34,783, span -213..51,443, 41,897 non-zero)',
           o['result']['halted'] and h.get('steps') == 3398524063 and h.get('head') == 34783 and o['result']['mn'] == -213 and o['result']['mx'] == 51443 and o['result']['nz'] == 41897, str(o['result']) + str(h))
     check('500013: simulators agree', o['simulators_agree'], str(o['cross_check']))
+    o = prof(500033, 1.2e10)
+    h = o.get('halt') or {}
+    check('500033 halts after exactly 10,708,158,348 steps (state A, head -1,190, span -1,200..7,034, 8,233 non-zero)',
+          o['result']['halted'] and h.get('steps') == 10708158348 and h.get('head') == -1190 and o['result']['mn'] == -1200 and o['result']['mx'] == 7034 and o['result']['nz'] == 8233, str(o['result']) + str(h))
+    check('500033: simulators agree', o['simulators_agree'], str(o['cross_check']))
+    o = prof(500026, 5e8)
+    h = o.get('halt') or {}
+    check('500026 halts after exactly 398,807,144 steps (state A, head -4,628, span -4,637..9,091)',
+          o['result']['halted'] and h.get('steps') == 398807144 and h.get('head') == -4628 and o['result']['mn'] == -4637 and o['result']['mx'] == 9091, str(o['result']) + str(h))
+    check('500026: simulators agree', o['simulators_agree'], str(o['cross_check']))
+    # stage 2o/2p halters: the macro engine (tools/acck.cpp) reproduces the step count.  These are NOT plain-simulator checks; the plain-C
+    # confirmations (tools/jitk.py, 7e8 steps/s) were done once at registration and are recorded in machines/<id>/result.json.
+    import accelk
+    for mid, b, ph, steps in ((500352, 2, 0, 274885803134), (500179, 4, 2, 731608021432), (500193, -10, 0, 27489368396), (500109, -10, 0, 103010933541),
+                              (500324, -12, 0, 363991983105), (500175, 12, 0, 14824162199562910), (500187, 10, 0, 5627621117811), (500451, 6, 0, 8315065337087)):
+        d = accelk.decide(tm.from_list(mid), b, ph, 90, 0)
+        check('%d: acck (b=%d, phase %d) halts after exactly %s steps' % (mid, b, ph, format(steps, ',')), d.get('result') == 'HALT_REPORTED' and int(d.get('steps', -1)) == steps, str(d))
+
+
+def engines3_group():
+    import engines3_test
+    engines3_test.engines3_tests(check)
+
+
+def engines3_slow_group():
+    import engines3_test
+    engines3_test.engines3_slow(check)
 
 
 def list_tests():
@@ -151,9 +178,75 @@ def list_tests():
     check('whole list: no machine halts within 2e6 steps', not early, str(early))
 
 
+def stage2_group():
+    import stage2
+    stage2.stage2_tests(check)
+
+
+def bouncer_group():
+    import bouncer_test
+    bouncer_test.bouncer_tests(check)
+
+
+def repwl3_group():
+    import repwl3_test
+    repwl3_test.repwl3_tests(check)
+
+
+def rwlacc_group():
+    import rwlacc_test
+    rwlacc_test.rwlacc_tests(check)
+
+
+def ruleset_group():
+    import ruleset_test
+    ruleset_test.ruleset_tests(check)
+
+
+def blockdfa_group():
+    import blockdfa_test
+    blockdfa_test.blockdfa_tests(check)
+
+
+def backward_group():
+    import backward_test
+    backward_test.backward_tests(check)
+
+
+def bcps_h_group():
+    import bcps_h_test
+    bcps_h_test.bcps_h_tests(check)
+
+
+def ctl_group():
+    import ctl_test
+    ctl_test.ctl_tests(check)
+
+
+def repwlmod_group():
+    import repwlmod_test
+    repwlmod_test.repwlmod_tests(check)
+
+
+def wfar_group():
+    import wfar_test
+    wfar_test.wfar_tests(check)
+
+
+def stage2b_group():
+    import stage2b
+    stage2b.stage2b_tests(check)
+
+
+def stage3_group():
+    import registry_tests, deciders_contract
+    registry_tests.registry_tests(check)
+    deciders_contract.contract_tests(check)
+
+
 if __name__ == '__main__':
     args = sys.argv[1:]
-    groups = [stage0_tests, law_tests, negative_tests] + ([slow_tests] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
+    groups = [stage0_tests, law_tests, negative_tests, stage2_group, stage2b_group, bouncer_group, ruleset_group, wfar_group, repwl3_group, blockdfa_group, repwlmod_group, ctl_group, bcps_h_group, backward_group, stage3_group, engines3_group, rwlacc_group] + ([slow_tests, engines3_slow_group] if '--slow' in args else []) + ([list_tests] if '--list' in args else [])
     for g in groups:
         try:
             g()

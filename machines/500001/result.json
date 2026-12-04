@@ -1,0 +1,76 @@
+{
+ "id": 500001,
+ "string": "1RB1LB3RA2RA5RA4LA_1LA2RA2LB4LA---3LA",
+ "origin": "slice",
+ "status": "Proved",
+ "basis": "certificate",
+ "summary": "No halt in 3e10 steps. Left edge reaches -(2j+1) at step 3^(2j+1) - 2j(2j+1), exact for j=0..10. No block rule or proof attempted.",
+ "class": "Counter with exponential (powers of 3) extension times, law unproved",
+ "facts": [
+  {
+   "claim": "Left edge reaches -(2j+1) at step 3^(2j+1) - 2j(2j+1)",
+   "kind": "exact-law",
+   "support": "exact for j=0..10 on the extension log of ext.c; scripts not stored",
+   "proved": false
+  },
+  {
+   "claim": "No halt in 3e10 steps",
+   "kind": "observation",
+   "support": "plain C run; a run without a halt proves nothing",
+   "proved": false
+  },
+  {
+   "claim": "Never halts: finite automata reduction (3 states, separate left/right automata, nondeterministic) certificate accepted by its independent checker (tools/deciders/far_check.py)",
+   "kind": "theorem",
+   "support": "certificate re-checked by far_check-1; independent code but same author as the search; not a Lean proof",
+   "proved": true
+  }
+ ],
+ "runs": {
+  "max_steps": 30000000000,
+  "halted": false,
+  "tool": "plain C (ext.c, not stored)"
+ },
+ "reproduce": [],
+ "open": "Block rule and its proof; no proof attempted beyond the law. Halt is state B reading 4. The original scripts and Lean files for this machine are not stored (they were never saved to the project).",
+ "source_docs": [
+  "project: claude/README.md",
+  "project: claude/build.py"
+ ],
+ "deciders": {
+  "quick": {
+   "verdict": "Undecided",
+   "tier": "quick",
+   "attempts": 9,
+   "secs": 0.0,
+   "date": "2026-11-01",
+   "version": "stage2-1",
+   "note": "ladder exhausted; says nothing about the machine"
+  },
+  "far": {
+   "verdict": "Proved",
+   "tier": "far",
+   "attempts": 2,
+   "secs": 0.0,
+   "date": "2026-11-03",
+   "version": "stage2-1",
+   "decider": "far",
+   "params": {
+    "d": 3,
+    "shared": false,
+    "det": false,
+    "conflicts": 20000
+   },
+   "cert_file": "auto/cert_far.json.gz",
+   "checked_by": "far_check-1"
+  }
+ },
+ "status_history": [
+  {
+   "date": "2026-11-03",
+   "from": "Empirical/none",
+   "to": "Proved/certificate",
+   "why": "stage 2 certificate verified"
+  }
+ ]
+}

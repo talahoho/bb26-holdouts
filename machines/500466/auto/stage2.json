@@ -1,0 +1,497 @@
+{
+ "id": 500466,
+ "string": "1RB3RA1LA2LA2RB5RA_2LA4LA0RA5LA3LA---",
+ "version": "stage2-1",
+ "tier": "bcps_h",
+ "verdict": "Proved",
+ "secs": 0.01,
+ "attempts": [
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 118,
+   "secs": 0.0,
+   "b": 1,
+   "n": 2,
+   "hist": 1,
+   "lru": false,
+   "symbols": 14,
+   "decider": "bcps_h",
+   "params": {
+    "b": 1,
+    "n": 2,
+    "hist": 1,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 297,
+   "secs": 0.001,
+   "b": 1,
+   "n": 2,
+   "hist": 2,
+   "lru": false,
+   "symbols": 26,
+   "decider": "bcps_h",
+   "params": {
+    "b": 1,
+    "n": 2,
+    "hist": 2,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 181,
+   "secs": 0.001,
+   "b": 1,
+   "n": 2,
+   "hist": 12,
+   "lru": true,
+   "symbols": 107,
+   "decider": "bcps_h",
+   "params": {
+    "b": 1,
+    "n": 2,
+    "hist": 12,
+    "lru": true,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 144,
+   "secs": 0.0,
+   "b": 1,
+   "n": 3,
+   "hist": 1,
+   "lru": false,
+   "symbols": 14,
+   "decider": "bcps_h",
+   "params": {
+    "b": 1,
+    "n": 3,
+    "hist": 1,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 88,
+   "secs": 0.0,
+   "b": 1,
+   "n": 3,
+   "hist": 2,
+   "lru": false,
+   "symbols": 20,
+   "decider": "bcps_h",
+   "params": {
+    "b": 1,
+    "n": 3,
+    "hist": 2,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 969,
+   "secs": 0.002,
+   "b": 1,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 143,
+   "decider": "bcps_h",
+   "params": {
+    "b": 1,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 124,
+   "secs": 0.0,
+   "b": 2,
+   "n": 2,
+   "hist": 1,
+   "lru": false,
+   "symbols": 24,
+   "decider": "bcps_h",
+   "params": {
+    "b": 2,
+    "n": 2,
+    "hist": 1,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 105,
+   "secs": 0.0,
+   "b": 2,
+   "n": 2,
+   "hist": 2,
+   "lru": false,
+   "symbols": 33,
+   "decider": "bcps_h",
+   "params": {
+    "b": 2,
+    "n": 2,
+    "hist": 2,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 168,
+   "secs": 0.001,
+   "b": 2,
+   "n": 2,
+   "hist": 12,
+   "lru": true,
+   "symbols": 92,
+   "decider": "bcps_h",
+   "params": {
+    "b": 2,
+    "n": 2,
+    "hist": 12,
+    "lru": true,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 480,
+   "secs": 0.001,
+   "b": 2,
+   "n": 3,
+   "hist": 1,
+   "lru": false,
+   "symbols": 33,
+   "decider": "bcps_h",
+   "params": {
+    "b": 2,
+    "n": 3,
+    "hist": 1,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 1085,
+   "secs": 0.001,
+   "b": 2,
+   "n": 3,
+   "hist": 2,
+   "lru": false,
+   "symbols": 48,
+   "decider": "bcps_h",
+   "params": {
+    "b": 2,
+    "n": 3,
+    "hist": 2,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 670,
+   "secs": 0.002,
+   "b": 2,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 186,
+   "decider": "bcps_h",
+   "params": {
+    "b": 2,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 156,
+   "secs": 0.0,
+   "b": 3,
+   "n": 2,
+   "hist": 1,
+   "lru": false,
+   "symbols": 58,
+   "decider": "bcps_h",
+   "params": {
+    "b": 3,
+    "n": 2,
+    "hist": 1,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 148,
+   "secs": 0.0,
+   "b": 3,
+   "n": 2,
+   "hist": 2,
+   "lru": false,
+   "symbols": 64,
+   "decider": "bcps_h",
+   "params": {
+    "b": 3,
+    "n": 2,
+    "hist": 2,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 510,
+   "secs": 0.002,
+   "b": 3,
+   "n": 2,
+   "hist": 12,
+   "lru": true,
+   "symbols": 194,
+   "decider": "bcps_h",
+   "params": {
+    "b": 3,
+    "n": 2,
+    "hist": 12,
+    "lru": true,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 2024,
+   "secs": 0.003,
+   "b": 3,
+   "n": 3,
+   "hist": 1,
+   "lru": false,
+   "symbols": 75,
+   "decider": "bcps_h",
+   "params": {
+    "b": 3,
+    "n": 3,
+    "hist": 1,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 10724,
+   "secs": 0.024,
+   "b": 3,
+   "n": 3,
+   "hist": 2,
+   "lru": false,
+   "symbols": 139,
+   "decider": "bcps_h",
+   "params": {
+    "b": 3,
+    "n": 3,
+    "hist": 2,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 1594,
+   "secs": 0.007,
+   "b": 3,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 442,
+   "decider": "bcps_h",
+   "params": {
+    "b": 3,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 134,
+   "secs": 0.001,
+   "b": 4,
+   "n": 2,
+   "hist": 1,
+   "lru": false,
+   "symbols": 61,
+   "decider": "bcps_h",
+   "params": {
+    "b": 4,
+    "n": 2,
+    "hist": 1,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 126,
+   "secs": 0.001,
+   "b": 4,
+   "n": 2,
+   "hist": 2,
+   "lru": false,
+   "symbols": 64,
+   "decider": "bcps_h",
+   "params": {
+    "b": 4,
+    "n": 2,
+    "hist": 2,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 31286,
+   "secs": 0.121,
+   "b": 4,
+   "n": 2,
+   "hist": 12,
+   "lru": true,
+   "symbols": 725,
+   "decider": "bcps_h",
+   "params": {
+    "b": 4,
+    "n": 2,
+    "hist": 12,
+    "lru": true,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 3500,
+   "secs": 0.009,
+   "b": 4,
+   "n": 3,
+   "hist": 1,
+   "lru": false,
+   "symbols": 163,
+   "decider": "bcps_h",
+   "params": {
+    "b": 4,
+    "n": 3,
+    "hist": 1,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "HALT_REACHABLE_IN_ABSTRACTION",
+   "contexts": 2240,
+   "secs": 0.006,
+   "b": 4,
+   "n": 3,
+   "hist": 2,
+   "lru": false,
+   "symbols": 200,
+   "decider": "bcps_h",
+   "params": {
+    "b": 4,
+    "n": 3,
+    "hist": 2,
+    "lru": false,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  },
+  {
+   "result": "PROVED_NONHALT",
+   "contexts": 156628,
+   "secs": 0.468,
+   "b": 4,
+   "n": 3,
+   "hist": 12,
+   "lru": true,
+   "symbols": 818,
+   "check": {
+    "ok": true,
+    "msg": "closed: b=4 n=3 history=12 LRU, 156628 contexts, 597+12959 n-grams, 818 symbols, 150 blocks, no halting context",
+    "checker": "bcps_h_check-1"
+   },
+   "decider": "bcps_h",
+   "params": {
+    "b": 4,
+    "n": 3,
+    "hist": 12,
+    "lru": true,
+    "secs": 15.0,
+    "max_ctx": 200000
+   },
+   "cached": true
+  }
+ ],
+ "text": "Proved non-halting by bcps_h b=4 n=3 hist=12 lru=True; certificate re-checked independently: closed: b=4 n=3 history=12 LRU, 156628 contexts, 597+12959 n-grams, 818 symbols, 150 blocks, no halting context",
+ "cert_file": "cert_bcps_h.json.gz"
+}

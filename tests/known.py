@@ -31,3 +31,18 @@ KNOWN_STRINGS = {
 # Recorded edge-extension times (step at which the edge first reached distance m), exact in the notes.
 R500012 = [1, 18, 141, 910, 5465, 32106, 187493, 1093286, 6372785, 37144130, 216492861, 1261814078]
 L500012 = [5, 80, 541, 3288, 19381, 113280, 660685, 3851336, 22447973, 130837296, 762576765]
+
+
+# List machines proved non-halting by the stage 2 deciders added in stage 2b (RepWL / block CPS / FAR; 500010 by the literature-form RepWL, stage 2e), with the rung parameters
+# of one cheap proving configuration each (tests/stage2b.py re-runs them and re-checks the certificates).
+DECIDED_BY = {
+    500228: ('far', dict(d=2, shared=False, det=False, conflicts=20000)),
+    500395: ('far', dict(d=2, shared=False, det=False, conflicts=20000)),
+    500001: ('far', dict(d=3, shared=False, det=False, conflicts=20000)),
+    500038: ('far', dict(d=3, shared=False, det=False, conflicts=20000)),
+    500084: ('far', dict(d=3, shared=False, det=False, conflicts=20000)),
+    500443: ('far', dict(d=3, shared=False, det=False, conflicts=20000)),
+    500000: ('far', dict(d=4, shared=False, det=False, conflicts=20000)),
+    500010: ('repwl3', dict(b=111, T=2, secs=60, max_configs=60000, max_half=200)),
+    500281: ('block_cps', dict(b=4, n=3, secs=20, max_ctx=100000)),
+}

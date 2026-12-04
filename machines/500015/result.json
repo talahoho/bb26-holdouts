@@ -1,0 +1,103 @@
+{
+ "id": 500015,
+ "string": "1RB3LA5RA1RA5RB2LA_2LB1LA4LA3RB---2RA",
+ "origin": "slice",
+ "status": "Proved",
+ "basis": "lean",
+ "summary": "Proved non-halting in Lean (never_halts, axioms propext and Quot.sound, compiled here). Cc r (state A on a blank with `3^(r+3) (2 2 3 2 3)^r 2` to its right) reaches Cc (r+1) in exactly 6r^2+40r+51 steps; the left edge reaches -q at 2q^3-q^2-16q+16 (q>=3).",
+ "class": "Cubic bell: a left walker bouncing against a jumping marker",
+ "facts": [
+  {
+   "claim": "Cc r -> Cc (r+1) in exactly 6r^2+40r+51 steps (r=0,1 by decide, r>=2 symbolic)",
+   "kind": "theorem",
+   "support": "lean:round / never_halts",
+   "proved": true
+  },
+  {
+   "claim": "Cc r first reached at step 2r^3+17r^2+32r+13",
+   "kind": "exact-law",
+   "support": "Lean Cc_reached",
+   "proved": true
+  },
+  {
+   "claim": "Left edge reaches -q at 2q^3-q^2-16q+16",
+   "kind": "exact-law",
+   "support": "exact on all 1,144 left events of a 3e9-step run",
+   "proved": false
+  },
+  {
+   "claim": "The halting transition (B reading 4) is never reached",
+   "kind": "theorem",
+   "support": "lean:never_halts",
+   "proved": true
+  }
+ ],
+ "runs": {
+  "max_steps": 3000000000,
+  "halted": false,
+  "tool": "tools/fast.c (17 s)"
+ },
+ "lean": {
+  "file": "proof/BB26_500015.lean",
+  "theorem": "never_halts",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "native_decide": false,
+  "compiled_with": "lean 4.15.0"
+ },
+ "reproduce": [
+  {
+   "cmd": "cd machines/500015/proof && lean BB26_500015.lean   (Lean 4.15.0, core only)",
+   "checks": "the Lean file compiles; #print axioms",
+   "verified": "ran 2026-11-01: exit 0, no errors, no warnings; never_halts: propext, Quot.sound"
+  },
+  {
+   "cmd": "python3 tools/leancheck.py machines/500015/proof/BB26_500015.lean 500015",
+   "checks": "delta table equals the list string, no sorry",
+   "verified": "ran 2026-11-01: OK"
+  },
+  {
+   "cmd": "cd machines/500015 && python3 scripts/rule_check.py",
+   "checks": "fresh Cc(r)->Cc(r+1) in exactly 6r^2+40r+51 steps, r=0..59,80,100,150,200",
+   "verified": "ran 2026-11-01: OK for 64 values of r"
+  },
+  {
+   "cmd": "cd machines/500015 && python3 scripts/lemmas_check.py",
+   "checks": "every Lean lemma statement on 1,038 instances; L(q)=2q^3-q^2-16q+16 follows from the rule for q<300",
+   "verified": "ran 2026-11-01: all 1038 instances OK"
+  },
+  {
+   "cmd": "cd machines/500015 && python3 scripts/model.py",
+   "checks": "prelude, bounce and end phases of the round (list model identical to Lean step)",
+   "verified": "ran 2026-11-01: prelude, bounce, end ok"
+  },
+  {
+   "cmd": "gcc -O2 -w -o /tmp/fast tools/fast.c && /tmp/fast machines/500015/m.txt 3000000000 /tmp/ext.log && python3 machines/500015/scripts/law_check.py /tmp/ext.log",
+   "checks": "no halt (17 s for 3e9) and left-edge law L(q)=2q^3-q^2-16q+16 against ext.log (fast.c writes ext.log in cwd)",
+   "verified": "ran 2026-11-01: 3e8-step run: no halt, 531 left events, 0 mismatches; full 3e9 run not repeated; the repo simulator tools/fast.c produces the same log format (checked 2026-11-01 on 500014, 500015 at 3e8 steps: 0 law mismatches)"
+  },
+  {
+   "cmd": "cd machines/500015 && python3 scripts/tt.py A B  (also scripts/turns.py A B)",
+   "checks": "turn-level traces in the U/P alphabet used to decode the round",
+   "verified": "ran 2026-11-01: traces printed for steps 1000..1100"
+  }
+ ],
+ "open": "Nothing open for non-halting.",
+ "source_docs": [
+  "project: claude/README.md",
+  "project: claude/build.py"
+ ],
+ "deciders": {
+  "quick": {
+   "verdict": "Undecided",
+   "tier": "quick",
+   "attempts": 9,
+   "secs": 0.0,
+   "date": "2026-11-01",
+   "version": "stage2-1",
+   "note": "ladder exhausted; says nothing about the machine"
+  }
+ }
+}
