@@ -1,5 +1,5 @@
 FARX SWEEP over the 378,909 undecided machines of the 389,503 list
-status: PARTIAL (still running or interrupted)   generated 2026-12-05 00:50 UTC
+status: PARTIAL (still running or interrupted)   generated 2026-12-05 00:51 UTC
 
 new non-halting proofs (certificate accepted by far_check.py): 1587
 undecided now: 377322   (389,503 - 313 halters - 10,281 earlier FAR - 1587 farx)
