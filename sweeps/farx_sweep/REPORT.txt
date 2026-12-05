@@ -1,20 +1,20 @@
 FARX SWEEP over the 378,909 undecided machines of the 389,503 list
-status: PARTIAL (still running or interrupted)   generated 2026-12-05 17:24 UTC
+status: PARTIAL (still running or interrupted)   generated 2026-12-05 17:39 UTC
 
-new non-halting proofs (certificate accepted by far_check.py): 2900
-undecided now: 376009   (389,503 - 313 halters - 10,281 earlier FAR - 2900 farx)
+new non-halting proofs (certificate accepted by far_check.py): 2945
+undecided now: 375964   (389,503 - 313 halters - 10,281 earlier FAR - 2945 farx)
 
 pass  settings                                              chunks    machines   proved   yield   rejected  no-automaton  core-h  proofs/core-h
-d6    d=6 conf=10000 a0=1 sym=0 k.stable=2 k.simplify=0     298/758     149000     2900   1.95%         0             0    16.4        176
+d6    d=6 conf=10000 a0=1 sym=0 k.stable=2 k.simplify=0     308/758     154000     2945   1.91%         0             0    17.0        173
 d7    d=7 conf=10000 a0=1 sym=0 k.stable=2 k.simplify=0       0/758          0        0   0.00%         0             0     0.0          0
 
 yield by earlier hashlife reach (log10 steps); proved / run
 band                        d6                    d7
-<8             148/14502 1.02%             0/0 0.00%
-8-9            106/15319 0.69%             0/0 0.00%
+<8             179/16996 1.05%             0/0 0.00%
+8-9            120/17817 0.67%             0/0 0.00%
 9-10          987/100385 0.98%             0/0 0.00%
 10-11          737/10446 7.06%             0/0 0.00%
 11-12          829/6876 12.06%             0/0 0.00%
 12-14            93/1434 6.49%             0/0 0.00%
->=14                0/38 0.00%             0/0 0.00%
+>=14                0/46 0.00%             0/0 0.00%
 none                 0/0 0.00%             0/0 0.00%
