@@ -1,5 +1,5 @@
 FARX SWEEP over the 378,909 undecided machines of the 389,503 list
-status: COMPLETE   generated 2026-12-07 05:11 UTC
+status: COMPLETE   generated 2026-12-07 05:12 UTC
 
 new non-halting proofs (certificate accepted by far_check.py): 7563
 undecided now: 371346   (389,503 - 313 halters - 10,281 earlier FAR - 7563 farx)
