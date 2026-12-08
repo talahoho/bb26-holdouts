@@ -6,21 +6,25 @@ Self-contained section collecting every sweep run on the **live 389,503-machine 
 **Machine id here = 1-based line number in `data/holdouts_389503.txt.gz`.** This is *not* the repo's `500000+k` numbering
 (that one indexes `list/holdouts_500000_500500.txt`). Machines are identified by their code string, which is unambiguous.
 
-## Status (as of 2026-12-04)
+## Status (as of 2026-12-07, after the farx sweep)
 
 | Class | Machines | Basis |
 |---|---|---|
 | Halts (empirical) | 313 | found by hashlife/Cascade sweeps; step counts in `data/halters_313.txt` |
-| Non-halting, FAR-proved | 10,281 (2.64% of non-halters) | FAR certificate accepted by `tools/deciders/far_check.py`; 0 rejected; certificates in `data/far_certificates.zip` |
-| Undecided | 378,909 | every one was run at FAR d5 / 100,000 conflicts and none of the sweeps resolved it |
+| Non-halting, FAR-proved, earlier sweeps | 10,281 | FAR certificate accepted by `tools/deciders/far_check.py`; 0 rejected; certificates in `data/far_certificates.zip` |
+| Non-halting, FAR-proved, **farx sweep** | **7,563** | same checker, 0 rejected; certificates in `farx_sweep/results/`, list in `data/nonhalting_proved_farx.tsv` |
+| **Undecided** | **371,346** | `data/undecided_current.txt.gz` (before the farx sweep: 378,909) |
 
 Per-machine table: `data/machine_status_389503.tsv.gz` (`machine_id, machine_code, status, detail, reach_log10, deepest_far_stage`).
 `reach_log10` = log10 of steps reached in the earlier hashlife sweep (blank if never recorded). FAR success peaks for reach 1e10–1e14.
 
-## Latest sweep: farx (`farx_sweep/`)
+## Latest sweep: farx (`farx_sweep/`), complete 2026-12-07
 
-A new, much cheaper FAR search (C++ + Kissat, one start state per automaton) is being run over all 378,909 undecided machines.
-Method, pilots and how to resume: `farx_sweep/README.md`. Current counts: `farx_sweep/REPORT.txt`. The table above is the state **before** it.
+A new, much cheaper FAR search (C++ + Kissat, one start state per automaton) was run over all 378,909 machines that were undecided
+before it: d=6 on all, then d=7 on the survivors, 10,000 conflicts each. **7,563 new non-halting proofs** (4,689 + 2,874), none rejected,
+in 87 core-hours (about 44 h wall on 2 cores). That is about 87 proofs per core-hour, against about 19 per core-hour for the earlier FAR sweeps
+(10,281 proofs in 534 core-hours). Method, pilots, yields by reach band and how to resume: `farx_sweep/README.md`; totals: `farx_sweep/REPORT.txt`.
+The 371,346 machines left have now failed FAR d5 / 100,000 conflicts (Glucose) and also d6 and d7 at 10,000 conflicts (farx).
 
 ## Tool catalogue (candidates for future sweeps)
 
@@ -28,8 +32,8 @@ Method, pilots and how to resume: `farx_sweep/README.md`. Current counts: `farx_
 |---|---|---|---|
 | farx | non-halting, FAR with single start state | `farx_sweep/src/farx.cpp` | yes (this sweep) |
 | FAR (Python/Glucose), `far_check` | non-halting + independent checker | `../tools/deciders/far.py`, `far_check.py` | yes (S1-S5b) |
-| block CPS with history | non-halting | `../tools/deciders/bcps_h.py`; C++ port `nonhalting_far/bcps.cpp` | pilots only, 0 proofs |
-| WFAR | non-halting, weighted automata (counters) | `../tools/deciders/wfar*.{py,c}` | no |
+| block CPS with history | non-halting | `../tools/deciders/bcps_h.py`; C++ port `nonhalting_far/bcps.cpp` | pilots on the earlier list, 0 proofs (see `nonhalting_far/reports/`) |
+| WFAR | non-halting, weighted automata (counters) | `../tools/deciders/wfar.py`, `wfar_check.py`, `wfar_search.c` | not as a whole-list sweep |
 | RepWL (repwl3, repwlmod), CTL, block-DFA closure, ruleset, RWLAcc, bouncer, backward | non-halting / claim deciders | `../tools/deciders/` (catalogue: `../docs/DECIDERS.md`) | not as whole-list sweeps |
 | hashlife (hlb, hlx, hlz), Cascade (hcasc) | halter hunt | `halter_sweeps/src/` | yes |
 | hl2, Cascade, jit accelerators | halter hunt / reach | `../tools/hl2.cpp`, `casc.cpp`, `jitk.py`, `jitck.py` | slice project |

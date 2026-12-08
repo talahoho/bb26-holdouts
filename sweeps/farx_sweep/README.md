@@ -1,7 +1,28 @@
-# farx sweep: FAR with a single start state, over the 378,909 undecided machines (2026-12-04 onwards)
+# farx sweep: FAR with a single start state, over the 378,909 undecided machines (2026-12-04 to 2026-12-07)
 
 Input: every machine still UNDECIDED after the earlier sweeps (389,503 list - 313 halters - 10,281 FAR proofs).
 Snapshot: `input_status.tsv.gz`. **Only proofs made by this sweep are counted**; pilot proofs are not carried over.
+
+## Result (complete)
+
+**7,563 new non-halting proofs, 0 rejected.** 371,346 machines remain undecided (389,503 - 313 halters - 10,281 earlier FAR - 7,563).
+
+| pass | machines run | proved | yield | core-hours |
+|---|---|---|---|---|
+| d6, 10,000 conflicts | 378,909 | 4,689 | 1.24% | 39.6 |
+| d7, 10,000 conflicts (on d6 survivors) | 374,220 | 2,874 | 0.77% | 47.6 |
+| total | | 7,563 | 2.0% of 378,909 | 87.2 (about 44 h wall, 2 cores) |
+
+Yield by earlier hashlife reach (log10 steps), proved / run: d6 / d7 - reach under 8: 1245/127129, 751/125884; 8-9: 798/132301, 518/131503;
+9-10: 987/100385, 650/99398; 10-11: 737/10446, 504/9709; 11-12: 829/6876, 407/6047; 12-14: 93/1434, 44/1341; 14 and over: 0/338, 0/338.
+No NO_AUTOMATON (UNSAT) results were returned at these sizes; the rest hit the conflict limit.
+
+Checks after the run: all 7,563 certificates re-verified from scratch with `far_check.py` (0 bad); ids and code strings match
+`data/holdouts_389503.txt.gz`; no overlap with the 10,281 earlier proofs; no overlap with the 313 halters; 300 randomly chosen proved machines
+simulated 2e7 steps each without halting. The pilot estimate of about 10,000 was too high, mostly because the 900-machine pilot happened to show 1.5% in the largest group (reach under 9) where the full run gave 0.4-1.0%.
+The run was interrupted by two sandbox restarts (about 00:51 on 5 Dec and 06:07 on 5 Dec); finished blocks were kept and nothing was redone.
+
+Note on "decided": a proof is a certificate accepted by `far_check.py`. None of these is a Lean proof and none is registered under `machines/*/result.json`.
 
 ## The tool: `src/farx.cpp` (new)
 
@@ -33,8 +54,8 @@ A restricted search cannot make a proof unsound: each certificate is an ordinary
 | **d6 10k then d7 10k (union)** | **25** | about 0.92 |
 | d6 + d7 + d8 (union) | 29 | about 1.5 |
 
-Chosen: **d6 on everything, then d7 on the survivors, 10,000 conflicts each**: about 2.8% of the pilot sample, estimated 40-45 h
-wall on 2 cores. Adding d8 would take about 30 h more for about 0.4% more (under half the proofs per hour), so it was left out.
+Chosen: **d6 on everything, then d7 on the survivors, 10,000 conflicts each**: 2.8% of the pilot sample (the full sweep got 2.0%), estimated 40-45 h
+wall on 2 cores (actual: about 44 h). Adding d8 would take about 30 h more for about 0.4% more (under half the proofs per hour), so it was left out.
 Order: reach 1e10-1e14 first (highest yield), then 1e9-1e10, then the rest, shuffled within each band.
 
 ## Running, resuming, reporting
@@ -45,7 +66,7 @@ Order: reach 1e10-1e14 first (highest yield), then 1e9-1e10, then the rest, shuf
     python3 sweep.py status
     python3 report.py           # works on a partial run: publishes the lists and REPORT.txt
 
-While a session is running the sweep, progress is committed to the **`farx-sweep` branch** about every 20 minutes. To resume after an
+The sweep is complete. If it ever needs repeating or extending, progress was committed to the `farx-sweep` branch while it ran. To resume after an
 interruption: check out that branch, `./build.sh`, `python3 sweep.py run`. Results are bounded by conflicts, not time, so they reproduce.
 
 | path | contents |
