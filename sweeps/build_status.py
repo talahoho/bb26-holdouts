@@ -9,9 +9,10 @@ H=os.path.join(os.path.dirname(os.path.abspath(__file__)),'data')
 codes=[l.strip() for l in gzip.open(H+'/holdouts_389503.txt.gz','rt') if l.strip()]
 halt={l.split()[1]:l.split()[2] for l in open(H+'/halters_313.txt').read().splitlines()[1:] if l.strip()}
 proved={l.split('\t')[1]:l.split('\t')[2] for l in open(H+'/nonhalting_proved_10281.tsv').read().splitlines()[1:] if l.strip()}
-F=H+'/nonhalting_proved_farx.tsv'
-if os.path.exists(F):
-    proved.update({l.split('\t')[1]:l.split('\t')[2] for l in open(F).read().splitlines()[1:] if l.strip()})
+for fn in ('nonhalting_proved_farx.tsv','nonhalting_proved_ruleset.tsv','nonhalting_proved_farx2.tsv'):
+    F=H+'/'+fn
+    if os.path.exists(F):
+        proved.update({l.split('\t')[1]:l.split('\t')[2] for l in open(F).read().splitlines()[1:] if l.strip()})
 old={}
 p=H+'/machine_status_389503.tsv.gz'
 if os.path.exists(p):

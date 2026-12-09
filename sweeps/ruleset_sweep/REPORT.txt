@@ -1,0 +1,5 @@
+rule-set sweep rs1: 371346 machines run, 4089 proved (1.101%), 0 rejected on re-check, 18.8 core-h
+outcomes: NO_RULESET_FOUND 367257, PROVED_NONHALT 4089
+growth class sqrt: 169483 run,     2 proved (0.00%), 2.8 core-h, 0.06 s/machine
+growth class cbrt:  59665 run,  4087 proved (6.85%), 2.8 core-h, 0.17 s/machine
+growth class log : 142198 run,     0 proved (0.00%), 13.2 core-h, 0.33 s/machine

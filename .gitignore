@@ -11,3 +11,6 @@ sweeps/farx_sweep/build/
 sweeps/farx_sweep/results/*/*.tmp
 sweeps/farx_sweep/results/*/*.raw
 sweeps/farx_sweep/run.log
+
+sweeps/*/results/*/c*.jsonl
+sweeps/*/results/*/c*.raw
