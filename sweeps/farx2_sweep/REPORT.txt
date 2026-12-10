@@ -1,0 +1,5 @@
+farx2 sweep f8m: 735 chunks, 367257 machines run, 1956 proved (0.533%), 0 rejected on re-check, 0 NO_AUTOMATON, 51.5 core-h
+yield per core-hour: 38.0 proofs
+growth class sqrt: 169481 in input,    85 proved (0.05%)
+growth class cbrt:  55578 in input,     4 proved (0.01%)
+growth class log : 142198 in input,  1867 proved (1.31%)

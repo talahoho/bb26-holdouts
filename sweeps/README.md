@@ -6,19 +6,31 @@ Self-contained section collecting every sweep run on the **live 389,503-machine 
 **Machine id here = 1-based line number in `data/holdouts_389503.txt.gz`.** This is *not* the repo's `500000+k` numbering
 (that one indexes `list/holdouts_500000_500500.txt`). Machines are identified by their code string, which is unambiguous.
 
-## Status (as of 2026-12-07, after the farx sweep)
+## Status (as of 2026-12-10, after the three whole-list sweeps)
 
 | Class | Machines | Basis |
 |---|---|---|
 | Halts (empirical) | 313 | found by hashlife/Cascade sweeps; step counts in `data/halters_313.txt` |
-| Non-halting, FAR-proved, earlier sweeps | 10,281 | FAR certificate accepted by `tools/deciders/far_check.py`; 0 rejected; certificates in `data/far_certificates.zip` |
-| Non-halting, FAR-proved, **farx sweep** | **7,563** | same checker, 0 rejected; certificates in `farx_sweep/results/`, list in `data/nonhalting_proved_farx.tsv` |
-| **Undecided** | **371,346** | `data/undecided_current.txt.gz` (before the farx sweep: 378,909) |
+| Non-halting, FAR-proved, earlier sweeps | 10,281 | FAR certificate accepted by `tools/deciders/far_check.py`; certificates in `data/far_certificates.zip` |
+| Non-halting, FAR-proved, farx sweep (12-04..07) | 7,563 | same checker; `farx_sweep/`, list in `data/nonhalting_proved_farx.tsv` |
+| Non-halting, **rule-set induction sweep (12-08..09)** | **4,089** | certificates accepted by `tools/deciders/ruleset_check.py`; `ruleset_sweep/`, list in `data/nonhalting_proved_ruleset.tsv` |
+| Non-halting, **farx d8 mirrored sweep (12-09..10)** | **1,956** | same checker as farx; `farx2_sweep/`, list in `data/nonhalting_proved_farx2.tsv` |
+| **Undecided** | **365,301** | `data/undecided_current.txt.gz` (371,346 before the last two sweeps) |
 
-Per-machine table: `data/machine_status_389503.tsv.gz` (`machine_id, machine_code, status, detail, reach_log10, deepest_far_stage`).
-`reach_log10` = log10 of steps reached in the earlier hashlife sweep (blank if never recorded). FAR success peaks for reach 1e10–1e14.
+Per-machine table: `data/machine_status_389503.tsv.gz` (the status label NONHALT_FAR_PROVED covers every certificate kind; the detail column names the sweep or stage). `data/growth_class_389503.tsv.gz`: tape-growth class of every machine (width exponent between 1e5 and 1e6 steps: sqrt, cbrt, log).
 
-## Latest sweep: farx (`farx_sweep/`), complete 2026-12-07
+## Whole-list sweeps of 2026-12-08..10 (read these first)
+
+Rule: each sweep is one decider setting run over every still-undecided machine, with no class filtering. Details and per-class yields: `ruleset_sweep/README.md`, `farx2_sweep/README.md`.
+
+| sweep | setting | machines | new proofs | core-h | proofs / core-h |
+|---|---|---|---|---|---|
+| 1 | rule-set induction, 300k steps, 1 s cap | 371,346 | 4,089 (1.10%) | 18.8 | 217 |
+| 2 | farx d8, mirrored, seed 2, 10k conflicts | 367,257 | 1,956 (0.53%) | 51.5 | 38 |
+
+Running it: `run_queue.sh` (resumable; each driver skips finished chunks). The sandbox this was run in only keeps jobs alive while a session is active and restarted about every 4 to 10 hours, so finished chunks are kept on disk and the queue is simply started again.
+
+## Earlier sweep: farx (`farx_sweep/`), complete 2026-12-07
 
 A new, much cheaper FAR search (C++ + Kissat, one start state per automaton) was run over all 378,909 machines that were undecided
 before it: d=6 on all, then d=7 on the survivors, 10,000 conflicts each. **7,563 new non-halting proofs** (4,689 + 2,874), none rejected,
@@ -30,7 +42,8 @@ The 371,346 machines left have now failed FAR d5 / 100,000 conflicts (Glucose) a
 
 | tool | kind | where | run on the 389,503 list? |
 |---|---|---|---|
-| farx | non-halting, FAR with single start state | `farx_sweep/src/farx.cpp` | yes (this sweep) |
+| farx | non-halting, FAR with single start state | `farx_sweep/src/farx.cpp` | yes (d6/d7; d8 mirrored in `farx2_sweep/`) |
+| rule-set induction | non-halting, bouncer / nested-loop induction | `../tools/deciders/ruleset.py`, `ruleset_check.py` | yes (`ruleset_sweep/`) |
 | FAR (Python/Glucose), `far_check` | non-halting + independent checker | `../tools/deciders/far.py`, `far_check.py` | yes (S1-S5b) |
 | block CPS with history | non-halting | `../tools/deciders/bcps_h.py`; C++ port `nonhalting_far/bcps.cpp` | pilots on the earlier list, 0 proofs (see `nonhalting_far/reports/`) |
 | WFAR | non-halting, weighted automata (counters) | `../tools/deciders/wfar.py`, `wfar_check.py`, `wfar_search.c` | not as a whole-list sweep |
