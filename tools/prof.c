@@ -1,4 +1,4 @@
-// Stage 1 profiling simulator for BB(2,6).
+// Profiling simulator for BB(2,6).
 // usage: prof "<machine>" maxsteps outdir [maxev]
 // Writes outdir/summary.json, outdir/ext_L.txt, outdir/ext_R.txt ("pos step" per edge extension, capped at maxev
 // per side, default 2000000), outdir/snaps.jsonl (tape snapshots at geometrically spaced extension events).

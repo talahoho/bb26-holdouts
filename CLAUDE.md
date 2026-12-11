@@ -1,12 +1,10 @@
 # Instructions for sessions working in this repo
 
-* Read `PROCESS.md` first. Machine ids: `500000 + k` is line `k + 1` of `list/holdouts_500000_500500.txt`.
-* To start a machine: `python3 tools/triage.py <id>`. It copies the string from the list and runs the pipeline. Never type a machine string.
-* Read `machines/<id>/auto/profile.md`, not raw logs.
-* A run without a halt proves nothing. Status labels are defined in `README.md`.
+* Read `docs/LESSONS.md` before choosing an experiment, `docs/AVENUES.md` for what to try, `docs/TOOLS.md` for what exists.
+* Machine id = 1-based line number in `data/holdouts_389503.txt.gz`. Copy machine strings by script, never type them.
+* A run without a halt proves nothing: say "undecided". **Proved** only if a certificate is accepted by its independent checker (`tools/deciders/checkers.py`); external or unverified provers give claims only. A halter found by one engine family should be confirmed by another or by plain simulation.
+* Sweeps: one decider setting over every undecided machine, resumable chunks, one commit per finished sweep (no checkpoint commits). Put it in `sweeps/<name>/` with a README saying setting, input, yield, cost.
+* After adding results: append to `data/halters.txt` or add `data/nonhalting_proved_<sweep>.tsv`, run `python3 tools/build_status.py`, update `README.md` and `docs/RESULTS.md`.
+* A new decider needs a plug-in entry with positive and negative controls and checker corruption tests (`tools/deciders/README.md`).
 * Do not spend effort on cyclers and translated cyclers; they do not occur in these holdouts.
-* Stage 2: `python3 tools/decide.py <id> [--tier standard]` (or `triage.py <id> --decide`). Only certificates accepted by their independent checker (`tools/deciders/checkers.py` dispatches to certcheck / block_cps_check / repwl_check / far_check) are Proved; Ligocki's results are Claimed. Do not use the bbchallenge-deciders Python RepWL/FAR/NGramCPS: they are 2-symbol only. `MIGRATION.md` lists what is missing.
-* Results live in `machines/<id>/result.json` (schema `docs/RESULT_SCHEMA.md`); `RESULTS.md` is generated: never edit it, run `python3 tools/registry.py build`. A label must match its evidence: `python3 tools/registry.py validate`. A Lean proof counts only after `lean` compiled it here and `tools/leancheck.py` matched its `delta` to the list string. Machines marked `lean-missing` are claims we cannot reproduce.
-* A new decider needs a plug-in entry in `tools/deciders/plugins.py` with self-tests (positive and negative controls, corruption tests for the checker); see `tools/deciders/README.md`. `python3 tests/deciders_contract.py` must pass.
-* Lean 4.15.0 (core only) is not preinstalled; recipes and the toolchain note are in `docs/RECIPES.md`.
-* Before finishing, run `python3 tests/run.py`.
+* Before finishing, run `python3 tests/run.py` (in the background: it takes over 10 minutes).

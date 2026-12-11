@@ -6,7 +6,7 @@ Results from here are CLAIMS: they are never reported as Proved until our own ce
 
   sligocki/busy-beaver  Code/CPS.py (block size, window, fixed/LRU history), Code/CTL1..4.py   symbol-general: usable
   bbchallenge/bbchallenge-deciders  RepWL, FAR, NGramCPS reproductions, Rust/Go deciders       2-symbol (BB(5)) only:
-        NOT usable.  RepWL ran on a 6-symbol string and printed 'halting configuration reached' for 500014, i.e. it
+        NOT usable.  RepWL ran on a 6-symbol string and printed 'halting configuration reached' for a 6-symbol machine, i.e. it
         does not understand the alphabet; FAR hard-codes range(2).  They are not wrapped on purpose.
 """
 import os, re, subprocess, time, sys, json
@@ -78,7 +78,7 @@ def run_ctl(string, kind, cutoff, block_size, offset, secs=60):
     return {'result': res, 'secs': round(time.time() - t0, 2), 'argv': argv[1:]}
 
 
-# ---- Ligocki's accelerated simulator / rule prover (Macro_Simulator, Enumerate options), stage 2m -----------------------------
+# ---- Ligocki's accelerated simulator / rule prover (Macro_Simulator, Enumerate options) -----------------------------
 # Needs Python >= 3.14 and gmpy2/protobuf/psutil, so it runs in its own venv (made with `uv`) under .cache/ext/.  Claim only: the
 # upstream prover emits no certificate.  A halt report is returned as HALT_REPORTED (a lead to verify with a plain simulator, not a result).
 LIGOCKI_MACRO = {'commit': '62f9c36e70d15b266a33a05b29e9c6de3e934916'}

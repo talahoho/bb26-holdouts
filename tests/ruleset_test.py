@@ -3,7 +3,7 @@
 
  1. REGRESSION: every certificate of the older single-parameter bouncer decider found on random 2-state 6-symbol machines is accepted by the rule-set checker
     (a rule-set certificate with no rules is a bouncer certificate)
- 2. LIST: the stored certificates (list/ruleset_certs/c<id>.json) of the list machines are accepted again by the checker; a sample is re-found by the search
+ 2. STORED: the stored certificates (data/certs/ruleset.json.gz) are accepted again by the checker; a sample is re-found by the search
  3. SEMANTICS: every rule (and the top rule) of a sample of certificates is run on the REAL machine for concrete parameter values: from lhs the machine reaches
     exactly rhs without halting
  4. CORRUPTION: each of the following changes to a good certificate is rejected: rhs of a rule changed, a hint removed, hint instantiated below its lower bound,
@@ -12,7 +12,7 @@
  5. TRANSPLANT: certificates applied to mutants of their machine that halt within 2e5 steps are rejected
  6. SOUNDNESS corpus: random machines, every certificate found is accepted; no machine that halts within 2e5 steps is proved
 """
-import os, sys, json, copy, glob, random, itertools
+import os, sys, json, copy, gzip, random, itertools
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 for sub in ('../tools', '../tools/deciders'):
@@ -22,10 +22,9 @@ from repwl3_test import rnd, halts_within
 
 
 def load_certs():
-    out = {}
-    for f in sorted(glob.glob(os.path.join(ROOT, 'list', 'ruleset_certs', 'c*.json'))):
-        out[int(os.path.basename(f)[1:-5])] = json.load(open(f))
-    return out
+    """machine string -> stored rule-set certificate."""
+    with gzip.open(os.path.join(HERE, 'data', 'certs', 'ruleset.json.gz'), 'rt') as f:
+        return json.load(f)
 
 
 def bouncer_to_ruleset(cert):
@@ -157,30 +156,30 @@ def ruleset_tests(check):
     check('ruleset 1: %d bouncer-1 certificates on random machines are all accepted by the rule-set checker' % n_b, n_b >= 15 and n_ok == n_b, '%d of %d' % (n_ok, n_b))
     # ---------------------------------------------------------------- 2
     certs = load_certs()
-    acc = sum(rc.check(tm.from_list(i), c)[0] for i, c in certs.items())
-    check('ruleset 2a: all %d stored list certificates are accepted by the checker' % len(certs), len(certs) >= 30 and acc == len(certs), '%d accepted' % acc)
+    acc = sum(rc.check(i, c)[0] for i, c in certs.items())
+    check('ruleset 2a: all %d stored certificates are accepted by the checker' % len(certs), len(certs) >= 30 and acc == len(certs), '%d accepted' % acc)
     sample = sorted(certs)[::6][:6]
     refound = 0
     for i in sample:
-        r = ruleset.decide(tm.from_list(i), 300000, secs=40)
+        r = ruleset.decide(i, 300000, secs=40)
         refound += r['result'] == 'PROVED_NONHALT'
-    check('ruleset 2b: the search re-finds %d of %d sampled list machines' % (refound, len(sample)), refound == len(sample), '%d' % refound)
+    check('ruleset 2b: the search re-finds %d of %d sampled stored machines' % (refound, len(sample)), refound == len(sample), '%d' % refound)
     # ---------------------------------------------------------------- 3
     bad = tot = 0
     for i in sorted(certs)[::4][:8]:
-        b, n = semantics(tm.from_list(i), certs[i], per_rule=4, rng=rng); bad += b; tot += n
+        b, n = semantics(i, certs[i], per_rule=4, rng=rng); bad += b; tot += n
     check('ruleset 3: every rule of 8 certificates holds on the real machine for concrete parameters (%d instances)' % tot, bad == 0 and tot > 100, '%d failures' % bad)
     # ---------------------------------------------------------------- 4
     not_rej = []; total = 0
     for i in sorted(certs)[::3][:10]:
         for name, c in corruptions(certs[i]):
             total += 1
-            if rc.check(tm.from_list(i), c)[0]: not_rej.append((i, name))
+            if rc.check(i, c)[0]: not_rej.append((i, name))
     check('ruleset 4: %d corrupted certificates are all rejected' % total, not not_rej and total > 100, str(not_rej[:6]))
     # ---------------------------------------------------------------- 5
     n_mut = n_rej = 0
     for i in sorted(certs)[::3][:12]:
-        for m in mutants(rng, tm.from_list(i), want=5):
+        for m in mutants(rng, i, want=5):
             n_mut += 1; n_rej += not rc.check(m, certs[i])[0]
     check('ruleset 5: certificates applied to %d mutants that halt are all rejected' % n_mut, n_mut >= 30 and n_rej == n_mut, '%d rejected' % n_rej)
     # ---------------------------------------------------------------- 6

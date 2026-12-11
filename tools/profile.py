@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Stage 1: simulation profile.
+"""Simulation profile of one machine.  usage: profile.py <line number in the list> [--budget 1e9]
 
 run(id, budget) compiles and runs tools/prof.c, cross-checks it against the independent Python reference
 simulator (steps 1e4, 1e5, 1e6, and the halt if it is early) and against the independent C simulator tools/fast.c
 (final state, or the halt), classifies the growth of the tape width, finds exact laws for the edge-extension
-times, and records transition usage and tape snapshots.  Output: machines/<id>/auto/stage1.json.
+times, and records transition usage and tape snapshots.  Output: runs/<id>/auto/profile.json.
 A bounded run is never reported as non-halting.
 """
 import os, sys, json, math, subprocess, time, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tm, laws
 
-VERSION = 'stage1-5'
+VERSION = 'profile-5'
 CACHE = os.path.join(tm.ROOT, '.cache')
 
 
@@ -144,9 +144,9 @@ def hints(summ, g, laws_L, laws_R, us):
         side = 'left' if g.get('left_frozen') else 'right'
         h.append('The %s edge is frozen (last extension at step %s): analyse the active window, not the extension times.' % (side, g.get('left_last_extension') if side == 'left' else g.get('right_last_extension')))
     if cls == 'log-like':
-        h.append('Log width: counter. Route: word-level macro map on the word next to the left edge plus block-lift rounds (500020, 500019 as templates).')
+        h.append('Log width: counter. Route: word-level macro map on the word next to the left edge plus block-lift rounds.')
     elif cls == 't^(1/3)':
-        h.append('Width ~ t^(1/3): cubic bell. If an exact polynomial edge law is below, go to sweep lemmas and a round lemma in Lean (500014, 500015 as templates).')
+        h.append('Width ~ t^(1/3): cubic bell. If an exact polynomial edge law is below, go to sweep lemmas and a round lemma in Lean.')
     elif cls == 't^(1/2)':
         h.append('Width ~ sqrt t: bouncer, or bouncer plus counter. Run the bouncer decider, RepWL, FAR and NGramCPS with history first.')
     elif cls.startswith('between log'):
@@ -181,12 +181,16 @@ def _snaps(path, keep=4, maxlen=400):
 
 def run(mid, budget=1e9, force=False, xcheck_c=True, mdir=None):
     mid = int(mid)
-    mdir = mdir or os.path.join(tm.ROOT, 'machines', str(mid))
+    mdir = mdir or os.path.join(tm.ROOT, 'runs', str(mid))
+    if not os.path.exists(os.path.join(mdir, 'm.txt')):
+        os.makedirs(mdir, exist_ok=True)
+        with open(os.path.join(mdir, 'm.txt'), 'w') as f:
+            f.write(tm.from_list(mid) + '\n')
     mfile = os.path.join(mdir, 'm.txt')
     s = tm.validate(open(mfile).read())
     key = tm.sha('|'.join([s, VERSION, '%d' % int(budget), str(xcheck_c)]))
     adir = os.path.join(mdir, 'auto')
-    jpath = os.path.join(adir, 'stage1.json')
+    jpath = os.path.join(adir, 'profile.json')
     if not force and os.path.exists(jpath):
         try:
             old = json.load(open(jpath))

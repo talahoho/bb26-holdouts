@@ -13,10 +13,8 @@ Search (no proof here, the checker proves everything):
      (period <= maxp, >= minc copies); find the longest recent window of samples with the same structure and exponents that grow
      affinely (a_i >= 0);
   3. build S(n) from the window, ask the checker; do the same for the mirror-image machine.
-ABILITY NOTICE (measured 2026-11-03, docs/DECIDERS.md "Bouncer decider"): sound, but it proves 0 of the 501 list machines (budgets 300,000 and
-1,500,000 steps, mirror tried).  It decides only simple bouncers (one growing block, literal ends) and every such machine tried was already
-decided by n-gram CPS.  It does NOT decide the sqrt-width holdouts 500006, 500010, 500016, 500022: their growing blocks contain inner transfer loops
-that the chain rule cannot cross.  "No proof" from this decider says nothing about a machine.  A stronger engine is item D1 in MIGRATION.md.
+ABILITY NOTICE: sound, but decides only simple bouncers; it does not cross growing blocks that contain inner transfer loops (see ruleset.py).
+"No proof" from this decider says nothing about a machine.
 usage: python3 tools/deciders/bouncer.py <machine string | id> [--budget STEPS] [--cert FILE]
 """
 import os, sys, time

@@ -22,7 +22,7 @@ Checks after the run: all 7,563 certificates re-verified from scratch with `far_
 simulated 2e7 steps each without halting. The pilot estimate of about 10,000 was too high, mostly because the 900-machine pilot happened to show 1.5% in the largest group (reach under 9) where the full run gave 0.4-1.0%.
 The run was interrupted by two sandbox restarts (about 00:51 on 5 Dec and 06:07 on 5 Dec); finished blocks were kept and nothing was redone.
 
-Note on "decided": a proof is a certificate accepted by `far_check.py`. None of these is a Lean proof and none is registered under `machines/*/result.json`.
+Note on "decided": a proof is a certificate accepted by `far_check.py`. None of these is a Lean proof.
 
 ## The tool: `src/farx.cpp` (new)
 
@@ -58,6 +58,10 @@ Chosen: **d6 on everything, then d7 on the survivors, 10,000 conflicts each**: 2
 wall on 2 cores (actual: about 44 h). Adding d8 would take about 30 h more for about 0.4% more (under half the proofs per hour), so it was left out.
 Order: reach 1e10-1e14 first (highest yield), then 1e9-1e10, then the rest, shuffled within each band.
 
+## Results files
+
+`results/<pass>/certs.jsonl.gz` (chunk, id, code, certificate) and `chunks.jsonl.gz` (per-chunk counts). `sweep.py` and `report.py` expand them into per-chunk files when needed.
+
 ## Running, resuming, reporting
 
     pip install python-sat      # only needed for the older tools/deciders/far.py, not for farx
@@ -66,17 +70,16 @@ Order: reach 1e10-1e14 first (highest yield), then 1e9-1e10, then the rest, shuf
     python3 sweep.py status
     python3 report.py           # works on a partial run: publishes the lists and REPORT.txt
 
-The sweep is complete. If it ever needs repeating or extending, progress was committed to the `farx-sweep` branch while it ran. To resume after an
-interruption: check out that branch, `./build.sh`, `python3 sweep.py run`. Results are bounded by conflicts, not time, so they reproduce.
+The sweep is complete. Results are bounded by conflicts, not time, so they reproduce.
 
 | path | contents |
 |---|---|
 | `results/<pass>/cNNNN.json` | per-chunk counts, CPU time, settings, ids with NO_AUTOMATON, rejected ids |
 | `results/<pass>/cNNNN.certs.jsonl.gz` | accepted certificates |
 | `REPORT.txt` | totals and yield by reach (generated) |
-| `../data/nonhalting_proved_farx.tsv` | machines proved by this sweep (generated) |
-| `../data/undecided_current.txt.gz` | machines still undecided (generated) |
-| `../data/machine_status_389503.tsv.gz` | full status table (regenerated) |
+| `../../data/nonhalting_proved_farx.tsv` | machines proved by this sweep (generated) |
+| `../../data/undecided_current.txt.gz` | machines still undecided (generated) |
+| `../../data/machine_status_389503.tsv.gz` | full status table (regenerated) |
 
-Caveats: Proved means a certificate accepted by `far_check.py`; nothing here is a Lean proof, and nothing is registered in `machines/*/result.json`.
+Caveats: Proved means a certificate accepted by `far_check.py`; nothing here is a Lean proof.
 A machine without a proof is undecided, nothing more.

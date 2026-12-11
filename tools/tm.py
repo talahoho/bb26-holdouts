@@ -3,11 +3,10 @@
 A machine string is 'XXXXXX_YYYYYY' where each X is 'wDs' (write w in 0..5, move D in L/R, next state s in A/B)
 or '---' for the halting transition.  Start: state A, blank tape, head at cell 0.
 """
-import re, os, sys, json, hashlib
+import re, os, sys, json, hashlib, gzip
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIST = os.path.join(ROOT, 'list', 'holdouts_500000_500500.txt')
-LIST_BASE_ID = 500000
+LIST = os.path.join(ROOT, 'data', 'holdouts_389503.txt.gz')
 _T = r'(?:[0-5][LR][AB]|---)'
 _PAT = re.compile('^' + _T * 6 + '_' + _T * 6 + '$')
 FNV_OFF = 1469598103934665603
@@ -35,21 +34,21 @@ def parse(s):
 
 
 def read_list():
-    with open(LIST) as f:
+    with gzip.open(LIST, 'rt') as f:
         return [validate(x) for x in f.read().split('\n') if x.strip()]
 
 
-def id_to_line(mid):
-    """Machine id -> 1-based line number in the slice list."""
-    return int(mid) - LIST_BASE_ID + 1
+_LIST_CACHE = []
 
 
 def from_list(mid):
-    L = read_list()
-    k = id_to_line(mid)
-    if not 1 <= k <= len(L):
-        raise KeyError('id %s is not in the slice list (%d lines)' % (mid, len(L)))
-    return L[k - 1]
+    """Machine id (= 1-based line number in the holdout list) -> machine string."""
+    if not _LIST_CACHE:
+        _LIST_CACHE.extend(read_list())
+    k = int(mid)
+    if not 1 <= k <= len(_LIST_CACHE):
+        raise KeyError('id %s is not in the list (%d lines)' % (mid, len(_LIST_CACHE)))
+    return _LIST_CACHE[k - 1]
 
 
 def run_ref(s, checks, stop_on_halt=True):

@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 for sub in ('..', '../tools', '../tools/deciders'):
     sys.path.insert(0, os.path.join(HERE, sub))
 import tm, plugins, decide
+import controls
 
 
 def contract_tests(check, names=None):
@@ -50,7 +51,7 @@ def contract_tests(check, names=None):
                 check(tag + 'at least 2 corruptions are defined', len(bad) >= 2)
                 for bn, bc in bad:
                     check(tag + 'checker rejects corruption "%s" (%s)' % (bn, c.name), not d.check(c.string, bc)[0])
-                other = tm.from_list(500014)
+                other = controls.CUBIC_A
                 check(tag + 'certificate of "%s" is rejected for another machine' % c.name, not d.check(other, cert)[0])
     return skipped
 

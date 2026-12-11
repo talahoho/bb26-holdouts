@@ -5,8 +5,8 @@
 # Output: lines per machine; halted machines are reported by the tool (grep the output as in README).  Machine id = line number in the list.
 set -e
 cd "$(dirname "$0")"; OUT=${2:-run_hlb}; mkdir -p $OUT
-[ -f ../data/holdouts_389503.txt ] || gunzip -k ../data/holdouts_389503.txt.gz
-L=../data/holdouts_389503.txt
+[ -f ../../data/holdouts_389503.txt ] || gunzip -k ../../data/holdouts_389503.txt.gz
+L=../../data/holdouts_389503.txt
 case "$1" in
  pass1)  T=hlb;  A="0.010 18 17 1";;                      # (16,21845), 10 ms, 2^18/2^17
  sweep2) T=hlb2; A="0.008 18 17 2";;                      # (8,30000)+(18,12345), 8 ms each

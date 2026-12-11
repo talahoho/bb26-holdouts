@@ -23,7 +23,7 @@ ROOT = tm.ROOT
 GO = {'url': 'https://github.com/Iijil1/MITMWFAR', 'commit': '3937731f9e1d801d6f6d77cf44787f93fc1ffc76'}
 
 
-# 2-state 6-symbol machines found by a seeded random hunt (none is a list machine); proved with non-zero weights at n <= 10.  The first two of the
+# 2-state 6-symbol machines found by a seeded random hunt (not from the holdout list); proved with non-zero weights at n <= 10.  The first two of the
 # last three need weights: with wpairs=0 (a plain MITM-DFA) no proof exists up to n=10; the third is also beyond Boolean FAR with 2-3 states.
 WEIGHTED_2x6 = ['5LB4RA2RB1RA2RB---_0RB3RB0LA0RA2RA1RA', '5LB0RA2LA2RA---2LA_3RB4LB1LB1LA0RA4RA', '2RB0LB0RA1LB2LB3LB_5LA---2RA5RB5RB2LB', '3LB2RA2RA2RB5LB2RA_1RB---2RA5RA2RA1LA',
                 '4LB5LB0LA3RA3RA5LA_2RA3RB5RB0LB0RA---', '2RB0RB1LA4RA---3LB_2LA4RB0RA4RB5RA2RB', '4RB---4RA0LB0RB4RB_3LB1RB0LB0RA1LA5RA', '4LB---1RB1LA---3RB_4RB0RB1LA0RA3RB5RA']
@@ -170,7 +170,7 @@ def wfar_tests(check):
         r = wfar.decide(m, n=9, wpairs=1, mem=1, nodes=3_000_000)
         if r['result'] == 'PROVED_NONHALT' and wfar_check.check(m, r['cert'])[0]:
             refound += 1; weighted += any(w for key in 'LR' for row in r['cert'][key]['delta'] for _, w in row) > 0
-    check('wfar 1: our search re-proves %d of the 17 community machines at n=9, one weight pair, memory 1 (the other %d came from larger searches, see docs/DECIDERS.md); every proof uses non-zero weights (irregular)' % (refound, 17 - refound), refound >= 12 and weighted == refound, '%d re-proved, %d weighted' % (refound, weighted))
+    check('wfar 1: our search re-proves %d of the 17 community machines at n=9, one weight pair, memory 1 (the other %d came from larger searches); every proof uses non-zero weights (irregular)' % (refound, 17 - refound), refound >= 12 and weighted == refound, '%d re-proved, %d weighted' % (refound, weighted))
     # two more community machines need a larger base automaton (13 chosen transitions); searching only that size is fast
     more = 0
     for m, mem in (('1RB1LC_1LC1RA_0LE0LD_0RA1RD_---0LC', 0), ('1RB1LC_1LB1RA_0LE0LD_0RA1RD_---0LC', 1)):

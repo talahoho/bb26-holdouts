@@ -1,7 +1,7 @@
 HASHLIFE HALTER SWEEP - FULL REPORT
 ===================================
 List swept: 2x6_holdouts_389503.txt (389,503 machines, 2 states x 6 symbols). Run on 2 CPU cores.
-machine_id = 1-based line number in that list file (NOT the project's 5000xx numbering).
+machine_id = 1-based line number in that list file.
 steps      = transitions executed before the halt; the halting transition itself is not counted (same convention as the project's fast.c / acck / hl2).
 Result: 148 distinct halters. 100 from Session 1, 48 more from Session 2. Nothing was saved to the project.
 
@@ -28,7 +28,7 @@ Session 1 total 100 distinct; Session 2 adds 48; grand total 148.
 
 2. TOOLS
 --------
-Engine: the project's claude/tools/hl2.cpp (unbounded two-sided hashlife for k-symbol Turing machines, hash-consed binary tree, adaptive root level,
+Engine: tools/hl2.cpp (unbounded two-sided hashlife for k-symbol Turing machines, hash-consed binary tree, adaptive root level,
 copying GC, exact u128 step counts). It was read from the project, not modified there. All batch tools below embed a copy of its engine code and replace
 only main(); copies live in the session scratchpad (src/), not in the project.
   hlb.cpp    batch driver: one process sweeps many machines; per-machine table reset; time check every 256 calls (hl2 checks every 16,384) so ms budgets are honoured.

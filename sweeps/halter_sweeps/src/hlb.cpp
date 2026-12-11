@@ -1,4 +1,4 @@
-// hlb.cpp - batch driver around the project's hl2 unbounded hashlife (engine code copied from claude/tools/hl2.cpp, main replaced).
+// hlb.cpp - batch driver around the hl2 unbounded hashlife (engine code copied from tools/hl2.cpp, main replaced).
 // usage: hlb listfile start stride secs_per_cfg mb hms_log2 cfgs   (machines start, start+stride, ...)  cfgs = number of (level,phase) configs tried
 #include <cstdio>
 #include <cstdlib>

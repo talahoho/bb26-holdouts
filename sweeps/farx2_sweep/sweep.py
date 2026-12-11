@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor, FIRST_COMPLETED, wait
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [os.path.join(REPO, 'tools'), os.path.join(REPO, 'tools', 'deciders')]
 import far_check
-STATUS = os.path.join(REPO, 'sweeps', 'data', 'machine_status_389503.tsv.gz')
+STATUS = os.path.join(REPO, 'data', 'machine_status_389503.tsv.gz')
 RES = os.path.join(HERE, 'results'); BIN = os.environ.get('FARX', os.path.join(HERE, '..', 'farx_sweep', 'bin', 'farx'))
 CHUNK = 500; SEED = 20261208
 COMMON = ['conf=10000', 'a0=1', 'sym=0', 'k.stable=2', 'k.simplify=0']
@@ -39,7 +39,7 @@ def machines():
         with gzip.open(fn, 'rt') as f:
             proved |= {json.loads(l)['id'] for l in f if l.strip()}
     rows = []
-    with gzip.open(os.path.join(REPO, 'sweeps', 'data', 'undecided_current.txt.gz'), 'rt') as f:
+    with gzip.open(os.path.join(REPO, 'data', 'undecided_current.txt.gz'), 'rt') as f:
         for l in f:
             i, code = l.split()
             if int(i) not in proved: rows.append((int(i), code))

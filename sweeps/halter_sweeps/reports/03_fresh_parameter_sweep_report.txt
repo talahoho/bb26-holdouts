@@ -1,6 +1,6 @@
 FRESH-PARAMETER HASHLIFE SWEEP - REPORT
 =======================================
-Machines swept: 389,232 (all of 2x6_holdouts_389503.txt except the 271 known halters). Engine: hlz (smart hashlife, project hl2 engine with no bounce cap, generation-stamped memo,
+Machines swept: 389,232 (all of 2x6_holdouts_389503.txt except the 271 known halters). Engine: hlz (smart hashlife, hl2 engine with no bounce cap, generation-stamped memo,
 health-based time extension). 2 cores. Nothing saved to the project.
 
 RESULT: 42 new halters (none among the earlier 271; combined total 313). Steps 3.2e8 to 1.5e13 (log10 8.5 to 13.2): 12 at 1e8, 15 at 1e9, 7 at 1e10, 4 at 1e11, 3 at 1e12, 1 at 1e13.
@@ -19,4 +19,4 @@ SWEEP SETTINGS
 YIELD: first-halting configuration: (5,7000) 23, (5,51000) 15, (6,7000) 2, (5,59000) 1, (7,28000) 1. The halters that the previous sweeps missed (all at 4 to 12 ms budgets) were
  found almost entirely by level-5 roots. Total core time about 36,000 s (about 5.2 h wall).
 CAVEATS: not exhaustive; tail machines got only 3 configurations; level-5 offsets other than 7000/51000/59000 were piloted at only 3 or 6 values; hl3 shapes still untried; pilot is biased
- toward halters old configurations already found; halters above 5e10 steps rest on hashlife only; not compared with the project's records.
+ toward halters old configurations already found; halters above 5e10 steps rest on hashlife only.

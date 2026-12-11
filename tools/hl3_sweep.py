@@ -3,7 +3,7 @@ from multiprocessing import Pool
 L=[l.strip() for l in open('list.txt')]
 def run(job):
     id,tool,args,T=job
-    m=L[id-500000]
+    m=L[id-1]
     t=time.time()
     if tool.startswith('hl2'):
         # args: (level0, phase)

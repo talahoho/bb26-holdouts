@@ -1,11 +1,11 @@
 // acck.cpp - k-symbol (BB(n,k)) block-macro decider with phase alignment, exact proofs and longitudinal extrapolation.
-// Port/re-derivation of the PROJECT_CONTEXT_3 "block macro" (mac/phase) and "longitudinal" (lgedge/lgroll) ideas for
-// any number of symbols (K<=8) and states (Q<=8).  acc3.c hard-codes 2 symbols; this file does not.
+// Port/re-derivation of the "block macro" (mac/phase) and "longitudinal" (lgedge/lgroll) ideas for
+// any number of symbols (K<=8) and states (Q<=8).  the earlier 2-symbol C accelerator hard-codes 2 symbols; this file does not.
 //   usage: acck CODE b phase secs [fit=1] [dump=0]     CODE like 1RB4RA4RB4RB3LA2LA_2LB3LA5LA0RA2LB---
 //   prints one line: RES status=.. steps=.. log=.. sim=.. note=..
 // status: 0 timeout, 1 HALT (exact), 2 NON-HALT PROVED (cycle / runaway / inner block loop), 7 halt after extrapolation (unverified),
 //         8 block transition too long, 9 memory cap
-// Step convention: number of transitions executed (the halting '---' is not counted), same as claude/tools/fast.c.
+// Step convention: number of transitions executed (the halting '---' is not counted), same as tools/fast.c.
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

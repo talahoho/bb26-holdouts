@@ -194,7 +194,7 @@ for r in range(1,13):
 wr=wb.create_sheet('README',0)
 lines=[
 ('Holdout 2x6 halter workbook',True),
-('Source list: 2x6_holdouts_389503.txt (389,503 machines). Machine ID = 1-based line number in that file (not the project 5000xx numbering).',False),
+('Source list: 2x6_holdouts_389503.txt (389,503 machines). Machine ID = 1-based line number in that file.',False),
 ('Scope: separate from the BB(2,6) project; nothing here was saved to the project.',False),
 ('',False),
 ('Sheets',True),

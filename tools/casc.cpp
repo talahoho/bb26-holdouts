@@ -1,4 +1,4 @@
-// casc.cpp - "Cascade" as described in the forum post (see docs/CASCADE.md), generalised to k symbols and asymmetric windows.
+// casc.cpp - "Cascade" as described in the forum post, generalised to k symbols and asymmetric windows.
 //   usage: casc CODE kL kR secs [stopat=0] [dump=0] [hashbits=24]
 //   Method: take the tape window [head-kL .. head+kR]; simulate it directly until the head leaves the window (or the machine halts);
 //   store (state, window) -> (new window, exit side, new state, steps) in a hash map; re-centre the window on the head and repeat; a window

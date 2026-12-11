@@ -9,11 +9,11 @@ for l in open('nrun/proved_all.tsv').read().splitlines()[1:]:
 reach=collections.defaultdict(float); ext=collections.defaultdict(int)
 import gzip
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
-for l in list(gzip.open(D+'/data/machine_status_389503.tsv.gz','rt'))[1:]:
+for l in list(gzip.open(D+'/../data/machine_status_389503.tsv.gz','rt'))[1:]:
     p=l.rstrip('\n').split('\t')
     if len(p)>4 and p[4]: reach[p[1]]=float(p[4])
 conf=set(l.split()[0] for l in gzip.open(D+'/halter_sweeps/inputs/S2c_input_confined.txt.gz','rt') if l.strip())
-allm=[l.split()[0] for l in gzip.open(D+'/data/holdouts_389503.txt.gz','rt') if l.strip()]
+allm=[l.split()[0] for l in gzip.open(D+'/../data/holdouts_389503.txt.gz','rt') if l.strip()]
 # attempted set = machines FAR has been run on to completion in the most thorough stage covering them
 done=set()
 for st in ('S1',):

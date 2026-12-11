@@ -14,6 +14,6 @@ Input: the 367,257 machines still undecided after sweep 1 (frozen in `results/f8
 | sqrt | 169,481 | 85 | 0.05% |
 | cbrt | 55,578 | 4 | 0.01% |
 
-(Classes are in `../data/growth_class_389503.tsv.gz`; the sweep itself ignored them.) Pilot estimate on 600 random machines was 0.33%, the sweep gave 0.53%.
-Files: `results/f8m/certs.jsonl.gz`, `results/f8m/chunks.tsv`, `REPORT.txt`, proof list `../data/nonhalting_proved_farx2.tsv`. Per-chunk files are kept locally (git-ignored).
+(Classes are in `../../data/growth_class_389503.tsv.gz`; the sweep itself ignored them.) Pilot estimate on 600 random machines was 0.33%, the sweep gave 0.53%.
+Files: `results/f8m/certs.jsonl.gz`, `results/f8m/chunks.tsv`, `REPORT.txt`, proof list `../../data/nonhalting_proved_farx2.tsv`. Per-chunk files are kept locally (git-ignored).
 Rejected as sweeps: farx with simulation prefix (start from the configuration after T = 1e4 or 1e6 steps, 0 of 600), d5 with 30,000 conflicts (1 of 600), d6/d7 mirrored (1 of 600 each); n-gram CPS with history (C++ port, 0 of 300), block-DFA, block CPS, bcps_h, RepWL, RepWL-mod, CTL, backward, WFAR n = 8 (0 of 45 to 400 random survivors each).

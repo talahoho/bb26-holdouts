@@ -1,5 +1,5 @@
 """accel_k: k-symbol block-macro engine with phase alignment, exact non-halt proofs and longitudinal (polynomial) extrapolation.
-Source: tools/acck.cpp (a re-derivation for any alphabet of the 'mac/phase' and 'lgedge/lgroll' ideas of the PROJECT_CONTEXT_3 accelerator study; acc3.c itself is 2-symbol only).
+Source: tools/acck.cpp (a re-derivation for any alphabet of the 'mac/phase' and 'lgedge/lgroll' ideas).
 Results: HALT_REPORTED (exact step count, no jump involved), HALT_EXTRAPOLATED (a verified polynomial jump was used: count unverified),
 CLAIMED_NONHALT (exact reasoning inside the engine, but NO independent checker, hence a claim: inner block loop below the exact
 bound Q*b*K^b, run-away over blank tape, exact repeat of an edge configuration), INCONCLUSIVE / TIMEOUT.  Never a proof."""

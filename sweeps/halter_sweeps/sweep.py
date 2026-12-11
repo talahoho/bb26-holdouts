@@ -15,7 +15,7 @@ import os,sys,json,time,subprocess,signal,glob,gzip,argparse,threading,collectio
 from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__));BIN=os.path.join(HERE,'bin');DATA=os.path.join(HERE,'data')
 def dp(n):
-    for d in (DATA,os.path.join(HERE,'inputs'),os.path.join(HERE,'..','data')):
+    for d in (DATA,os.path.join(HERE,'inputs'),os.path.join(HERE,'..','..','data')):
         for x in (n,n+'.gz'):
             if os.path.exists(os.path.join(d,x)): return os.path.join(d,x)
     return os.path.join(DATA,n)
@@ -100,7 +100,7 @@ def do_status(a):
         print('%-4s %5d/%-5d chunks  machines %-7d halters seen %-4d %s'%(s,dn,m['chunks'],m['machines'],len(halts(a.run,s)),m['desc']))
 def do_halters(a):
     pos={l.split()[0]:i for i,l in enumerate(opn(dp('holdouts_389503.txt.gz')),1)}
-    known={l.split()[1] for l in list(open(dp('halters_313.txt')))[1:]}
+    known={l.split()[1] for l in list(open(dp('halters.txt')))[1:]}
     allh=collections.defaultdict(dict)
     for s in ST:
         for m,v in halts(a.run,s).items(): allh[m][s]=v

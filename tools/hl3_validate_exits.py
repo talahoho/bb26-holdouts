@@ -6,7 +6,7 @@ sel=random.sample(ids,nm)
 cfgs=[(1,2,0,3,21845,0),(3,2,1,4,40000,0),(5,3,0,5,60001,1),(7,2,1,3,2000,0),(4,5,1,6,30000,1),(9,4,0,5,12345,0),(2,3,0,4,100,0),(1,6,1,5,50000,1)]
 tot=bad=0;nex=0
 for id in sel:
-    m=L[id-500000]
+    m=L[id-1]
     ex={}
     for ln in subprocess.run(['./ext',m,str(N)],capture_output=True,text=True).stdout.split('\n'):
         a=ln.split()

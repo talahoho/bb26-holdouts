@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset, rwlacc
+import controls, accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset, rwlacc
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -69,8 +69,8 @@ class NGram(Decider):
         return out
     def selftests(self):
         return [Case('right-mover is proved (n=2)', RIGHT_MOVER, dict(n=2, secs=5), 'prove'),
-                Case('500127 is proved only with LRU history n=3', tm.from_list(500127), dict(n=3, hist=12, lru=True, secs=10), 'prove'),
-                Case('500127 plain n=3 is not proved (history is needed)', tm.from_list(500127), dict(n=3, secs=10), 'not_prove'),
+                Case('the LRU control is proved only with LRU history n=3', controls.LRU_HISTORY, dict(n=3, hist=12, lru=True, secs=10), 'prove'),
+                Case('the LRU control with plain n=3 is not proved (history is needed)', controls.LRU_HISTORY, dict(n=3, secs=10), 'not_prove'),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(n=2, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(n=3, hist=12, lru=True, secs=5), 'not_prove')]
 
@@ -132,10 +132,10 @@ class AccelK(Decider):
         return [Case('right-mover is claimed non-halting (run-away over blank tape)', RIGHT_MOVER, dict(b=2, secs=5), 'prove'),
                 Case('machine halting at once is not claimed', HALT_AT_ONCE, dict(b=2, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not claimed (b=3, phase 1)', HALT_AFTER_TWO, dict(b=3, phase=1, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not claimed', tm.from_list(500013), dict(b=6, secs=20), 'not_prove'),
+                Case('a halter (halts after 3,398,524,063 steps) is not claimed', controls.HALTS_3E9, dict(b=6, secs=20), 'not_prove'),
                 Case('right-mover is claimed non-halting with hashlife blocks (b = -3: 8-cell nodes)', RIGHT_MOVER, dict(b=-3, secs=5), 'prove'),
                 Case('machine halting after 2 steps is not claimed (hashlife blocks, phase 3)', HALT_AFTER_TWO, dict(b=-4, phase=3, secs=5), 'not_prove'),
-                Case('500026 (halts after 398,807,144 steps) is not claimed (hashlife blocks)', tm.from_list(500026), dict(b=-10, secs=30), 'not_prove')]
+                Case('a halter (halts after 398,807,144 steps) is not claimed (hashlife blocks)', controls.HALTS_4E8, dict(b=-10, secs=30), 'not_prove')]
 
 
 def _prove_and_check(mod, string, kw):
@@ -174,7 +174,7 @@ class RepWL(_CertDecider):
                 Case('right-mover is proved (b=2)', RIGHT_MOVER, dict(b=2, Lmax=3, m=3, secs=5), 'prove'),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=1, Lmax=2, m=2, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not proved (b=2)', HALT_AFTER_TWO, dict(b=2, Lmax=2, m=2, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, Lmax=3, m=3, secs=5, max_configs=5000), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(b=2, Lmax=3, m=3, secs=5, max_configs=5000), 'not_prove')]
 
 
 class BlockCPS(_CertDecider):
@@ -190,12 +190,12 @@ class BlockCPS(_CertDecider):
         return out
     def selftests(self):
         return [Case('right-mover is proved (b=1, n=2)', RIGHT_MOVER, dict(b=1, n=2, secs=5), 'prove'),
-                Case('list machine 500281 is proved (b=4, n=3)', tm.from_list(500281), dict(b=4, n=3, secs=20), 'prove'),
-                Case('500281 is not proved by plain n=2 blocks of 1 (blocks are needed)', tm.from_list(500281), dict(b=1, n=2, secs=5), 'not_prove'),
+                Case('the block control is proved (b=4, n=3)', controls.BLOCK_CPS, dict(b=4, n=3, secs=20), 'prove'),
+                Case('the block control is not proved by plain n=2 blocks of 1 (blocks are needed)', controls.BLOCK_CPS, dict(b=1, n=2, secs=5), 'not_prove'),
                 Case('right-mover is proved (b=3, n=2)', RIGHT_MOVER, dict(b=3, n=2, secs=5), 'prove'),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=2, n=2, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(b=2, n=3, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, n=3, secs=5, max_ctx=50000), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(b=2, n=3, secs=5, max_ctx=50000), 'not_prove')]
 
 
 class FAR(_CertDecider):
@@ -215,14 +215,14 @@ class FAR(_CertDecider):
         return out
     def selftests(self):
         return [Case('right-mover is proved (d=1 shared)', RIGHT_MOVER, dict(d=1, shared=True, conflicts=20000), 'prove'),
-                Case('list machine 500228 is proved (d=2 separate automata)', tm.from_list(500228), dict(d=2, shared=False, conflicts=20000), 'prove'),
-                Case('list machine 500001 is proved (d=3 separate automata)', tm.from_list(500001), dict(d=3, shared=False, conflicts=20000), 'prove'),
-                Case('500001 is not proved by deterministic automata with 3 states', tm.from_list(500001), dict(d=3, shared=False, det=True, conflicts=20000), 'not_prove'),
+                Case('the d=2 control is proved (d=2 separate automata)', controls.FAR_D2, dict(d=2, shared=False, conflicts=20000), 'prove'),
+                Case('the d=3 control is proved (d=3 separate automata)', controls.FAR_D3, dict(d=3, shared=False, conflicts=20000), 'prove'),
+                Case('the d=3 control is not proved by deterministic automata with 3 states', controls.FAR_D3, dict(d=3, shared=False, det=True, conflicts=20000), 'not_prove'),
                 Case('right-mover is proved (d=2 separate automata)', RIGHT_MOVER, dict(d=2, shared=False, conflicts=20000), 'prove'),
                 Case('right-mover is proved (d=2 deterministic)', RIGHT_MOVER, dict(d=2, shared=False, det=True, conflicts=20000), 'prove'),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(d=2, conflicts=20000), 'not_prove'),
                 Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(d=3, conflicts=20000), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(d=3, conflicts=20000), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(d=3, conflicts=20000), 'not_prove')]
 
 
 BOUNCER_A = '3LB1LB4LB2RB0RA0RA_5RA1RA0LB4RB2LB3LA'    # random non-halting bouncer, one growing block of 4 cells plus literals; proved at budget 200000
@@ -261,7 +261,7 @@ class Bouncer(_CertDecider):
                 Case('right-mover is proved', RIGHT_MOVER, dict(budget=20_000, secs=10), 'prove'),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(budget=20_000, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(budget=20_000, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(budget=200_000, secs=10), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(budget=200_000, secs=10), 'not_prove')]
 
 
 class RuleSet(_CertDecider):
@@ -284,12 +284,12 @@ class RuleSet(_CertDecider):
                 c = copy.deepcopy(cert); r = [r for r in c['rules'] if r.get('ind')][0]; r['ind'] = None; r['proof'] = r['step']; out.append(('induction removed from a self-calling lemma', c))
         return out
     def selftests(self):
-        return [Case('a list machine with two nested loops per sweep (500030) is proved', tm.from_list(500030), dict(budget=300_000, secs=40), 'prove'),
+        return [Case('a machine with two nested loops per sweep is proved', controls.NESTED_LOOPS, dict(budget=300_000, secs=40), 'prove'),
                 Case('random bouncer A is proved (budget 200000)', BOUNCER_A, dict(budget=200_000, secs=20), 'prove'),
                 Case('right-mover is proved', RIGHT_MOVER, dict(budget=20_000, secs=10), 'prove'),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(budget=20_000, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(budget=20_000, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(budget=200_000, secs=10), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(budget=200_000, secs=10), 'not_prove')]
 
 
 REPWL3_NEEDS_B2 = '5LB5RA5RB1RA1RA3LA_3RA1LA5RB0LB2RB3RB'    # random machine: closes at b=2, T=2 (215 configs); with b=1, T=2 or 3 the halves grow without bound
@@ -323,7 +323,7 @@ class RepWL3(_CertDecider):
                 Case('the same machine is not proved with a too small block size (b=1)', REPWL3_BB5, dict(b=1, T=2, secs=10, max_configs=5000), 'not_prove', generic=True),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=1, T=2, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not proved (b=2)', HALT_AFTER_TWO, dict(b=2, T=3, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, T=3, secs=5, max_configs=5000), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(b=2, T=3, secs=5, max_configs=5000), 'not_prove')]
 
 
 WFAR_IRREGULAR = '1RB---_0RC1LC_1RD1RC_1LE1LD_0RA0LE'   # a 5-state 2-symbol machine decided by MITM-WFAR only with non-zero weights (community list, Iijil1 SolvedFullCerts.txt)
@@ -363,7 +363,7 @@ class WFAR(_CertDecider):
                 Case('the same machine is not proved without weights (n=10)', WFAR_6SYM, dict(n=10, wpairs=0, nodes=3_000_000, secs=30), 'not_prove'),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(n=8, wpairs=1, nodes=2_000_000, secs=20), 'not_prove'),
                 Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(n=8, wpairs=1, nodes=2_000_000, secs=20), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(n=10, wpairs=1, nodes=2_000_000, secs=60), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(n=10, wpairs=1, nodes=2_000_000, secs=60), 'not_prove')]
 
 
 BLOCKDFA_BB6 = '1RB0LE_0RC0RB_0LD1LE_1LD0LA_1LA0LF_---0LE'    # BB(6) machine from mxdys' RWL_mod list (busycoq BB6 branch): b=2, mnc 1, mod 5, len1 4, len2 0
@@ -402,7 +402,7 @@ class BlockDFA(_CertDecider):
                 Case('the same machine is not proved with block size 1', BLOCKDFA_BB6, dict(b=1, mnc=1, mod=5, len1=4, len2=0, max_states=100000, max_tuples=300000, secs=30), 'not_prove', generic=True),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=1, mnc=2, mod=2, len1=2, len2=1, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not proved (b=2)', HALT_AFTER_TWO, dict(b=2, mnc=2, mod=2, len1=2, len2=1, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, mnc=2, mod=2, len1=2, len2=1, max_states=5000, max_tuples=20000, secs=10), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(b=2, mnc=2, mod=2, len1=2, len2=1, max_states=5000, max_tuples=20000, secs=10), 'not_prove')]
 
 
 REPWLMOD_A = '2LB1RA1RC_2RA0RC1LC_0LB2LC1LA'                 # 3-state 3-symbol machine found by a random hunt: proved with modulus 2 (b=1, T=2), not with modulus 1 (plain RepWL)
@@ -435,7 +435,7 @@ class RepWLMod(_CertDecider):
                 Case('the same machine is not proved with modulus 1', REPWLMOD_B, dict(b=1, T=2, m=1, secs=10, max_configs=20000), 'not_prove', generic=True),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=1, T=2, m=2, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not proved (b=2)', HALT_AFTER_TWO, dict(b=2, T=3, m=2, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, T=3, m=2, secs=5, max_configs=5000), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(b=2, T=3, m=2, secs=5, max_configs=5000), 'not_prove')]
 
 
 BACKWARD_K2 = '3RB1RA4LB4RA---4LB_2RB5RB1RB2LA0RB1RB'   # a random machine: the backward closure excludes the start at radius 2 (36 patterns), not at radius 1
@@ -467,7 +467,7 @@ class Backward(_CertDecider):
                 Case('a second random machine is proved at radius 2 (92 patterns)', BACKWARD_K2B, dict(k=2, secs=5), 'prove'),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(k=2, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(k=3, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(k=3, secs=10, max_patterns=200_000), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(k=3, secs=10, max_patterns=200_000), 'not_prove')]
 
 
 class CTL(_CertDecider):
@@ -489,7 +489,7 @@ class CTL(_CertDecider):
                 Case('the same machine is proved with b=2', CTL_POSITIVE, dict(b=2, offset=0, cutoff=100), 'prove'),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=1, offset=0, cutoff=1), 'not_prove'),
                 Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(b=1, offset=0, cutoff=1), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, offset=0, cutoff=50, max_blocks=5000), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(b=2, offset=0, cutoff=50, max_blocks=5000), 'not_prove')]
 
 
 class BlockCPSHist(_CertDecider):
@@ -508,12 +508,12 @@ class BlockCPSHist(_CertDecider):
         return out
     def selftests(self):
         return [Case('right-mover is proved (b=2, n=2, history 1)', RIGHT_MOVER, dict(b=2, n=2, hist=1, secs=5), 'prove'),
-                Case('500127 is proved with b=1, n=3, LRU history', tm.from_list(500127), dict(b=1, n=3, hist=12, lru=True, secs=10), 'prove'),
-                Case('500281 is proved with b=4, n=3, history 1', tm.from_list(500281), dict(b=4, n=3, hist=1, secs=20), 'prove'),
-                Case('500127 with b=1, n=3 and no history is not proved', tm.from_list(500127), dict(b=1, n=3, secs=10), 'not_prove'),
+                Case('the LRU control is proved with b=1, n=3, LRU history', controls.LRU_HISTORY, dict(b=1, n=3, hist=12, lru=True, secs=10), 'prove'),
+                Case('the block control is proved with b=4, n=3, history 1', controls.BLOCK_CPS, dict(b=4, n=3, hist=1, secs=20), 'prove'),
+                Case('the LRU control with b=1, n=3 and no history is not proved', controls.LRU_HISTORY, dict(b=1, n=3, secs=10), 'not_prove'),
                 Case('machine halting at once is not proved', HALT_AT_ONCE, dict(b=2, n=2, hist=2, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, dict(b=2, n=3, hist=12, lru=True, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not proved', tm.from_list(500013), dict(b=2, n=3, hist=1, secs=5, max_ctx=50_000), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, dict(b=2, n=3, hist=1, secs=5, max_ctx=50_000), 'not_prove')]
 
 
 class RWLAcc(Decider):
@@ -528,8 +528,8 @@ class RWLAcc(Decider):
                 Case('random machine claimed non-halting (bsz 2)', CTL_POSITIVE, dict(bsz=2, secs=5), 'prove'),
                 Case('machine halting at once is not claimed', HALT_AT_ONCE, dict(bsz=2, secs=5), 'not_prove'),
                 Case('machine halting after 2 steps is not claimed', HALT_AFTER_TWO, dict(bsz=1, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not claimed', tm.from_list(500013), dict(bsz=2, secs=5), 'not_prove'),
-                Case('500013 (halts after 3,398,524,063 steps) is not claimed (bsz 4)', tm.from_list(500013), dict(bsz=4, secs=5), 'not_prove')]
+                Case('a halter (halts after 3,398,524,063 steps) is not claimed', controls.HALTS_3E9, dict(bsz=2, secs=5), 'not_prove'),
+                Case('a halter (halts after 3,398,524,063 steps) is not claimed (bsz 4)', controls.HALTS_3E9, dict(bsz=4, secs=5), 'not_prove')]
 
 
 REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK(), RWLAcc())}

@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 for sub in ('../tools', '../tools/deciders'):
     sys.path.insert(0, os.path.join(HERE, sub))
 import tm, ngram_cps, bcps_h, bcps_h_check
+import controls
 from repwl3_test import rnd, halts_within
 
 
@@ -101,19 +102,16 @@ def bcps_h_tests(check, n_random=100, seed=5):
         if r: cnt += r[0]; bad += r[1]
     check('bcps_h semantics: %d real block exits, augmented n-grams always listed' % cnt, cnt > 0 and bad == 0, 'bad=%d' % bad)
 
-    # 6. LARGE BLOCKS (stage 2l): the checker accepts b up to 16; stored list certificates with b = 10 / 12 are accepted, a b = 17 claim,
-    #    a transplant onto another list machine and single n-gram deletions are rejected
+    # 6. LARGE BLOCKS: the checker accepts b up to 16; stored certificates with b = 10 / 12 are accepted, a b = 17 claim,
+    #    a transplant onto another machine and single n-gram deletions are rejected
     import gzip, json
-    root = os.path.join(HERE, '..', 'machines')
     big = []
-    for mid in (500317, 500160):
-        pth = os.path.join(root, str(mid), 'auto', 'cert_bcps_h.json.gz')
-        if os.path.exists(pth):
-            big.append((tm.from_list(mid), json.load(gzip.open(pth, 'rt'))))
+    for s, nm in ((controls.LARGE_BLOCK_B, 'bcps_h_b_large_1'), (controls.LARGE_BLOCK_A, 'bcps_h_b_large_2')):
+        big.append((s, json.load(gzip.open(os.path.join(HERE, 'data', 'certs', nm + '.json.gz'), 'rt'))))
     if big:
         okc = sum(bcps_h_check.check(s, c)[0] for s, c in big)
         c17 = copy.deepcopy(big[0][1]); c17['b'] = 17
-        other = tm.from_list(500343)
+        other = controls.OTHER
         acc = sum(bcps_h_check.check(other, c)[0] for _, c in big) + bcps_h_check.check(big[0][0], c17)[0]
         tried = dele = 0
         for s, c in big:

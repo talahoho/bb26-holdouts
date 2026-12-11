@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 for sub in ('../tools', '../tools/deciders'):
     sys.path.insert(0, os.path.join(HERE, sub))
 import tm, bouncer, bouncer_check, plugins
-from stage2b import rnd, halts_within
+from proofdeciders_test import rnd, halts_within
 
 
 def bouncer_tests(check):

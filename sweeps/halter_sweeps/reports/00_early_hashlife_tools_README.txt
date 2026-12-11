@@ -1,8 +1,8 @@
 Hashlife sweep tools (session scratchpad copies; nothing here was saved to the project)
 
-Engine: all three batch tools (hlb, hlb2, hlx) embed the engine code of the project's claude/tools/hl2.cpp (unbounded two-sided hashlife for k-symbol
+Engine: all three batch tools (hlb, hlb2, hlx) embed the engine code of tools/hl2.cpp (unbounded two-sided hashlife for k-symbol
 Turing machines, hash-consed tree, adaptive root level, copying GC, u128 step counts). Only main()/run wrapper changed, plus a more frequent time check
-(every 256 calls instead of 16,384) so millisecond budgets are honoured. The original hl2.cpp stays in the project at claude/tools/hl2.cpp; it is not
+(every 256 calls instead of 16,384) so millisecond budgets are honoured. The original hl2.cpp stays in the project at tools/hl2.cpp; it is not
 duplicated here. No other project simulator (fast.c, acck, casc, plaink) was used.
 
 Build (all):  g++ -O3 -march=native -o hlb hlb.cpp ; same for hlb2.cpp, hlx.cpp ;  g++ -O3 -march=native -o cfgchk cfgchk.cpp (needs hlb.cpp alongside)

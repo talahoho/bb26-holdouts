@@ -1,2 +1,0 @@
-# Handoff after stage 2s (2026-11-17): adds to HANDOFF_AFTER_2R.md (status unchanged: 124 Proved, 15 Halts, 362 unknown of 501)
-Stage 2s re-ran `rwlacc` (bmaxT 100000, 208 of 396 runs, 0 claims) and `ruleset` (120 s, 0 proved; 12 time-limit machines became real derivation failures). Account: `docs/STAGE_2S_PROGRESS.md`. Open items: as in HANDOFF_AFTER_2R.md items 1 to 4; resume the rwlacc sweep with `--bsz 8,10,12 --secs 30 --bmaxT 100000 --out list/rwlacc_sweep_2s.tsv` and the ids of `/list/rwlacc_sweep_2r.tsv` INCONCLUSIVE rows.

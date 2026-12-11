@@ -15,8 +15,8 @@ RUN=os.environ.get('NS_RUN',os.path.join(HERE,'nrun'))
 REPO=os.path.dirname(os.path.dirname(HERE))
 SWEEPS=os.path.dirname(HERE)
 FARDIR=os.environ.get('FAR_DIR',os.path.join(REPO,'tools','deciders'))
-LIST=os.environ.get('NS_LIST',os.path.join(SWEEPS,'data','holdouts_389503.txt.gz'))
-HALT313=os.path.join(SWEEPS,'data','halters_313.txt')
+LIST=os.environ.get('NS_LIST',os.path.join(REPO,'data','holdouts_389503.txt.gz'))
+HALT313=os.path.join(REPO,'data','halters.txt')
 STAGES=json.load(open(os.path.join(HERE,'stages.json'))) if os.path.exists(os.path.join(HERE,'stages.json')) else {}
 def jr(msg):
     os.makedirs(RUN,exist_ok=True)

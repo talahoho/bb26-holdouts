@@ -10,7 +10,7 @@ import os, sys, json, gzip, time, random, argparse
 import multiprocessing as mp
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [os.path.join(REPO, 'tools'), os.path.join(REPO, 'tools', 'deciders')]
-DATA = os.path.join(REPO, 'sweeps', 'data')
+DATA = os.path.join(REPO, 'data')
 SEED = 20261208
 
 

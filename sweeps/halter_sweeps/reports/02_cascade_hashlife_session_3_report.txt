@@ -32,7 +32,7 @@ CONFIGURATIONS: (level,phase) pairs. S3 order: 18:12345, 9:62000, 15:26000, 16:3
 FINDINGS
 1. Bounded-width ("confined") machines are a large class. The Cascade screen found 24,553 machines that stay narrow (<= 45 cells) while reaching >= 1e8 steps in 4 ms;
    21,870 of 24,537 never leave a 41-cell window in 2 million steps. A plain simulation with exact-repeat (Brent) detection on a random sample of 60 of them: 0 halted,
-   0 cycled within 2e9 steps, tape span 22 to 41 cells. These are counter-like registers like the project's 500308 (width 37, halts at 1.37e11).
+   0 cycled within 2e9 steps, tape span 22 to 41 cells. These are counter-like registers.
    Smart hashlife with no bounce cap, one 0.15 s run each, found 54 halters in this class (0.22%); 4 more S3 halters also lie in it.
 2. Cascade, at the batch settings, found no halters. At k = 9 to 14 the machines are already summarised in 4 to 60 ms but reach only about 1e9 steps in the budget;
    at k = 20 the head never leaves the window within the 2M-step per-window cap used in batch mode (21,870 of 24,537), so S2b was a diagnostic, not a search.
@@ -49,9 +49,8 @@ FINDINGS
 CAVEATS
  - Not exhaustive: tier 3 machines got only 3 configurations of 12 ms; the earlier sessions found that single configurations miss 15% to 35% of halters. More fresh
    configurations on the bulk (especially of the (9,*) and (15,*) family) would probably find more.
- - The hl3 variants of hashlife (free tree shape) described in the project's stage 2u were not run; the project measured no net gain over hl2 and no new halt.
+ - The hl3 variants of hashlife (free tree shape) were not run; an earlier measurement showed no net gain over hl2.
  - Reach values and non-halting statuses are lower bounds, not evidence of non-halting.
- - The 148 earlier halters and these 123 have not been compared to the project's known-halter records.
 
 HOW TO RESUME / REPRODUCE (state is in the checkpoint archive)
  Unpack the archive, then: python3 -I sweepd.py status   |  ./chain.sh (S2b, S2c, S3, resumes unfinished chunks)  |  python3 -I sweepd.py run S4  |  python3 -I sweepd.py halters

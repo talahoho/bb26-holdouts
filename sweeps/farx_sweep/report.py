@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Aggregate the farx sweep (complete or partial) and publish the lists.
-  python3 report.py            writes sweeps/data/nonhalting_proved_farx.tsv, sweeps/data/undecided_current.txt.gz,
-                               rebuilds sweeps/data/machine_status_389503.tsv.gz and writes farx_sweep/REPORT.txt
+  python3 report.py            writes data/nonhalting_proved_farx.tsv, data/undecided_current.txt.gz,
+                               rebuilds data/machine_status_389503.tsv.gz and writes farx_sweep/REPORT.txt
 Counts only proofs made by this sweep (results/); pilot proofs are never included."""
 import os, sys, json, gzip, glob, time, subprocess, collections
-HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, '..', 'data')
+HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, '..', '..', 'data')
 sys.path.insert(0, HERE)
 import sweep
+sweep.unpack()
 
 M = sweep.machines(); chunks = [M[i:i + sweep.CHUNK] for i in range(0, len(M), sweep.CHUNK)]
 reach = {}
@@ -37,25 +38,20 @@ for p, args in sweep.PASSES:
             assert r['id'] not in proved
             proved[r['id']] = (r['code'], p); tab[(p, band(r['id']))]['p'] += 1
     L.append((p, args, len(files), st))
-halters = {l.split()[1] for l in open(os.path.join(DATA, 'halters_313.txt')).read().splitlines()[1:]}
+halters = {l.split()[1] for l in open(os.path.join(DATA, 'halters.txt')).read().splitlines()[1:]}
 assert not halters & {c for c, _ in proved.values()}, 'a known halter was "proved": unsound'
 with open(os.path.join(DATA, 'nonhalting_proved_farx.tsv'), 'w') as f:
     f.write('machine_id\tmachine_code\tstage\tchecker\n')
     for i in sorted(proved):
         f.write('%d\t%s\tfarx-%s\tOK\n' % (i, proved[i][0], proved[i][1]))
-subprocess.run([sys.executable, os.path.join(HERE, '..', 'build_status.py')], check=True, capture_output=True)
-und = 0
-with gzip.open(os.path.join(DATA, 'undecided_current.txt.gz'), 'wt') as o, gzip.open(os.path.join(DATA, 'machine_status_389503.tsv.gz'), 'rt') as f:
-    next(f)
-    for l in f:
-        q = l.split('\t')
-        if q[2] == 'UNDECIDED': o.write('%s\t%s\n' % (q[0], q[1])); und += 1
+subprocess.run([sys.executable, os.path.join(HERE, '..', '..', 'tools', 'build_status.py')], check=True, capture_output=True)
+und = sum(1 for _ in gzip.open(os.path.join(DATA, 'undecided_current.txt.gz'), 'rt'))
 tot = len(chunks)
 complete = all(n == tot for _, _, n, _ in L)
 out = ['FARX SWEEP over the 378,909 undecided machines of the 389,503 list',
        'status: %s   generated %s UTC' % ('COMPLETE' if complete else 'PARTIAL (still running or interrupted)', time.strftime('%Y-%m-%d %H:%M', time.gmtime())),
        '', 'new non-halting proofs (certificate accepted by far_check.py): %d' % len(proved),
-       'undecided now: %d   (389,503 - 313 halters - 10,281 earlier FAR - %d farx)' % (und, len(proved)), '',
+       'undecided in the current status table (all sweeps): %d' % und, '',
        'pass  settings                                              chunks    machines   proved   yield   rejected  no-automaton  core-h  proofs/core-h']
 for p, args, n, s in L:
     out.append('%-5s %-52s %4d/%d %10d %8d %6.2f%% %9d %13d %7.1f %10.0f' % (p, ' '.join(args), n, tot, s['n'], s['proved'],

@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor, FIRST_COMPLETED, wait
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [os.path.join(REPO, 'tools'), os.path.join(REPO, 'tools', 'deciders')]
 import far_check
-STATUS = os.path.join(REPO, 'sweeps', 'data', 'machine_status_389503.tsv.gz')
+STATUS = os.path.join(REPO, 'data', 'machine_status_389503.tsv.gz')
 RES = os.path.join(HERE, 'results'); BIN = os.environ.get('FARX', os.path.join(HERE, 'bin', 'farx'))
 CHUNK = 500; SEED = 20261204
 COMMON = ['conf=10000', 'a0=1', 'sym=0', 'k.stable=2', 'k.simplify=0']
@@ -37,6 +37,27 @@ def machines():
 
 def path(p, k, ext='json'):
     return os.path.join(RES, p, 'c%04d.%s' % (k, ext))
+
+
+def unpack():
+    """The finished sweep is committed as results/<pass>/{chunks,certs}.jsonl.gz; expand into per-chunk files (git-ignored)
+    so that status, resume and report.py can use them.  Existing chunk files are left alone."""
+    for p, _ in PASSES:
+        f = os.path.join(RES, p, 'chunks.jsonl.gz')
+        if not os.path.exists(f):
+            continue
+        certs = {}
+        with gzip.open(os.path.join(RES, p, 'certs.jsonl.gz'), 'rt') as g:
+            for l in g:
+                r = json.loads(l); certs.setdefault(r.pop('chunk'), []).append(json.dumps(r, separators=(',', ':')) + '\n')
+        with gzip.open(f, 'rt') as g:
+            for l in g:
+                k = json.loads(l)['chunk']
+                if not os.path.exists(path(p, k)):
+                    with gzip.open(path(p, k, 'certs.jsonl.gz'), 'wt') as o:
+                        o.write(''.join(certs.get(k, [])))
+                    with open(path(p, k), 'w') as o:
+                        o.write(l.strip())
 
 
 def certs_of(p, k):
@@ -80,6 +101,7 @@ def job(pi, k, chunk):
 
 
 def run(workers, max_hours):
+    unpack()
     M = machines(); chunks = [M[i:i + CHUNK] for i in range(0, len(M), CHUNK)]
     for p, _ in PASSES:
         os.makedirs(os.path.join(RES, p), exist_ok=True)
@@ -103,6 +125,7 @@ def run(workers, max_hours):
 
 
 def status():
+    unpack()
     total = (378909 + CHUNK - 1) // CHUNK; tp = 0
     for p, _ in PASSES:
         S = [json.load(open(f)) for f in glob.glob(os.path.join(RES, p, 'c*.json'))]
