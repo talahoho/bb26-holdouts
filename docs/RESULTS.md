@@ -1,12 +1,12 @@
 # Results on the 389,503 list
 
-## Totals (2026-12-10)
+## Totals (2026-12-11)
 
 | Class | Machines |
 |---|---|
-| Halts | 322 |
+| Halts | 2,244 |
 | Non-halting (checked certificate) | 23,890 |
-| Undecided | 365,291 |
+| Undecided | 363,369 |
 
 None of the proofs is a Lean proof: "proved" means a separately coded Python checker accepted the certificate.
 
@@ -18,6 +18,7 @@ None of the proofs is a Lean proof: "proved" means a separately coded Python che
 | Halter hunts: Cascade screen + hashlife | 123 halters | about 9 core-h | `sweeps/halter_sweeps/reports/02_*` |
 | Halter hunts: fresh hashlife parameters | 42 halters | about 10 core-h | `sweeps/halter_sweeps/reports/03_*` |
 | Single-machine halt hunts (run machine by machine) | 9 halters | | `data/halters.txt` |
+| bmm block-macro halting sweep (24-cell blocks, 17M macro steps) | 1,922 halters (1,925 found; 3 were already known) | 6.6 core-h | `sweeps/bmm_sweep/` |
 | FAR (Python + Glucose), stages S1-S5b | 10,281 proofs | 534 core-h | `sweeps/nonhalting_far/` |
 | farx d6, d7 | 7,563 proofs | 87 core-h | `sweeps/farx_sweep/` |
 | Rule-set induction | 4,089 proofs | 19 core-h | `sweeps/ruleset_sweep/` |
@@ -25,6 +26,8 @@ None of the proofs is a Lean proof: "proved" means a separately coded Python che
 | Single-machine block-DFA proof (line 299316) | 1 proof | | `data/certificates/` |
 
 The 9 single-machine halters were re-run when added to the list: all reproduce their step counts (8 with `hl2`, one, 14,824,162,199,562,910 steps, with `acck`). The block-DFA certificate is re-checked by `tests/run.py`.
+
+The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, or for 50 `acck`), and by plain C when under 4e9 steps (252 of them): same exact step count every time, see `sweeps/bmm_sweep/results/confirmed.tsv`. Of the 10 machines that earlier single-machine work had decided, the sweep re-found 3 (299163, 299241, 299356); 299156, 299166, 299234, 299245, 299307, 299319 (halters) and 299316 (a block-DFA proof) remain results of single-machine work only (table in `sweeps/bmm_sweep/README.md`).
 
 ## Data files (`data/`)
 
@@ -42,6 +45,6 @@ Certificates of the other sweeps are in `sweeps/*/results/*/certs.jsonl.gz`.
 
 ## Caveats
 
-* Halters above about 5e10 steps from the whole-list hunts rest on hashlife only (no plain or Cascade confirmation).
+* Halters above about 5e10 steps from the earlier whole-list hunts rest on hashlife only. The bmm halters above 4e9 steps rest on two engines (bmm plus `hl2` or `acck`), not plain simulation.
 * Halting steps exclude the halting transition.
 * "Undecided" says nothing about a machine.

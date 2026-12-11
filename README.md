@@ -2,13 +2,13 @@
 
 Deciding the machines of the 389,503-machine BB(2,6) holdout list (2 states, 6 symbols): whole-list sweeps, their results, the tools, and what to try next.
 
-## Status (2026-12-10)
+## Status (2026-12-11)
 
 | Class | Machines |
 |---|---|
-| Halts (found by simulation) | 322 |
+| Halts (found by simulation) | 2,244 |
 | Non-halting, certificate accepted by an independent checker | 23,890 |
-| **Undecided** | **365,291** |
+| **Undecided** | **363,369** |
 
 ## Layout
 

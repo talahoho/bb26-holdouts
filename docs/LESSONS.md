@@ -44,6 +44,12 @@
 * A bounded run without a halt is not evidence of non-halting (one machine here halts at 3,398,524,063 after a clean 3e9-step run).
 * Never type machine strings: one wrong transition once produced a clean proof about the wrong machine.
 
+## Halting sweeps
+
+* A cheap macro engine run over the whole list found 1,922 halters (0.5% of the undecided list) in 6.6 core-hours after hashlife hunts had found 313: the earlier engines left a large pool of halters of 1e8-1e13 steps behind. Measure each engine on the known halters before choosing one (bmm re-finds 73 of 322, hashlife with a fixed call budget about half, and they overlap only partly).
+* Use work budgets (macro steps, hashlife calls), not seconds, so a sweep is reproducible.
+* A pilot hit on the earlier-work targets is not a result; only the single full-list run is counted.
+
 ## Operations
 
 * The cloud sandbox only keeps jobs alive while a session is active and restarts every 4-10 hours: small atomic chunks, a driver that skips finished ones, a frozen shuffled input list.

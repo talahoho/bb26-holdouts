@@ -3,6 +3,7 @@
 | Folder | Sweep | Result |
 |---|---|---|
 | `halter_sweeps/` | hashlife, Cascade and fresh-parameter halter hunts | 313 halters |
+| `bmm_sweep/` | block-macro halting search (24-cell blocks, 17M macro steps) | 1,922 new halters |
 | `nonhalting_far/` | FAR (Python + Glucose), stages S1-S5b | 10,281 proofs |
 | `farx_sweep/` | farx d6, d7 | 7,563 proofs |
 | `ruleset_sweep/` | rule-set induction | 4,089 proofs |

@@ -34,6 +34,7 @@ Public deciders written for 2 symbols or BB(5) (the bbchallenge Python reproduct
 | `tools/hl3.cpp`, `hl3_sweep.py`, `hl3_validate_exits.py`, `ext_plain.c` | hashlife with free leaf size and branching |
 | `tools/casc.cpp` | Cascade: head-centred window memo |
 | `tools/acck.cpp` | block macro machine, chain steps, hashlife nodes, polynomial extrapolation |
+| `sweeps/bmm_sweep/src/bmm.cpp` | batch block-macro engine with run-length chain steps (`bmm run` / `bmm batch`), halting only, exact step counts; 0.065 s per machine at 24-cell blocks and 17M macro steps |
 | `sweeps/halter_sweeps/src/` | batch and resumable forms: `hlb`, `hlb2`, `hlx`, `hlz` (hashlife), `hcasc` (Cascade), `brent.c` (exact cycle check) |
 | `tools/jitk.py`, `jitck.py` | machine-specific compiled plain simulator (about 7e8 steps/s), `jitck` checkpointed |
 | `tools/fast.c`, `plaink.c`, `prof.c` | plain simulators (references for cross-checks) |
