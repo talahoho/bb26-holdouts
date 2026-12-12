@@ -1,12 +1,12 @@
 # Results on the 389,503 list
 
-## Totals (2026-12-11)
+## Totals (2026-12-12)
 
 | Class | Machines |
 |---|---|
 | Halts | 2,244 |
-| Non-halting (checked certificate) | 23,890 |
-| Undecided | 363,369 |
+| Non-halting (checked certificate) | 23,894 |
+| Undecided | 363,365 |
 
 None of the proofs is a Lean proof: "proved" means a separately coded Python checker accepted the certificate.
 
@@ -23,6 +23,7 @@ None of the proofs is a Lean proof: "proved" means a separately coded Python che
 | farx d6, d7 | 7,563 proofs | 87 core-h | `sweeps/farx_sweep/` |
 | Rule-set induction | 4,089 proofs | 19 core-h | `sweeps/ruleset_sweep/` |
 | farx d8 mirrored | 1,956 proofs | 52 core-h | `sweeps/farx2_sweep/` |
+| Run-away over blank tape (machines 149809, 161372, 211174, 286035: seen by bmm, certified later by plain simulation / hashlife / `cycler_check.py` replay) | 4 proofs | seconds | `data/runaway_certificates.tsv`, `data/nonhalting_proved_runaway.tsv` |
 | Single-machine block-DFA proof (line 299316) | 1 proof | | `data/certificates/` |
 
 The 9 single-machine halters were re-run when added to the list: all reproduce their step counts (8 with `hl2`, one, 14,824,162,199,562,910 steps, with `acck`). The block-DFA certificate is re-checked by `tests/run.py`.
@@ -35,7 +36,8 @@ The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, o
 |---|---|
 | `holdouts_389503.txt.gz` | the list (read-only input) |
 | `halters.txt` | machine_id, machine_code, steps |
-| `nonhalting_proved_{far,farx,ruleset,farx2,other}.tsv` | machine_id, machine_code, stage, checker |
+| `nonhalting_proved_{far,farx,ruleset,farx2,other,runaway}.tsv` | machine_id, machine_code, stage, checker |
+| `runaway_certificates.tsv` | the four run-away certificates (JSON, for `tools/cycler_check.py`), step counts found by hl2, bmm and plain simulation |
 | `undecided_current.txt.gz` | machine_id, machine_code (generated) |
 | `machine_status_389503.tsv.gz` | status, detail, hashlife reach, deepest FAR stage (generated) |
 | `growth_class_389503.tsv.gz` | tape-width class of every machine |
@@ -48,3 +50,4 @@ Certificates of the other sweeps are in `sweeps/*/results/*/certs.jsonl.gz`.
 * Halters above about 5e10 steps from the earlier whole-list hunts rest on hashlife only. The bmm halters above 4e9 steps rest on two engines (bmm plus `hl2` or `acck`), not plain simulation.
 * Halting steps exclude the halting transition.
 * "Undecided" says nothing about a machine.
+* The run-away proofs are replay proofs (`tools/cycler_check.py` re-simulates the machine for the certificate's step count with its own kernel and checks the blank tape beyond the head and the blank chain); they are not Python-checker certificates of `tools/deciders/checkers.py`, so `tests/run.py` does not re-run them in its data tests.

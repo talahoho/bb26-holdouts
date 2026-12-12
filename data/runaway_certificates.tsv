@@ -1,0 +1,5 @@
+machine_id	machine_code	dir	state	cert_t_hl2	t_bmm	t_plain_first_frontier	certificate	replay_verified
+149809	1RB4LB4LA0LB0RB---_2LB2LA3RA5RB0RB1RA	-1	B	168167684	168149459	168149446	{"kind":"runaway","t":168167684,"dir":-1,"state":1}	yes
+161372	1RB2RB1LA4RB5LA4LB_2LB2RA3RA---0LB0LB	-1	B	157550570	157528929	157528917	{"kind":"runaway","t":157550570,"dir":-1,"state":1}	yes
+211174	1RB0LA4RA5RA1RA4RB_2LB3RB4LB1LA2RB---	-1	B	522223572390	522223550677	-	{"kind":"runaway","t":522223572390,"dir":-1,"state":1}	yes
+286035	1RB2RA5RA3LA0LA3RB_2LB3LA0RB4RB1LB---	-1	B	31189253488	31189233047	-	{"kind":"runaway","t":31189253488,"dir":-1,"state":1}	yes

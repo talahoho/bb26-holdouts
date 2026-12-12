@@ -6,5 +6,5 @@
 * Sweeps: one decider setting over every undecided machine, resumable chunks, one commit per finished sweep (no checkpoint commits). Put it in `sweeps/<name>/` with a README saying setting, input, yield, cost.
 * After adding results: append to `data/halters.txt` or add `data/nonhalting_proved_<sweep>.tsv`, run `python3 tools/build_status.py`, update `README.md` and `docs/RESULTS.md`.
 * A new decider needs a plug-in entry with positive and negative controls and checker corruption tests (`tools/deciders/README.md`).
-* Do not spend effort on cyclers and translated cyclers; they do not occur in these holdouts.
+* Cyclers, translated cyclers and run-aways over blank tape are detected and certified inside `tools/cyc.c`, `tools/hl2.cpp` and `bmm` (`docs/TOOLS.md`, certificates checked by `tools/cycler_check.py`). Do not write further deciders for them. The 2026-12-11 bmm sweep could only detect run-aways (4 machines, late ones); it did not look for in-place or translated cycles, so no whole-list sweep has yet measured how many of those the list holds.
 * Before finishing, run `python3 tests/run.py` (in the background: it takes over 10 minutes).

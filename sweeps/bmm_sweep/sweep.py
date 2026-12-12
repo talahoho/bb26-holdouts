@@ -64,6 +64,8 @@ def status(rundir):
     print('machines %d, chunks %d/%d, core-seconds %.0f, halts %d' % (len(R), len(R) // CHUNK + (len(R) % CHUNK > 0), n, secs, len(hits)))
     got = {int(r[0]) for r in hits}
     print('single-machine targets halted:', sorted(got & set(SINGLE_MACHINE)))
+    nh = {k: sum(1 for r in R if r[1] == k) for k in '567'}
+    print('certified non-halting (bmm statuses 5 run-away, 6 in-place cycle, 7 translated cycle):', nh, '(certificates: python3 tools/cycler_check.py --results)')
 
 def collect(rundir):
     R = list(rows(rundir)); total = sum(len(c) for c in chunks())
@@ -71,7 +73,7 @@ def collect(rundir):
     R.sort(key=lambda r: int(r[0]))
     full = read_list()
     with gzip.GzipFile(os.path.join(HERE, 'results', 'chunks.tsv.gz'), 'wb', mtime=0) as g:
-        g.write(('machine_id\tstatus\tsteps\tlog10_steps\tmacro_steps\tblocks\n' + ''.join('\t'.join(r) + '\n' for r in R)).encode())
+        g.write(('machine_id\tstatus\tsteps\tlog10_steps\tmacro_steps\tblocks\tcert\n' + ''.join('\t'.join(r + ['-'] * (7 - len(r))) + '\n' for r in R)).encode())
     hits = sorted((r for r in R if r[1] == '1'), key=lambda r: int(r[2]))
     with open(os.path.join(HERE, 'results', 'hits.tsv'), 'w') as f:
         f.write('machine_id\tmachine_code\tsteps\tmacro_steps\n')

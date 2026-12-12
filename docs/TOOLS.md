@@ -37,8 +37,22 @@ Public deciders written for 2 symbols or BB(5) (the bbchallenge Python reproduct
 | `sweeps/bmm_sweep/src/bmm.cpp` | batch block-macro engine with run-length chain steps (`bmm run` / `bmm batch`), halting only, exact step counts; 0.065 s per machine at 24-cell blocks and 17M macro steps |
 | `sweeps/halter_sweeps/src/` | batch and resumable forms: `hlb`, `hlb2`, `hlx`, `hlz` (hashlife), `hcasc` (Cascade), `brent.c` (exact cycle check) |
 | `tools/jitk.py`, `jitck.py` | machine-specific compiled plain simulator (about 7e8 steps/s), `jitck` checkpointed |
-| `tools/fast.c`, `plaink.c`, `prof.c` | plain simulators (references for cross-checks) |
+| `tools/fast.c`, `plaink.c`, `prof.c` | plain simulators (references for cross-checks); `tools/cyc.c` is the plain simulator with run-away / cycle / translated-cycle detection (next section) |
 | `tools/profile.py`, `laws.py` | growth class, exact edge-time laws, snapshots for one machine |
+
+## Run-away, in-place cycle and translated-cycle detection (certified; added 2026-12-12)
+
+Blank tape start. Every engine below detects the same three kinds of non-halting behaviour, with a certificate that `tools/cycler_check.py` (independent replay, own stepping kernel) re-checks. Run-away = the head is on a fresh blank cell, everything beyond is blank, and reading blanks keeps it moving the same way for ever (a state cycle over blank tape). In-place cycle = exact repeat of state, head and tape. Translated cycle = Lin recurrence: at two frontier times the head is in the same state, has moved `offset` cells, and the cells it used in between are equal at both times; from then on the behaviour repeats shifted for ever.
+
+| Tool | Detection | Output |
+|---|---|---|
+| `tools/cyc.c` (plain, about 20% slower than `fast.c`) | all three, exact; Brent on the exact configuration, Lin recurrence at frontier records (Brent-spaced checkpoints, both directions); second pass gives the exact preperiod `mu` and the minimal period | `cyc run CODE maxsteps` / `cyc batch maxsteps` (stdin `id code`): `RES kind=HALT\|RUNAWAY\|INPLACE\|TRANSLATED\|BUDGET steps= mu= mu_exact= period= offset= dir= state= head= span= nonblank= window= t1= cert={...}` |
+| `tools/hl2.cpp` (hashlife) | in-place: exact repeat of (left node, right node, half, state) inside a node call; run-away and translated: `linwin.h` window test at every root exit (window 1024 cells, 200,000 steps; args 8, 9) | status 5 / 6 / 7, `NH kind=...` and `CERT {...}` lines |
+| `sweeps/bmm_sweep/src/bmm.cpp` | run-away: cell-level blank chain at every blank frontier (replaces the old same-state-block test); in-place: exact repeat of state, direction and both run stacks (incremental stack hashes, exact compare); translated: `linwin.h` window test at the 1st, 2nd, 4th, ... blank frontier per direction (env `BMM_LINW`, `BMM_LINSTEPS`) | status 5 / 6 / 7, certificate in column 7 (`-` if none) |
+| `tools/linwin.h` | Lin recurrence / run-away on a finite window of tape at a blank frontier, shared by hl2 and bmm | |
+| `tools/cycler_check.py` | checker: `cycler_check.py CODE 'JSON'`, `--line`, or `--results FILE` (`id<TAB>... cert={...}` lines). Window certificates from hl2/bmm: closure is checked from the window alone, reachability by replay when the step count is within `--max-steps` (default 4e9), otherwise the result is CONDITIONAL (engine step count not replayed) | exit 0 only if everything is accepted |
+
+Definitions of the reported fields are in the header of `tools/cyc.c`. `mu` for in-place cycles is the least `t` with config(t) = config(t + period); for translated cycles the least `t` at which the Lin condition holds between `t` and `t + period` with the head on the extreme visited cell. A detector fires at the first frontier step at which it recognises the behaviour (the checker may also accept a step before or after that). Tests: `tests/cyclers_test.py` (positive controls on random machines and the four run-aways of the bmm sweep, halter negative controls, corrupted certificates). Limits: bmm and hl2 find a translated cycle only if its body fits the window (512 / 1024 cells) and its period fits the window step budget; the plain `cyc` has no such limit but runs at plain speed.
 
 ## Drivers
 

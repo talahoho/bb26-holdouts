@@ -2,13 +2,13 @@
 
 Deciding the machines of the 389,503-machine BB(2,6) holdout list (2 states, 6 symbols): whole-list sweeps, their results, the tools, and what to try next.
 
-## Status (2026-12-11)
+## Status (2026-12-12)
 
 | Class | Machines |
 |---|---|
 | Halts (found by simulation) | 2,244 |
-| Non-halting, certificate accepted by an independent checker | 23,890 |
-| **Undecided** | **363,369** |
+| Non-halting, certificate accepted by an independent checker | 23,894 |
+| **Undecided** | **363,365** |
 
 ## Layout
 
@@ -16,7 +16,7 @@ Deciding the machines of the 389,503-machine BB(2,6) holdout list (2 states, 6 s
 |---|---|
 | `data/` | the list, halters, proof lists, certificates, per-machine status, tape-growth classes (see `docs/RESULTS.md`) |
 | `sweeps/` | one folder per whole-list sweep: driver, report, results |
-| `tools/` | simulators and halt-hunting engines; `tools/deciders/` non-halting deciders and their checkers |
+| `tools/` | simulators and halt-hunting engines (`cyc.c`, `hl2.cpp` and `bmm` also detect run-aways, in-place and translated cycles with checked certificates, `cycler_check.py`); `tools/deciders/` non-halting deciders and their checkers |
 | `tests/` | soundness tests for deciders, checkers, engines and data |
 | `docs/` | [RESULTS](docs/RESULTS.md), [LESSONS](docs/LESSONS.md), [TOOLS](docs/TOOLS.md), [AVENUES](docs/AVENUES.md) |
 
