@@ -50,6 +50,19 @@
 * Use work budgets (macro steps, hashlife calls), not seconds, so a sweep is reproducible.
 * A pilot hit on the earlier-work targets is not a result; only the single full-list run is counted.
 
+## Cyclers, translated cyclers and run-aways: where they can still be (2026-12-12)
+
+Thesis: if the detectors are correct, no machine on this list has one of these behaviours inside the reach of a direct simulation. Whatever remains must start later and can only be reached by accelerators, whose detection depends on their settings.
+
+* **Direct simulation.** `tools/cyc.c` recognises a run-away, an in-place cycle or a translated cycle (Lin recurrence) after a delay of a small constant factor of onset + period (Brent-style checkpoints at doubling counts; about 4x is the working figure, not proved here). A direct run of N steps therefore catches behaviour whose onset + period is up to about N/4, so a 1e8-step run covers onset + period up to roughly 2.5e7. Limits: the saved tape copy is capped at 16.7M cells, and a translated cycle is found only if its first recurrence falls inside the budget.
+* **Evidence for the list being clear of these at about 1e8 steps.** The smallest halter on the list halts at 137,761,875 steps and none below 1e8, which suggests the list was screened by direct simulation to about 1e8 steps. How the list was built is not documented in this repo, and neither is what cycle detection that screen had, so this is an inference. Direct checks with `cyc`: 800 random undecided machines run to 1e8 steps (none flagged) and 3,000 to 2e6 (none flagged). A sample cannot exclude a rare machine (zero of 800 only bounds the rate to under about 0.4% at 95%).
+* **Amendment: the thesis is about onset, not about existence.** Nothing bounds the onset of these behaviours. The four run-aways found by the bmm sweep (149809, 161372, 211174, 286035) start at about 1.7e8, 1.6e8, 3.1e10 and 5.2e11 steps: past the direct reach, so a direct run to 1e8 steps shows nothing, yet they are run-aways. The expectation is therefore: none starting below the direct reach, but late starters possible, and only an accelerator can see them.
+* **Accelerators detect with different strength, and a miss is not evidence.** A run that ends on a limit says nothing about these behaviours.
+  * `hl2` (hashlife): in-place cycles anywhere (exact node repeat inside a node call); run-aways and translated cycles only at root exits (the head leaving the root), and a translated cycle only if its body fits 1,024 cells and its recurrence 200,000 window steps (args 8, 9).
+  * `bmm`: run-aways at every blank frontier; in-place cycles when both run stacks stay within 32,768 runs; translated cycles at the 1st, 2nd, 4th, ... blank frontier per direction, window 512 cells, 50,000 steps (`BMM_LINW`, `BMM_LINSTEPS`). A run that stops on the block-table limit (status 2) or the in-block step limit (status 4), or uses its macro budget (status 0), has not ruled anything out. The 2026-12-11 sweep ran the old build, which detected only run-aways (status 5): in-place and translated cycles were not looked for on the whole list.
+  * Not yet checked, no detection added: `acck`, `casc`, `hl3`, `jitk`/`jitck`, `brent.c` (exact in-place cycles only, 8,192-cell region), `fast.c`. TBD.
+* Consequence for future sweeps: a pass of `cyc batch` or the new `bmm batch` over the list measures the in-place and translated cases directly; an accelerator result of "no cycle found" should be read together with its detection limits above.
+
 ## Operations
 
 * The cloud sandbox only keeps jobs alive while a session is active and restarts every 4-10 hours: small atomic chunks, a driver that skips finished ones, a frozen shuffled input list.
