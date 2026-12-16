@@ -35,8 +35,10 @@ Public deciders written for 2 symbols or BB(5) (the bbchallenge Python reproduct
 | `tools/casc.cpp` | Cascade: head-centred window memo |
 | `tools/acck.cpp` | block macro machine, chain steps, hashlife nodes, polynomial extrapolation |
 | `sweeps/bmm_sweep/src/bmm.cpp` | batch block-macro engine with run-length chain steps (`bmm run` / `bmm batch`), halting only, exact step counts; 0.065 s per machine at 24-cell blocks and 17M macro steps |
+| `sweeps/hlw_sweep/src/hlw.cpp` | batch two-sided hashlife (hl2 family, 2-way 16-byte memo) with certified run-away / in-place / translated-cycle detection; one setting over the whole list; confirmation drivers `confirm.py`, `confirm2.py`, `confirm3.py` in the same folder |
 | `sweeps/halter_sweeps/src/` | batch and resumable forms: `hlb`, `hlb2`, `hlx`, `hlz` (hashlife), `hcasc` (Cascade), `brent.c` (exact cycle check) |
 | `tools/jitk.py`, `jitck.py` | machine-specific compiled plain simulator (about 7e8 steps/s), `jitck` checkpointed |
+| `tools/fast2.c` | plain simulator, same results as `fast.c`, about 1.6x faster (3.3e8 steps/s): used to confirm long halters by plain simulation (`sweeps/hlw_sweep/confirm3.py plain:T`); tested by `tests/fast2_test.py` |
 | `tools/fast.c`, `plaink.c`, `prof.c` | plain simulators (references for cross-checks); `tools/cyc.c` is the plain simulator with run-away / cycle / translated-cycle detection (next section) |
 | `tools/profile.py`, `laws.py` | growth class, exact edge-time laws, snapshots for one machine |
 

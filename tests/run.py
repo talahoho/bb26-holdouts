@@ -65,7 +65,7 @@ GROUPS = [data_tests, profile_tests] + [group(m, f) for m, f in (
     ('ladder_test', 'ladder_tests'), ('proofdeciders_test', 'proofdecider_tests'), ('bouncer_test', 'bouncer_tests'), ('ruleset_test', 'ruleset_tests'),
     ('wfar_test', 'wfar_tests'), ('repwl3_test', 'repwl3_tests'), ('blockdfa_test', 'blockdfa_tests'), ('repwlmod_test', 'repwlmod_tests'),
     ('ctl_test', 'ctl_tests'), ('bcps_h_test', 'bcps_h_tests'), ('backward_test', 'backward_tests'), ('deciders_contract', 'contract_tests'),
-    ('engines_test', 'engines3_tests'), ('rwlacc_test', 'rwlacc_tests'), ('bmm_test', 'bmm_tests'), ('cyclers_test', 'cyclers_tests'))]
+    ('engines_test', 'engines3_tests'), ('rwlacc_test', 'rwlacc_tests'), ('bmm_test', 'bmm_tests'), ('cyclers_test', 'cyclers_tests'), ('hlw_test', 'hlw_tests'), ('fast2_test', 'fast2_tests'))]
 
 
 if __name__ == '__main__':

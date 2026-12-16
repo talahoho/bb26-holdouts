@@ -1,0 +1,54 @@
+# hlw sweep: hashlife halting search, one setting over every undecided machine
+
+**Status: finished 2026-12-15 (all 1,817 chunks, no failed batch).**
+
+| | |
+|---|---|
+| Engine | `src/hlw.cpp`: batch form of the `tools/hl2.cpp` two-sided unbounded hashlife, with a two-way 16-byte memo |
+| Setting | `calls=16000000 l0=12 phase=40000 mb=23 memo=23 linw=1024 lins=20000`, identical for every machine: no filters, no stages, no clock |
+| Input | `results/input.tsv.gz`: 363,365 undecided machines plus the 7 earlier-work machines no whole-list sweep had decided (299156, 299166, 299234, 299245, 299307, 299316, 299319), shuffled with seed 20261213; 1,817 chunks of 200 |
+| Cost | 121 core-hours (about 1.2 core-seconds per machine), about 61 hours wall on 2 cores (a little over the 60 h budget; the container restarted twice and the driver was resumed, no finished chunk lost), 0.7 GB per worker |
+
+The setting was chosen in pilots so that five of the seven earlier-work machines halt inside the budget (299156, 299166, 299245, 299307, 299319);
+pilot results are not counted.  299234 (a ternary counter needing about 4e8 run-length macro steps) and 299316 (a block-DFA non-halting
+proof, not a halting question) are out of reach of this engine at an affordable flat budget.
+
+## Run
+```
+./build.sh
+python3 sweep.py run --workers 2     # resumable; chunks are atomic
+python3 sweep.py status
+python3 sweep.py collect             # results/chunks.tsv.gz, results/hits.tsv
+python3 confirm.py results/hits.tsv results/confirmed.tsv 2
+```
+Tests: `tests/hlw_test.py` (in `tests/run.py`).
+
+## Yield (363,372 machines, one setting)
+| Outcome | Machines |
+|---|---|
+| Halted (exact step count) | 2,477, of which 5 were the already-known targets (299156, 299166, 299245, 299307, 299319, all at their known step counts) and **2,472 new** |
+| Non-halting certificate (status 5/6/7) | 156 (2 run-away, 1 in-place, 153 translated window) |
+| Budget used up (status 0) | 321,771 |
+| Node table full (status 2) / level cap (status 8) | 38,599 / 369 |
+
+299234 and 299316 stayed undecided, as predicted.
+
+## What counts (only independently confirmed results are in the data files)
+* **Halters**: `confirm.py` / `confirm2.py` re-ran each halter with another engine and compared the exact step count (`results/confirmed*.tsv`, no mismatch anywhere).
+  * 1,387 new halters were confirmed by plain C (956), bmm (348), acck (81) or Cascade (4): **added to `data/halters.txt`** (1,387).
+  * 977 more were confirmed only by `tools/hl3.cpp` (hashlife with another leaf size and branching, different code from hlw but the same family): **not counted**, listed in `data/halters_claims_hlw.tsv`.
+  * 108 (steps up to 3.6e15) are not yet confirmed by anything: also in `data/halters_claims_hlw.tsv`, second engine `none`.
+* **Non-halting**: all 156 certificates were re-checked with `tools/cycler_check.py` (`results/nonhalting_certs.tsv`, `results/recheck.tsv`): 148 accepted after full replay (110 with the default 4e9 cap, 38 more with a 3e11 cap), **added to `data/nonhalting_proved_hlw.tsv`**. 8 need replays above 2.5e11 steps and stay unproved claims.
+* Pilot finding for confirmation: for the long halters (above 1e10 steps) the block-macro engine bmm solved only 2 of 20 at any block size 6-28 within 10 s, acck 4, Cascade 2, but hl3 19, so a single block-macro setting is a poor second engine for these; acck with `b=-6` was the best independent one.
+
+## Run
+```
+./build.sh
+python3 sweep.py run --workers 2     # resumable; chunks are atomic
+python3 sweep.py status
+python3 sweep.py collect             # results/chunks.tsv.gz, results/hits.tsv
+python3 confirm.py results/hits.tsv results/confirmed.tsv 2
+```
+Tests: `tests/hlw_test.py` (in `tests/run.py`).
+
+`confirm2.py rest.tsv out.tsv hl3|indep` is the second confirmation pass (see its header).

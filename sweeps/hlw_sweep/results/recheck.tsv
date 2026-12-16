@@ -1,0 +1,38 @@
+3334	True	translated_window: window of 1024 cells closes: recurrence from window-step 95, 
+11640	True	translated_window: window of 1024 cells closes: recurrence from window-step 1355
+28835	True	translated_window: window of 1024 cells closes: recurrence from window-step 399,
+31829	True	translated_window: window of 1024 cells closes: recurrence from window-step 193,
+44404	True	translated_window: window of 1024 cells closes: recurrence from window-step 1222
+50508	True	translated_window: window of 1024 cells closes: recurrence from window-step 0, p
+51569	True	inplace: configuration at step 12946112770 equals the one at step 12956600406 (s
+63945	True	translated_window: window of 1024 cells closes: recurrence from window-step 3107
+68416	True	translated_window: window of 1024 cells closes: recurrence from window-step 5855
+81271	True	translated_window: window of 1024 cells closes: recurrence from window-step 361,
+84165	True	translated_window: window of 1024 cells closes: recurrence from window-step 585,
+90465	True	translated_window: window of 1024 cells closes: recurrence from window-step 1907
+118748	True	translated_window: window of 1024 cells closes: recurrence from window-step 2381
+133209	True	translated_window: window of 1024 cells closes: recurrence from window-step 193,
+134119	True	translated_window: window of 1024 cells closes: recurrence from window-step 961,
+137782	True	translated_window: window of 1024 cells closes: recurrence from window-step 185,
+145236	True	translated_window: window of 1024 cells closes: recurrence from window-step 1, p
+151473	True	translated_window: window of 1024 cells closes: recurrence from window-step 253,
+152834	True	translated_window: window of 1024 cells closes: recurrence from window-step 591,
+160163	True	translated_window: window of 1024 cells closes: recurrence from window-step 339,
+175154	True	translated_window: window of 1024 cells closes: recurrence from window-step 789,
+177340	True	translated_window: window of 1024 cells closes: recurrence from window-step 0, p
+190893	True	translated_window: window of 1024 cells closes: recurrence from window-step 0, p
+196150	True	translated_window: window of 1024 cells closes: recurrence from window-step 437,
+197520	True	translated_window: window of 1024 cells closes: recurrence from window-step 505,
+206706	True	translated_window: window of 1024 cells closes: recurrence from window-step 63, 
+209744	True	runaway: at step 8271958337 state B head -2501, blank beyond, blank chain from B
+225329	True	translated_window: window of 1024 cells closes: recurrence from window-step 867,
+235124	True	translated_window: window of 1024 cells closes: recurrence from window-step 2397
+235668	True	translated_window: window of 1024 cells closes: recurrence from window-step 139,
+244142	True	translated_window: window of 1024 cells closes: recurrence from window-step 941,
+273558	True	translated_window: window of 1024 cells closes: recurrence from window-step 265,
+282491	True	translated_window: window of 1024 cells closes: recurrence from window-step 1463
+283073	True	translated_window: window of 1024 cells closes: recurrence from window-step 193,
+325569	True	translated_window: window of 1024 cells closes: recurrence from window-step 485,
+357083	True	translated_window: window of 1024 cells closes: recurrence from window-step 1017
+364263	True	translated_window: window of 1024 cells closes: recurrence from window-step 701,
+366390	True	translated_window: window of 1024 cells closes: recurrence from window-step 853,

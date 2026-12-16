@@ -1,12 +1,12 @@
 # Results on the 389,503 list
 
-## Totals (2026-12-12)
+## Totals (2026-12-16)
 
 | Class | Machines |
 |---|---|
-| Halts | 2,244 |
-| Non-halting (checked certificate) | 23,894 |
-| Undecided | 363,365 |
+| Halts | 3,631 |
+| Non-halting (checked certificate) | 24,042 |
+| Undecided | 361,830 |
 
 None of the proofs is a Lean proof: "proved" means a separately coded Python checker accepted the certificate.
 
@@ -25,6 +25,8 @@ None of the proofs is a Lean proof: "proved" means a separately coded Python che
 | farx d8 mirrored | 1,956 proofs | 52 core-h | `sweeps/farx2_sweep/` |
 | Run-away over blank tape (machines 149809, 161372, 211174, 286035: seen by bmm, certified later by plain simulation / hashlife / `cycler_check.py` replay) | 4 proofs | seconds | `data/runaway_certificates.tsv`, `data/nonhalting_proved_runaway.tsv` |
 | Single-machine block-DFA proof (line 299316) | 1 proof | | `data/certificates/` |
+| hlw hashlife sweep (one setting, 363,372 machines): halters confirmed by plain C, bmm, acck or Cascade | 1,387 halters (2,472 new halts found; 1,085 not counted, see caveats) | 121 core-h | `sweeps/hlw_sweep/`, `data/halters.txt` |
+| hlw sweep: translated-cycle certificates (window), accepted by `cycler_check.py` | 148 proofs (156 found) | | `data/nonhalting_proved_hlw.tsv` |
 
 The 9 single-machine halters were re-run when added to the list: all reproduce their step counts (8 with `hl2`, one, 14,824,162,199,562,910 steps, with `acck`). The block-DFA certificate is re-checked by `tests/run.py`.
 
@@ -36,7 +38,8 @@ The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, o
 |---|---|
 | `holdouts_389503.txt.gz` | the list (read-only input) |
 | `halters.txt` | machine_id, machine_code, steps |
-| `nonhalting_proved_{far,farx,ruleset,farx2,other,runaway}.tsv` | machine_id, machine_code, stage, checker |
+| `halters_claims_hlw.tsv` | hlw halters not counted (second engine hl3 or none) |
+| `nonhalting_proved_{far,farx,ruleset,farx2,other,runaway,hlw}.tsv` | machine_id, machine_code, stage, checker |
 | `runaway_certificates.tsv` | the four run-away certificates (JSON, for `tools/cycler_check.py`), step counts found by hl2, bmm and plain simulation |
 | `undecided_current.txt.gz` | machine_id, machine_code (generated) |
 | `machine_status_389503.tsv.gz` | status, detail, hashlife reach, deepest FAR stage (generated) |
@@ -47,6 +50,7 @@ Certificates of the other sweeps are in `sweeps/*/results/*/certs.jsonl.gz`.
 
 ## Caveats
 
+* The hlw sweep also found 1,085 halters that are **not counted**: 977 agree with a second hashlife implementation (`hl3`, same family) and 108 (up to 3.6e15 steps) have no second engine yet. They are in `data/halters_claims_hlw.tsv`. 8 hlw non-halting certificates need replays above 2.5e11 steps and are also not counted. 299156, 299166, 299245, 299307 and 299319 were re-found by the sweep at their known step counts.
 * Halters above about 5e10 steps from the earlier whole-list hunts rest on hashlife only. The bmm halters above 4e9 steps rest on two engines (bmm plus `hl2` or `acck`), not plain simulation.
 * Halting steps exclude the halting transition.
 * "Undecided" says nothing about a machine.

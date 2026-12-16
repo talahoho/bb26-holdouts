@@ -17,3 +17,5 @@ sweeps/farx2_sweep/results/*/c*.certs.jsonl.gz
 sweeps/farx_sweep/results/*/c[0-9]*
 sweeps/bmm_sweep/bin/
 sweeps/bmm_sweep/run*/
+sweeps/hlw_sweep/bin/
+sweeps/hlw_sweep/run*/
