@@ -39,7 +39,7 @@ Public deciders written for 2 symbols or BB(5) (the bbchallenge Python reproduct
 | `sweeps/halter_sweeps/src/` | batch and resumable forms: `hlb`, `hlb2`, `hlx`, `hlz` (hashlife), `hcasc` (Cascade), `brent.c` (exact cycle check) |
 | `tools/jitk.py`, `jitck.py` | machine-specific compiled plain simulator (about 7e8 steps/s), `jitck` checkpointed |
 | `tools/fast2.c` | plain simulator, same results as `fast.c`, about 1.6x faster (3.3e8 steps/s): used to confirm long halters by plain simulation (`sweeps/hlw_sweep/confirm3.py plain:T`); tested by `tests/fast2_test.py` |
-| `tools/cascr.cpp` | Cascade window memo with adaptive radius (tournament k=6..24) and an exact chain rule for fixed-point windows (periodic sweeps); `cascr CODE secs [kmin kmax hashbits fixed_k rule slice]`; confirmed 33 long hlw halters (up to 2.3e15 steps) independently of hashlife; tested by `tests/cascr_test.py` |
+| `tools/cascr.cpp` | Cascade window memo with adaptive radius (tournament k=6..24) and an exact chain rule for fixed-point windows (periodic sweeps); `cascr CODE secs [kmin kmax hashbits fixed_k rule slice]`; confirmed all 70 long hlw halters (up to 3.7e16 steps) independently of hashlife; best use: fixed radius (8 for narrow counters, 12-20 otherwise) and `hashbits` 20, not the tournament; `stopat` mode gives the exact configuration after T steps; tested by `tests/cascr_test.py` |
 | `tools/fast.c`, `plaink.c`, `prof.c` | plain simulators (references for cross-checks); `tools/cyc.c` is the plain simulator with run-away / cycle / translated-cycle detection (next section) |
 | `tools/profile.py`, `laws.py` | growth class, exact edge-time laws, snapshots for one machine |
 

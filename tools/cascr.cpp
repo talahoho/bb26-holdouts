@@ -1,5 +1,6 @@
 // cascr.cpp - Cascade (head-centred window memo) with a chain rule and an adaptive window radius; exact halting search for k-symbol machines.
-//   usage: cascr CODE secs [kmin=6] [kmax=24] [hashbits=21] [fixed_k=0] [rule=1] [slice_windows=262144]
+//   usage: cascr CODE secs [kmin=6] [kmax=24] [hashbits=21] [fixed_k=0] [rule=1] [slice_windows=262144] [stopat=0] [dumpfile]
+//   stopat=T>0: stop after exactly T steps (status 2) and, with dumpfile, write 'state head_offset_from_start min max' + the tape cells min..max as digits.
 //   prints one line:  RES status=.. steps=.. log=.. k=.. windows=.. chains=.. chained_windows=.. width=..
 //   status: 1 HALT (exact, transitions executed, the halting '---' not counted: same as tools/fast.c), 0 time limit, 9 tape bound.
 // Base method = tools/casc.cpp: take the window [head-k .. head+k]; simulate it directly until the head leaves it (or the machine halts);
@@ -44,7 +45,7 @@ int main(int argc,char**argv){
   if(argc<3){fprintf(stderr,"usage: cascr CODE secs [kmin=6] [kmax=24] [hashbits=21] [fixed_k=0] [rule=1] [slice=262144]\n");return 2;}
   if(!parse(argv[1])){puts("RES status=4 note=parse");return 2;}
   double dl=now()+atof(argv[2]);int kmin=argc>3?atoi(argv[3]):6,kmax=argc>4?atoi(argv[4]):24,hb=argc>5?atoi(argv[5]):21,fixk=argc>6?atoi(argv[6]):0,rule=argc>7?atoi(argv[7]):1;
-  u64 slice=argc>8?(u64)atof(argv[8]):262144;
+  u64 slice=argc>8?(u64)atof(argv[8]):262144;u64 stopat=argc>9?strtoull(argv[9],0,10):0;const char*dumpf=argc>10?argv[10]:nullptr;const u128 LIM=stopat?(u128)stopat:~(u128)0;
   vector<int> ks;if(fixk)ks.push_back(fixk);else for(int k=6;k<=24;k+=(k<14?2:(k<20?2:2)))if(k>=kmin&&k<=kmax)ks.push_back(k);
   if(ks.empty()||kmax>24||kmin<1){puts("RES status=4 note=bad radius range");return 2;}
   vector<Table> T(ks.size());for(size_t i=0;i<ks.size();i++){T[i].k=ks[i];T[i].Wd=2*ks[i]+1;T[i].H=nullptr;T[i].HS=(size_t)1<<hb;T[i].HN=0;T[i].rate=1e30;}
@@ -63,13 +64,14 @@ int main(int argc,char**argv){
       unsigned char c[MW];memcpy(c,t+pos-k,Wd);
       size_t i=hbytes(q,c,Wd)&(TB.HS-1);Slot*e=nullptr;
       while(TB.H[i].used){if(TB.H[i].q==q&&memcmp(TB.H[i].in,c,Wd)==0){e=&TB.H[i];break;}i=(i+1)&(TB.HS-1);}
+      if(e&&steps+e->steps>LIM)e=nullptr;
       unsigned char wout[MW];const unsigned char*out;int nq,ex,st;u64 stp;
       if(e){hits++;nq=e->nq;ex=e->ex;st=e->st;stp=e->steps;out=e->out;}
       else{
         int idx=k,qq=q;u64 n=0;st=0;ex=0;bool stopped=false;memcpy(wout,c,Wd);
-        for(;;){int a=wout[idx],nx=NX[qq][a];if(nx<0){st=1;break;}if(n>=CAPW){stopped=true;break;}wout[idx]=W[qq][a];idx+=D[qq][a];qq=nx;n++;if(idx<0){ex=0;break;}if(idx>=Wd){ex=1;break;}}
+        for(;;){int a=wout[idx],nx=NX[qq][a];if(nx<0){st=1;break;}if(n>=CAPW||steps+n>=LIM){stopped=true;break;}wout[idx]=W[qq][a];idx+=D[qq][a];qq=nx;n++;if(idx<0){ex=0;break;}if(idx>=Wd){ex=1;break;}}
         if(stopped){ // the head never left the window: advance as plain simulation
-          memcpy(t+pos-k,wout,Wd);steps+=n;pos+=idx-k;if(pos<mn)mn=pos;if(pos>mx)mx=pos;q=qq;continue;}
+          memcpy(t+pos-k,wout,Wd);steps+=n;pos+=idx-k;if(pos<mn)mn=pos;if(pos>mx)mx=pos;q=qq;if(steps>=LIM)status=2;continue;}
         stp=n;nq=qq;out=wout;
         if(TB.HN*10<TB.HS*7){Slot&E=TB.H[i];E.used=1;E.q=q;memcpy(E.in,c,Wd);memcpy(E.out,wout,Wd);E.steps=n;E.nq=qq;E.ex=ex;E.st=st;TB.HN++;
           E.fix=0;if(!st&&nq==q){ if(ex==1)E.fix=(memcmp(wout+s,c,Wd-s)==0);else E.fix=(memcmp(wout,c+s,Wd-s)==0);}
@@ -83,10 +85,10 @@ int main(int argc,char**argv){
         // count how many further blocks of s cells of the tape ahead equal what the window would bring in
         u64 m=0;
         if(ex==1){const unsigned char*B=e->in+(Wd-s);long long a=p0+k+1;
-          while(a+s<2*SZ-64&&memcmp(t+a,B,s)==0){a+=s;m++;}
+          while(a+s<2*SZ-64&&memcmp(t+a,B,s)==0&&steps+(u128)(m+1)*stp<=LIM){a+=s;m++;}
           if(m){for(u64 j=1;j<m;j++)memcpy(t+p0+(long long)j*s-k,out,s);memcpy(t+p0+(long long)m*s-k,out,Wd);pos=p0+(long long)(m+1)*s;}}
         else{const unsigned char*B=e->in;long long a=p0-k-s;
-          while(a>64&&memcmp(t+a,B,s)==0){a-=s;m++;}
+          while(a>64&&memcmp(t+a,B,s)==0&&steps+(u128)(m+1)*stp<=LIM){a-=s;m++;}
           if(m){for(u64 j=1;j<m;j++)memcpy(t+p0-(long long)j*s-k+(Wd-s),out+(Wd-s),s);memcpy(t+p0-(long long)m*s-k,out,Wd);pos=p0-(long long)(m+1)*s;}}
         if(m){steps+=(u128)m*stp;chains++;chained+=m;if(pos<mn)mn=pos;if(pos>mx)mx=pos;}
       }
@@ -97,6 +99,7 @@ int main(int argc,char**argv){
     if(TB.rate>=T[best].rate)best=cur;
     sl++;if(now()>dl)break;
   }
+  if(dumpf&&status==2){FILE*f=fopen(dumpf,"w");fprintf(f,"%d %lld %lld %lld\n",q,pos-SZ,mn-SZ-64,mx-SZ+64);for(long long i=mn-64;i<=mx+64;i++)fputc('0'+t[i],f);fputc('\n',f);fclose(f);}
   char a[48];p128(steps,a);
   printf("RES status=%d steps=%s log=%.3f k=%d windows=%llu hit=%.4f chains=%llu chained_windows=%llu width=%lld\n",status,a,lg(steps),T[best].k,wins,wins?(double)hits/(double)wins:0.0,chains,chained,mx-mn+1);
   return 0;}

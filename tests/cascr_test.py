@@ -52,6 +52,29 @@ def main(check=None):
     P = [l.split('\t') for l in open(os.path.join(ROOT, 'data', 'nonhalting_proved_far.tsv')).read().splitlines()[1:200]]
     bad = [p[0] for p in P[:50] if casc(p[1], 1, 6, 16, 0, 1)[0] == 1]
     chk('cascr reports no halt for 50 machines proved non-halting', not bad, bad)
+    # stop-at mode: exact state, head and tape after T steps equal a plain Python simulation
+    def pysim(code, T):
+        tab = {}
+        for q, half in enumerate(code.split('_')):
+            for a in range(6):
+                x = half[3 * a:3 * a + 3]; tab[(q, a)] = None if x == '---' else (int(x[0]), 1 if x[1] == 'R' else -1, 'AB'.index(x[2]))
+        t = {}; q = 0; p = 0
+        for _ in range(T):
+            r = tab[(q, t.get(p, 0))]
+            if r is None: return None
+            t[p] = r[0]; p += r[1]; q = r[2]
+        return q, p, {a: b for a, b in t.items() if b}
+    bad = []; n = 0
+    while n < 60:
+        c = rand_machine(R); T = R.choice([1000, 20000, 150000]); ref = pysim(c, T)
+        if ref is None: continue
+        k = R.choice([6, 9, 12]); n += 1
+        o = subprocess.run([d + '/cascr', c, '20', str(k), str(k), '18', str(k), '1', '262144', str(T), d + '/dump.txt'], capture_output=True, text=True).stdout
+        if 'status=2' not in o: bad.append((c, T, k, 'nostop')); continue
+        L = open(d + '/dump.txt').read().split('\n'); q2, h2, mn, mx = map(int, L[0].split())
+        tt = {mn + i: int(ch) for i, ch in enumerate(L[1]) if ch != '0'}
+        if (q2, h2, tt) != ref: bad.append((c, T, k))
+    chk('cascr stopat: state, head and tape after T steps equal a plain simulation on 60 random machines', not bad, bad[:3])
     shutil.rmtree(d, ignore_errors=True)
     return fails
 
