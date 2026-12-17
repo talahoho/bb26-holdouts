@@ -13,6 +13,9 @@ The setting was chosen in pilots so that five of the seven earlier-work machines
 pilot results are not counted.  299234 (a ternary counter needing about 4e8 run-length macro steps) and 299316 (a block-DFA non-halting
 proof, not a halting question) are out of reach of this engine at an affordable flat budget.
 
+## Last 70 claims: `tools/cascr.cpp` (2026-12-17)
+New engine `tools/cascr.cpp` (Cascade head-centred window memo, adaptive window radius by timed tournament, exact "chain rule" for fixed-point windows; description in the file header, tests `tests/cascr_test.py`). Pass 1: every remaining claim, tournament k = 6..24, 90 s each. Pass 2: longer tournament runs (up to ~25 min) for claims whose pass-1 progress put them within ~7x. Machine 218638 (wide tape, 3-cell sweeps) needed the chain rule: about 10x faster than without, halted at 2,488,248,191,190 steps in 40 min. **33 of the 70 reproduced at exactly the claimed step count** (`results/confirmed_cascr.tsv`, added to `data/halters.txt`); no mismatch. **37 remain** in `data/halters_claims_hlw.tsv` (second engine hl3 or none): 66 of the 70 machines are narrow binary-counter-like machines whose time is exponential, and Cascade progress is about linear in time, so targets above ~1e15 steps need >1 h each and are treated as prohibitive.
+
 ## Run
 ```
 ./build.sh
@@ -35,8 +38,8 @@ Tests: `tests/hlw_test.py` (in `tests/run.py`).
 
 ## What counts (only independently confirmed results are in the data files)
 * **Halters**: each halter was re-run with another engine and the exact step count compared (`confirm.py`, `confirm2.py`, `confirm3.py`; results in `results/confirmed*.tsv`, attempts in `results/confirmed_r3.tsv.tried`). No mismatch anywhere.
-  * **2,402 of the 2,472 new halters are confirmed by an independent engine and are in `data/halters.txt`**: plain C 956 + `tools/fast2.c` 303 (plain simulation, 1,259 in all; the faster simulator reaches about 2e11 steps in 600 s), bmm 348, acck 652, Cascade 145 (these per-engine counts add up to 2,404 because they include the 2 known-target rows that confirm.py also checked; exact rows are in the .tsv files).
-  * **70 are not confirmed independently** (2.5e12 to 3.7e16 steps) and are listed in `data/halters_claims_hlw.tsv`: 20 agree with a second hashlife implementation (`tools/hl3.cpp`, same family), 50 with nothing.
+  * **2,435 of the 2,472 new halters are confirmed (2,402 as below, plus 33 by `tools/cascr.cpp`, see the last bullet) by an independent engine and are in `data/halters.txt`**: plain C 956 + `tools/fast2.c` 303 (plain simulation, 1,259 in all; the faster simulator reaches about 2e11 steps in 600 s), bmm 348, acck 652, Cascade 145 (these per-engine counts add up to 2,404 because they include the 2 known-target rows that confirm.py also checked; exact rows are in the .tsv files).
+  * **After the first confirmation rounds 70 were not confirmed independently** (2.5e12 to 3.7e16 steps) and are listed in `data/halters_claims_hlw.tsv`: 20 agree with a second hashlife implementation (`tools/hl3.cpp`, same family), 50 with nothing.
   * 957 of the independently confirmed halters also agree with `hl3`.
 * **Non-halting**: all 156 certificates were re-checked with `tools/cycler_check.py` (`results/nonhalting_certs.tsv`, `results/recheck.tsv`): 148 accepted after full replay (110 with the default 4e9 cap, 38 more with a 3e11 cap), **added to `data/nonhalting_proved_hlw.tsv`**. 8 need replays above 2.5e11 steps and stay unproved claims.
 
