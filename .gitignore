@@ -19,3 +19,6 @@ sweeps/bmm_sweep/bin/
 sweeps/bmm_sweep/run*/
 sweeps/hlw_sweep/bin/
 sweeps/hlw_sweep/run*/
+sweeps/cascr_sweep/bin/
+sweeps/cascr_sweep/results/chunks/
+sweeps/cascr_sweep/run.log
