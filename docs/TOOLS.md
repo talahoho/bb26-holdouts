@@ -30,7 +30,8 @@ Public deciders written for 2 symbols or BB(5) (the bbchallenge Python reproduct
 
 | Tool | What it is |
 |---|---|
-| `tools/hl2.cpp` | unbounded two-sided hashlife |
+| `tools/hl2.cpp` | unbounded two-sided hashlife; on a halt it also prints `haltq= halts=` (state, symbol of the halting transition) |
+| `tools/multi_undefined_halters.py` | keeps `data/halters_multi_undefined.tsv` and `docs/MULTI_UNDEFINED_HALTERS.md` complete: `check` after every sweep, `add --sweep NAME` for new halters with two or more `---` (halting cell from hl2, plus plain simulation up to 2e10 steps) |
 | `tools/hl3.cpp`, `hl3_sweep.py`, `hl3_validate_exits.py`, `ext_plain.c` | hashlife with free leaf size and branching |
 | `tools/casc.cpp` | Cascade: head-centred window memo |
 | `tools/acck.cpp` | block macro machine, chain steps, hashlife nodes, polynomial extrapolation |

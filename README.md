@@ -10,6 +10,8 @@ Deciding the machines of the 389,503-machine BB(2,6) holdout list (2 states, 6 s
 | Non-halting, certificate accepted by an independent checker | 24,042 |
 | **Undecided** | **360,745** |
 
+Of the 4,716 halters, 48 have two or more undefined transitions (`---`): [list with the halting cell and the finding sweep](docs/MULTI_UNDEFINED_HALTERS.md), kept current by `tools/multi_undefined_halters.py`.
+
 ## Layout
 
 | Path | Contents |

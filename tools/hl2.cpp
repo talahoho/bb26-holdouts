@@ -1,6 +1,6 @@
 // hl2.cpp - two-sided UNBOUNDED hashlife for k-symbol Turing machines, with an adaptive root level and copying GC of the node table.
 //   usage: hl2 CODE secs [maxn_log2=25] [dump=0] [trace=0]
-//   prints: RES status=.. steps=.. log=.. level=.. nodes=.. gcs=.. ...   status: 1 HALT (exact), 0 timeout, 8 level cap, 9 memory (GC could not free enough),
+//   prints: RES status=.. steps=.. log=.. level=.. nodes=.. gcs=.. ...   status: 1 HALT (exact; the line then ends with haltq= halts= = state and symbol of the halting transition), 0 timeout, 8 level cap, 9 memory (GC could not free enough),
 //     NON-HALTING with certificates for tools/cycler_check.py (see its docstring):
 //       5 RUNAWAY    the head left the root over blank tape and reading blanks keeps it moving that way for ever
 //       6 INPLACE    exact repeat of (left node, right node, half, state) inside one node call (hash-consed, so equal ids = equal tapes):
@@ -34,6 +34,7 @@ static bool parse(const char*c){const char*e=strchr(c,'_');int len=e?(int)(e-c):
 struct Ent{u128 steps;uint32_t nblk;int8_t nq,ex,status;};
 static uint32_t MAXN;static uint32_t *NL,*NR,*NHT;static size_t NHS;static uint32_t NN;static bool OOM=false,ABORT=false;
 struct MemoE{u128 steps;uint32_t node,nblk;int8_t e,q,nq,ex,status,used;};
+static int HQ=-1,HSYM=-1; // halting cell (state,symbol) of the halting transition, set when status=1
 static MemoE*HM;static size_t HMS;static double DLN;static u64 hlcalls=0,memohit=0;static u128 ACC=0; // steps completed inside frames that were unwound by a timeout: a valid lower bound on the step index reached
 static uint32_t BL[130];
 static u128 CYCP=0;static int CYCQ=0; // set when a node call finds an exact repeat (status 6)
@@ -46,7 +47,7 @@ static uint32_t mk(uint32_t l,uint32_t r){
 static const long BOUNCE=1L<<28;static u64 PADEV=256;static int PADMAX=40;
 static Ent hlrun(int lev,uint32_t node,int e,int q){
   Ent r;memset(&r,0,sizeof r);
-  if(lev==0){int nx=NX[q][node];if(nx<0){r.status=1;return r;}r.nblk=W[q][node];r.ex=D[q][node]>0;r.nq=nx;r.steps=1;return r;}
+  if(lev==0){int nx=NX[q][node];if(nx<0){r.status=1;HQ=q;HSYM=node;return r;}r.nblk=W[q][node];r.ex=D[q][node]>0;r.nq=nx;r.steps=1;return r;}
   if(ABORT||OOM){r.status=3;return r;}
   if(!(++hlcalls&0x3FFF)&&now()>DLN){ABORT=true;r.status=3;return r;}
   MemoE&m=HM[hh(node,(u64)(q*2+e+1))&(HMS-1)];
@@ -132,7 +133,9 @@ int main(int argc,char**argv){
   }
   if(status==0&&ABORT)steps+=ACC;
   char a[48];p128(steps,a);
-  printf("RES status=%d steps=%s log=%.3f level=%d grows=%llu nodes=%u gcs=%llu calls=%llu memohit=%llu phase=%llu why=%s\n",status,a,lg(steps),l,grows,NN,gcs,hlcalls,memohit,phase,why);
+  printf("RES status=%d steps=%s log=%.3f level=%d grows=%llu nodes=%u gcs=%llu calls=%llu memohit=%llu phase=%llu why=%s",status,a,lg(steps),l,grows,NN,gcs,hlcalls,memohit,phase,why);
+  if(status==1)printf(" haltq=%d halts=%d",HQ,HSYM);
+  printf("\n");
   if(status==5||status==6||status==7){
     char b1[48],b2[48];p128(evt,b1);p128(evp,b2);
     printf("NH kind=%s t=%s period=%s offset=%lld dir=%d state=%c\n",kind,b1,b2,evo,evs,'A'+evq);

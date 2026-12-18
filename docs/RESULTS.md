@@ -38,6 +38,7 @@ The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, o
 |---|---|
 | `holdouts_389503.txt.gz` | the list (read-only input) |
 | `halters.txt` | machine_id, machine_code, steps |
+| `halters_multi_undefined.tsv` | the halters with two or more `---` cells: machine, steps, undefined cells, halting cell, finding sweep, how the cell was checked (page: `docs/MULTI_UNDEFINED_HALTERS.md`) |
 | `halters_claims_hlw.tsv` | hlw halters not counted (second engine hl3 or none) |
 | `nonhalting_proved_{far,farx,ruleset,farx2,other,runaway,hlw}.tsv` | machine_id, machine_code, stage, checker |
 | `runaway_certificates.tsv` | the four run-away certificates (JSON, for `tools/cycler_check.py`), step counts found by hl2, bmm and plain simulation |
@@ -47,6 +48,10 @@ The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, o
 | `certificates/` | FAR certificates of the S1-S5b stages and the block-DFA certificate |
 
 Certificates of the other sweeps are in `sweeps/*/results/*/certs.jsonl.gz`.
+
+## Halters with several undefined transitions
+
+48 of the 4,716 halters have two or more `---` cells (47 with two, 298877 with three); each halts at one of them. Full list, with the halting cell and the sweep that found each: `docs/MULTI_UNDEFINED_HALTERS.md` (data: `data/halters_multi_undefined.tsv`). Found by: bmm sweep 17, hlw sweep 30, single-machine work 1 (299234); none from the earlier hashlife hunts. After every sweep that finds halters run `python3 tools/multi_undefined_halters.py check` and add new rows with `add`.
 
 ## Caveats
 

@@ -5,7 +5,7 @@ Inputs in data/:  holdouts_389503.txt.gz, halters.txt (machine_id machine_code s
 nonhalting_proved_*.tsv (machine_id, machine_code, stage, checker).  To add results, append to those files (or add a new
 nonhalting_proved_<name>.tsv) and run this.  The reach_log10 and deepest_far_stage columns are carried over from the
 existing table.  A machine that is both a halter and proved non-halting stops the build."""
-import gzip, os, glob, collections
+import gzip, os, sys, glob, collections
 
 H = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
 codes = [l.strip() for l in gzip.open(H + '/holdouts_389503.txt.gz', 'rt') if l.strip()]
@@ -38,3 +38,8 @@ os.replace(p + '.tmp', p)
 with gzip.GzipFile(H + '/undecided_current.txt.gz', 'wb', mtime=0) as o:
     o.write(''.join(und).encode())
 print(dict(cnt))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import multi_undefined_halters as _mu
+_miss, _bad = _mu.problems()
+if _miss or _bad:
+    print('WARNING: halters with two or more undefined transitions need a halt cell: run tools/multi_undefined_halters.py check / add (docs/MULTI_UNDEFINED_HALTERS.md)', _miss[:5], _bad[:5])

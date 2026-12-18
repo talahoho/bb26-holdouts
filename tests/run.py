@@ -32,6 +32,9 @@ def data_tests():
     check('data: proof ids and codes match the list', all(L[int(q[0]) - 1] == q[1] for q in proved))
     P = {q[1] for q in proved}; H = {h[1] for h in halters}
     check('data: no machine is both halting and proved, no duplicates', not (P & H) and len(P) == len(proved) and len(H) == len(halters))
+    import multi_undefined_halters as mu
+    miss, bad = mu.problems()
+    check('data: every halter with >= 2 undefined transitions is in halters_multi_undefined.tsv, with a valid halt cell', not miss and not bad, str(miss[:3] + bad[:3]))
     st = [l.rstrip('\n').split('\t') for l in gzip.open(os.path.join(DATA, 'machine_status_389503.tsv.gz'), 'rt')][1:]
     got = {k: {q[1] for q in st if q[2] == k} for k in ('HALTS', 'NONHALT_PROVED', 'UNDECIDED')}
     check('data: status table equals halters / proofs / the rest', got['HALTS'] == H and got['NONHALT_PROVED'] == P and len(got['UNDECIDED']) == len(L) - len(H) - len(P))
