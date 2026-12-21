@@ -1,12 +1,12 @@
 # Results on the 389,503 list
 
-## Totals (2026-12-16)
+## Totals (2026-12-21)
 
 | Class | Machines |
 |---|---|
-| Halts | 4,716 |
+| Halts | 5,234 |
 | Non-halting (checked certificate) | 24,042 |
-| Undecided | 360,745 |
+| Undecided | 360,227 |
 
 None of the proofs is a Lean proof: "proved" means a separately coded Python checker accepted the certificate.
 
@@ -27,6 +27,7 @@ None of the proofs is a Lean proof: "proved" means a separately coded Python che
 | Single-machine block-DFA proof (line 299316) | 1 proof | | `data/certificates/` |
 | hlw hashlife sweep (one setting, 363,372 machines): halters confirmed by plain simulation (`fast.c`, `fast2.c`), bmm, acck or Cascade | 2,472 halters (all new halts found); the last 70 confirmed by `cascr` (Cascade + chain rule, fixed radius, small table) | 121 core-h + about 40 core-h of confirmation | `sweeps/hlw_sweep/`, `data/halters.txt` |
 | hlw sweep: translated-cycle certificates (window), accepted by `cycler_check.py` | 148 proofs (156 found) | | `data/nonhalting_proved_hlw.tsv` |
+| cascr sweep (Cascade window memo, fixed radius 8, 1 s per machine, 360,745 machines): 525 halted, 518 confirmed by plain simulation (`fast2`, 501), acck (11) or Cascade windows (6) | 518 halters (7 more are claims in `data/halters_claims_cascr.tsv`) | about 100 core-h | `sweeps/cascr_sweep/`, `data/halters.txt` |
 
 The 9 single-machine halters were re-run when added to the list: all reproduce their step counts (8 with `hl2`, one, 14,824,162,199,562,910 steps, with `acck`). The block-DFA certificate is re-checked by `tests/run.py`.
 

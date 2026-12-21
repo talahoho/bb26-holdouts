@@ -1,0 +1,4 @@
+machine_id	machine_code	steps	n_undefined	undefined_cells	halt_cell	found_in_sweep	found_detail	halt_cell_method
+370876	1RB3RA3LA1LA3RB---_2LA4RB2RB5LA---0LA	2728874392	2	A5,B4	A5	cascr_sweep	results/hits.tsv cascr k=8 1s	plain+cascr-variant
+313225	1RB3LA4LA2RA1LA4RB_2LB3RA---5RB3RB---	1960448383	2	B2,B5	B5	cascr_sweep	results/hits.tsv cascr k=8 1s	plain+cascr-variant
+297618	1RB3LA4LA---2LB---_2LA3LB4RB0RB5LA2RA	1162286990	2	A3,A5	A3	cascr_sweep	results/hits.tsv cascr k=8 1s	plain+cascr-variant

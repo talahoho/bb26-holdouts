@@ -68,3 +68,10 @@ Thesis: if the detectors are correct, no machine on this list has one of these b
 * The cloud sandbox only keeps jobs alive while a session is active and restarts every 4-10 hours: small atomic chunks, a driver that skips finished ones, a frozen shuffled input list.
 * One commit per finished sweep; no per-chunk checkpoint commits.
 * The git proxy refuses tag pushes and branch deletion.
+
+## cascr sweep (2026-12-21)
+
+* After hlw, bmm and the hashlife hunts, a fixed-radius Cascade run (radius 8, 1 s) still found 525 new halters (0.146%), none known; 93% of them at 1e8-1e10 steps, which plain simulation then reproduces in seconds. Halters of 1e8-1e10 steps are far from exhausted; a 1 s cheap engine pays at about 5 per core-hour.
+* Different Cascade radii find different halters (8, 10, 14: 5, 4, 3 of 2,000, 8 distinct), so further sweeps with radius 6, 10, 12 or 14 are likely to add halters; the tournament is worse than any fixed radius.
+* Pilot yield (0.25%) overstated the sweep (0.146%): small samples again.
+* Containers restart every few hours and kill background jobs: chunked drivers need a restart loop in the polling command.
