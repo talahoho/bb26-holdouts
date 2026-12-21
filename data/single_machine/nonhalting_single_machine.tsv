@@ -1,0 +1,2 @@
+machine_id	machine_code	stage	checker	certificate	note
+299316	1RB3LB5RA---2LA5LA_2LA0RA4RB5RB2LB4LB	blockdfa	OK	data/single_machine/blockdfa_299316.json.gz	Single-machine block-DFA proof; no whole-list proof sweep has decided it. NOT counted in the working list.

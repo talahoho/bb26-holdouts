@@ -34,7 +34,7 @@ Tests: `tests/hlw_test.py` (in `tests/run.py`).
 | Budget used up (status 0) | 321,771 |
 | Node table full (status 2) / level cap (status 8) | 38,599 / 369 |
 
-299234 and 299316 stayed undecided, as predicted.
+299234 and 299316 stayed undecided, as predicted. Under the working-list rule (only whole-list sweep results count) they are not counted; their single-machine results are kept in `data/single_machine/`.
 
 ## What counts (only independently confirmed results are in the data files)
 * **Halters**: each halter was re-run with another engine and the exact step count compared (`confirm.py`, `confirm2.py`, `confirm3.py`; results in `results/confirmed*.tsv`, attempts in `results/confirmed_r3.tsv.tried`). No mismatch anywhere.

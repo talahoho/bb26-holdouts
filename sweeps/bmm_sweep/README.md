@@ -44,6 +44,8 @@ The 500000-500500 work decided 16 machines that are on this list. Ten of them we
 | 299319 | halts, 962,389,045,738 | tools/hl2.cpp | budget: reached 8.1e8 steps |
 | 299316 | non-halting, block-DFA certificate | `data/certificates/blockdfa_299316.json.gz` | not a halting question: needs a proof sweep with block-DFA parameters |
 
+Update 2026-12-21: the hlw sweep later re-found 299156, 299166, 299245, 299307 and 299319. Only 299234 and 299316 remain decided by single-machine work alone; under the working-list rule (only whole-list sweep results count) they are not counted and are kept in `data/single_machine/`.
+
 ## Reproduce
 
 ```
