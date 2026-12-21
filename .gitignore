@@ -22,3 +22,4 @@ sweeps/hlw_sweep/run*/
 sweeps/cascr_sweep/bin/
 sweeps/cascr_sweep/results/chunks/
 sweeps/cascr_sweep/run.log
+sweeps/cascr_sweep/conf*.log
