@@ -8,6 +8,7 @@
 | `farx_sweep/` | farx d6, d7 | 7,563 proofs |
 | `ruleset_sweep/` | rule-set induction | 4,089 proofs |
 | `farx2_sweep/` | farx d8 mirrored | 1,956 proofs |
+| `bmmc_sweep/` | block-macro + symbolic excursion memo (b=8, 4e8 macro steps), decides 299234 | 3,050 halters, 34 non-halting proofs |
 
 All are complete. Settings, yields and costs are in each folder; the summary is `../docs/RESULTS.md`. Counts quoted inside a sweep's report are as of its date. Each driver skips finished chunks, so a rerun resumes.
 

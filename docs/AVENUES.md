@@ -16,6 +16,7 @@ Ordered roughly by expected return. None of these is a result.
 9. WFAR as a whole-list sweep at larger n (only n = 8 piloted); needs a faster search.
 
 ## Halters
+0. (2026-12-24) bmmc sweep follow-ups: the same memo with larger window / block 6 phase 3 to catch halters it missed (budget-0 survivors 53,838; block table full 1,747 with a bigger table), and a pass over the pruned machines (301,489) with a lower prune threshold.
 10. More fresh hashlife parameters over the whole list, especially around root levels 5-9 and 15 with new offsets.
 11. `hl3` (free tree shape) has never been run on this list. Earlier tests: no net gain over `hl2`, but a different set of machines reached far.
 12. Long single-machine Cascade runs on the narrow-tape set (about 24,500 machines).

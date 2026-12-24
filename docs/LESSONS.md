@@ -76,3 +76,13 @@ Thesis: if the detectors are correct, no machine on this list has one of these b
 * bmm solved the 7 longest cascr halters (1e12-7e13 steps) once its block size and phase were tuned per machine at 3e7-3e8 macro steps and the macro budget sized to 1.6x the target over the measured reach rate; the fixed 17M-macro sweep setting could never reach them. Reach per macro step can slow later, so size by a second measurement.
 * Pilot yield (0.25%) overstated the sweep (0.146%): small samples again.
 * Containers restart every few hours and kill background jobs: chunked drivers need a restart loop in the polling command.
+
+## bmmc sweep (2026-12-24)
+
+* The sqrt-class long halters (about 3.5e8 block-macro steps whatever the block size: one long periodic run swept back and forth, a counter at one end) are the one place a macro-step memo pays: a window of the top 3 runs per stack with symbolic counts collapses a sub-round to one entry (55x on 299234). Plain `bmm` needed 3-4 s per such machine; with memo + prune the whole list costs 17 core-h.
+* Validation caught a real bug (190/300 random machines differed between memo and plain): a push-merge check made before the pop when the head reverses. Always compare memo-on with memo-off on exact steps and a configuration hash over random machines and several block sizes before trusting a sweep.
+* Prune by structure, not by time: the largest run count at 2^20 macro steps (< 5000) separates the sqrt family from the log-type machines (which would need 1e8-1e9 macro steps for 1 halter in 25).
+* Budget beyond 4e8 macro steps: 1% of survivors at 17 decisions/core-h; not worth it.
+* Verification of very long runs (1e13-1e16 steps): hashlife and Cascade engines fail within minutes; a second, simple block-macro implementation with another block size and phase is cheap (3-60 s per machine) and reaches every one of them. The same engine, stopped at exactly step t, makes the translated-cycle certificates (t up to 2.3e14) checkable; earlier they stayed CONDITIONAL.
+* Container restarts killed several long jobs: every driver must be resumable, and a long checker run should write results as it goes (`python3 -u`).
+

@@ -35,6 +35,8 @@ Public deciders written for 2 symbols or BB(5) (the bbchallenge Python reproduct
 | `tools/casc.cpp` | Cascade: head-centred window memo |
 | `tools/acck.cpp` | block macro machine, chain steps, hashlife nodes, polynomial extrapolation |
 | `sweeps/bmm_sweep/src/bmm.cpp` | batch block-macro engine with run-length chain steps (`bmm run` / `bmm batch`), halting only, exact step counts; 0.065 s per machine at 24-cell blocks and 17M macro steps |
+| `sweeps/bmmc_sweep/src/bmmc.cpp` | `bmm` plus a symbolic excursion memo (top-3 runs of each stack, counts as affine forms, applied only within the remaining budget so results equal plain bmm) and a prune rule; 0.06 s for 299234 (6 s plain); `BMC_W=0` = plain; 180 decisions/core-h on the whole list |
+| `tools/bmx.cpp` | from-scratch block-macro simulator (chain steps only): `bmx CODE b phase maxmacro [stopat T [dump]]` gives the exact halt count and halting cell, or the exact configuration at step T; second implementation used to confirm the largest halters and to reach translated-cycle certificates (`cycler_check.py --reach-bmx`) |
 | `sweeps/hlw_sweep/src/hlw.cpp` | batch two-sided hashlife (hl2 family, 2-way 16-byte memo) with certified run-away / in-place / translated-cycle detection; one setting over the whole list; confirmation drivers `confirm.py`, `confirm2.py`, `confirm3.py` in the same folder |
 | `sweeps/halter_sweeps/src/` | batch and resumable forms: `hlb`, `hlb2`, `hlx`, `hlz` (hashlife), `hcasc` (Cascade), `brent.c` (exact cycle check) |
 | `tools/jitk.py`, `jitck.py` | machine-specific compiled plain simulator (about 7e8 steps/s), `jitck` checkpointed |
@@ -56,6 +58,8 @@ Blank tape start. Every engine below detects the same three kinds of non-halting
 | `tools/cycler_check.py` | checker: `cycler_check.py CODE 'JSON'`, `--line`, or `--results FILE` (`id<TAB>... cert={...}` lines). Window certificates from hl2/bmm: closure is checked from the window alone, reachability by replay when the step count is within `--max-steps` (default 4e9), otherwise the result is CONDITIONAL (engine step count not replayed) | exit 0 only if everything is accepted |
 
 Definitions of the reported fields are in the header of `tools/cyc.c`. `mu` for in-place cycles is the least `t` with config(t) = config(t + period); for translated cycles the least `t` at which the Lin condition holds between `t` and `t + period` with the head on the extreme visited cell. A detector fires at the first frontier step at which it recognises the behaviour (the checker may also accept a step before or after that). Tests: `tests/cyclers_test.py` (positive controls on random machines and the four run-aways of the bmm sweep, halter negative controls, corrupted certificates). What this implies for the list (reach, onset, the four late run-aways, which accelerators detect what): `docs/LESSONS.md`, section "Cyclers, translated cyclers and run-aways". Limits: bmm and hl2 find a translated cycle only if its body fits the window (512 / 1024 cells) and its period fits the window step budget; the plain `cyc` has no such limit but runs at plain speed.
+
+`tools/cycler_check.py` options: `--max-steps N` (replay limit, default 4e9), `--reach-cascr SECS` and `--reach-bmx MACRO` (window certificates and run-aways above the replay limit: the step-t configuration is taken from `cascr` / `bmx` in exact-stop mode instead of replay; status CONDITIONAL only if neither reaches t).
 
 ## Drivers
 

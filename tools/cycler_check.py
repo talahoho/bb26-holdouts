@@ -7,6 +7,8 @@ about 1e6 steps/s) and checks the conditions below itself.
 usage:  cycler_check.py CODE 'JSON'                 one certificate
         cycler_check.py CODE --line 'RES kind=... cert={...}'
         cycler_check.py --results FILE [--max-steps N]   a `cyc batch` / bmm output file: 'id<TAB>RES ... cert={...}' lines, ids = list lines
+  --reach-cascr SECS   window certificates with t above --max-steps: reachability from tools/cascr.cpp (exact stop at step t, SECS per radius) instead of CONDITIONAL
+  --reach-bmx MACRO    same with tools/bmx.cpp (from-scratch block-macro simulator, exact stop at step t, at most MACRO macro steps per block size/phase)
   --max-steps N   refuse to replay more than N steps (default 4e9; replay speed about 2e8 steps/s with gcc)
 
 Certificates and what is checked (t = steps executed from the blank tape, state A, head 0):
@@ -151,6 +153,103 @@ def blank_chain(T, q, s):
     return True
 
 
+
+REACH_BMX = None     # set by --reach-bmx MACRO: reachability by tools/bmx.cpp (from-scratch block-macro simulator, exact stopat mode, macro budget)
+REACH_CASCR = None   # set by --reach-cascr SECS: reachability of window certificates beyond --max-steps by tools/cascr.cpp (stopat mode)
+_CASCR_BIN = []
+def reach_cascr(code, t, q0, s, win, secs):
+    """Reachability of a translated_window certificate at step t, computed by a second engine (tools/cascr.cpp, Cascade window memo with
+    an exact step count; it shares no code with the engines that issue the certificates).  cascr must stop at EXACTLY step t (status 2);
+    then the state must be q0, the Wd cells behind the head must equal the window, and every cell beyond the head must be blank.
+    Returns (True, msg) / (False, msg) / (None, msg) when cascr did not reach step t within secs (no verdict)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if not _CASCR_BIN:
+        d = tempfile.mkdtemp(); b = os.path.join(d, 'cascr')
+        subprocess.run(['g++', '-O3', '-march=native', '-w', '-o', b, os.path.join(here, 'cascr.cpp')], check=True); _CASCR_BIN.append(b)
+    dump = tempfile.mktemp()
+    try:
+        # fixed radius 8 / 12 are tried in turn (reach differs by machine); stopat=t, dump of the final tape
+        for k in ('12', '8', '16'):
+            try:
+                p = subprocess.run([_CASCR_BIN[0], code, str(int(secs)), '6', '24', '20', k, '1', '262144', str(t), dump], capture_output=True, text=True, timeout=secs + 60)
+            except subprocess.TimeoutExpired: continue
+            m = re.search(r'status=(\d+) steps=(\d+)', p.stdout)
+            if not m: continue
+            if m.group(1) == '1': return False, 'halts at step %s, before step %d' % (m.group(2), t)
+            if m.group(1) == '2' and int(m.group(2)) == t: break
+        else:
+            return None, 'cascr did not reach step %d within %ds' % (t, secs)
+        hdr, tape = open(dump).read().split('\n')[:2]
+        q, head, mn, mx = (int(x) for x in hdr.split())
+        if q != q0: return False, 'state at step %d is %s, certificate says %s (cascr)' % (t, chr(65 + q), chr(65 + q0))
+        h = head - mn
+        def cell(i): return int(tape[i]) if 0 <= i < len(tape) else 0
+        for k in range(len(win)):
+            if cell(h - s * k) != int(win[k]): return False, 'tape at step %d differs from the window (distance %d) (cascr)' % (t, k)
+        beyond = tape[h + 1:] if s > 0 else tape[:h]
+        if beyond.strip('0'): return False, 'non-blank cell beyond the head at step %d (cascr)' % t
+        return True, 'cascr'
+    finally:
+        if os.path.exists(dump): os.remove(dump)
+
+_BMX_BIN = []
+def reach_bmx(code, t, q0, s, win, macro):
+    """Reachability of a translated_window certificate at step t by tools/bmx.cpp (block-macro simulation with chain steps, no memo, no
+    pruning; shares no code with the engines that issue the certificates).  bmx must stop at EXACTLY step t; then state, window and blank
+    tail are compared as in reach_cascr.  Block size / phase pairs are tried in turn (the machine's macro length differs between them)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if not _BMX_BIN:
+        d = tempfile.mkdtemp(); b = os.path.join(d, 'bmx')
+        subprocess.run(['g++', '-O3', '-march=native', '-w', '-o', b, os.path.join(here, 'bmx.cpp')], check=True); _BMX_BIN.append(b)
+    dump = tempfile.mktemp()
+    try:
+        for bb, ph in ((8, 0), (6, 3), (8, 4), (10, 5), (12, 0)):
+            try:
+                p = subprocess.run([_BMX_BIN[0], code, str(bb), str(ph), str(int(macro)), 'stopat', str(t), dump], capture_output=True, text=True, timeout=7200)
+            except subprocess.TimeoutExpired: continue
+            m = re.search(r'status=(\d+) steps=(\d+)', p.stdout)
+            if not m: continue
+            if m.group(1) == '1': return False, 'halts at step %s, before step %d (bmx)' % (m.group(2), t)
+            if m.group(1) == '2' and int(m.group(2)) == t: break
+        else:
+            return None, 'bmx did not reach step %d within %d macro steps' % (t, macro)
+        hdr, tape = open(dump).read().split('\n')[:2]
+        q, head, mn, mx = (int(x) for x in hdr.split())
+        if q != q0: return False, 'state at step %d is %s, certificate says %s (bmx)' % (t, chr(65 + q), chr(65 + q0))
+        h = head - mn
+        def cell(i): return int(tape[i]) if 0 <= i < len(tape) else 0
+        for k in range(len(win)):
+            if cell(h - s * k) != int(win[k]): return False, 'tape at step %d differs from the window (distance %d) (bmx)' % (t, k)
+        beyond = tape[h + 1:] if s > 0 else tape[:h]
+        if beyond.strip('0'): return False, 'non-blank cell beyond the head at step %d (bmx)' % t
+        return True, 'bmx'
+    finally:
+        if os.path.exists(dump): os.remove(dump)
+
+def bmx_config(code, t, macro):
+    """(True,(state, head index, tape digits)) from tools/bmx.cpp stopped at exactly step t; (False,msg) if the machine halts earlier; (None,msg) if not reached."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if not _BMX_BIN:
+        d = tempfile.mkdtemp(); b = os.path.join(d, 'bmx')
+        subprocess.run(['g++', '-O3', '-march=native', '-w', '-o', b, os.path.join(here, 'bmx.cpp')], check=True); _BMX_BIN.append(b)
+    dump = tempfile.mktemp()
+    try:
+        for bb, ph in ((8, 0), (6, 3), (8, 4), (10, 5), (12, 0)):
+            try:
+                p = subprocess.run([_BMX_BIN[0], code, str(bb), str(ph), str(int(macro)), 'stopat', str(t), dump], capture_output=True, text=True, timeout=7200)
+            except subprocess.TimeoutExpired: continue
+            m = re.search(r'status=(\d+) steps=(\d+)', p.stdout)
+            if not m: continue
+            if m.group(1) == '1': return False, 'halts at step %s, before step %d (bmx)' % (m.group(2), t)
+            if m.group(1) == '2' and int(m.group(2)) == t: break
+        else:
+            return None, 'bmx did not reach step %d within %d macro steps' % (t, macro)
+        hdr, tape = open(dump).read().split('\n')[:2]
+        q, head, mn, mx = (int(x) for x in hdr.split())
+        return True, (q, head - mn, tape)
+    finally:
+        if os.path.exists(dump): os.remove(dump)
+
 def check(code, cert, max_steps=4e9):
     """returns (ok, message)."""
     kind = cert.get('kind')
@@ -158,6 +257,16 @@ def check(code, cert, max_steps=4e9):
         if kind == 'runaway':
             t = int(cert['t']); s = int(cert['dir'])
             if s not in (1, -1): return False, 'bad dir'
+            if t > max_steps and REACH_BMX:
+                R = Run(code, 1)
+                ok, info = bmx_config(code, t, REACH_BMX)
+                if ok is not True: return (False if ok is False else None), info
+                q, hd, tape = info
+                if 'state' in cert and int(cert['state']) != q: return False, 'state differs (%d vs %d) (bmx)' % (q, int(cert['state']))
+                beyond = tape[hd + 1:] if s > 0 else tape[:hd]
+                if beyond.strip('0'): return False, 'a non-blank cell beyond the head (bmx)'
+                if not blank_chain(R.T, q, s): return False, 'blank chain does not run away'
+                return True, 'runaway: at step %d state %s (bmx exact configuration), blank beyond the head, blank chain from %s moves %s for ever' % (t, chr(65 + q), chr(65 + q), 'right' if s > 0 else 'left')
             if t > max_steps: return False, 'replay too long (%d steps)' % t
             R = Run(code, t)
             if not R.advance(t): return False, 'halts before step %d' % t
@@ -228,7 +337,17 @@ def check(code, cert, max_steps=4e9):
             if any(snapcells(full, p2 + 1, hi)): return False, 'non-blank cell beyond the head after one period'
             if snapcells(s1, p1 - back, p1) != snapcells(full, p2 - back, p2): return False, 'windows differ (back=%d)' % back
             closure = 'window of %d cells closes: recurrence from window-step %d, period %d, offset %d cells %s, state %s, window used %d cells' % (Wd, pre, P, d, 'right' if s > 0 else 'left', chr(65 + q1), back + 1)
-            if t > max_steps: return None, 'CONDITIONAL: ' + closure + '; reachability at step %d not replayed (engine claim)' % t
+            if t > max_steps:
+                if REACH_BMX:
+                    ok, rmsg = reach_bmx(code, t, q0, s, win, REACH_BMX)
+                    if ok: return True, 'translated_window: ' + closure + '; reached at step %d (bmx exact configuration; not replayed by the checker kernel)' % t
+                    if ok is False: return False, rmsg
+                if REACH_CASCR:
+                    ok, rmsg = reach_cascr(code, t, q0, s, win, REACH_CASCR)
+                    if ok: return True, 'translated_window: ' + closure + '; reached at step %d (cascr exact configuration; not replayed by the checker kernel)' % t
+                    if ok is False: return False, rmsg
+                    return None, 'CONDITIONAL: ' + closure + '; ' + rmsg
+                return None, 'CONDITIONAL: ' + closure + '; reachability at step %d not replayed (engine claim)' % t
             R2 = Run(code, t)
             if not R2.advance(t): return False, 'halts before step %d' % t
             if R2.q.value != q0: return False, 'state at step %d is %s, certificate says %s' % (t, chr(65 + R2.q.value), chr(65 + q0))
@@ -244,6 +363,11 @@ def check(code, cert, max_steps=4e9):
 
 def main(argv):
     ms = 4e9
+    global REACH_CASCR, REACH_BMX
+    if '--reach-bmx' in argv:
+        i = argv.index('--reach-bmx'); REACH_BMX = float(argv[i + 1]); del argv[i:i + 2]
+    if '--reach-cascr' in argv:
+        i = argv.index('--reach-cascr'); REACH_CASCR = float(argv[i + 1]); del argv[i:i + 2]
     if '--max-steps' in argv:
         i = argv.index('--max-steps'); ms = float(argv[i + 1]); del argv[i:i + 2]
     if argv and argv[0] == '--results':

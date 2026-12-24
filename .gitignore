@@ -23,3 +23,6 @@ sweeps/cascr_sweep/bin/
 sweeps/cascr_sweep/results/chunks/
 sweeps/cascr_sweep/run.log
 sweeps/cascr_sweep/conf*.log
+sweeps/bmmc_sweep/bin/
+sweeps/bmmc_sweep/run/
+sweeps/bmmc_sweep/*.log

@@ -1,2 +1,1 @@
 machine_id	machine_code	steps	found_by	note
-299234	1RB3LB0RA1RA------_2LA4RA3RB0LA5RA3LA	14824162199562910	tools/acck.cpp (single machine, 500000-500500 work)	No whole-list sweep decided it (bmm: block table full; hlw: out of reach). Reproduced with tools/hl2.cpp. NOT counted in the working list.
