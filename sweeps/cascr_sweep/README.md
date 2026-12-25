@@ -24,7 +24,7 @@ Decisions per hour: 525 halters in about 100 core-hours is 5.3 per core-hour, 10
 ## What counts
 * **525 halters confirmed** (518 below, 7 by bmm) with the exact step count by another engine (`confirm3.py`; `results/confirmed.tsv`, `confirmed2.tsv`, attempts in `*.tried`): plain `fast2` 501 (cap 100 s, and 700 s for the 28 longest), acck `b=-6` or 12/6 11, Cascade windows 6. No mismatch anywhere. All added to `data/halters.txt`.
 * **The last 7** (1.3e12 to 6.9e13 steps: 12337, 264328, 374430, 310996, 251255, 123713, 138886) were confirmed by `sweeps/bmm_sweep` bmm, `bmm run b phase macro CODE`, with settings tuned per machine (`results/confirmed_bmm.tsv`): reach per macro step was measured for b = 5..32 and phases 0..3 at 3e7 or 3e8 macro steps, the best (b 8 or 9) was run with 3e9 to 1.3e11 macro steps (3 s to 15 min each). Exact step counts equal the cascr claims. Plain, acck and Cascade had failed on them within their caps.
-* 3 of the 518 have two undefined cells (370876, 313225, 297618): `data/halters_multi_undefined_cascr.tsv` (halting cell from plain simulation, cross-checked by a cascr variant test with the other cell defined).
+* 3 of the 518 have two undefined cells (370876, 313225, 297618): `results/halters_multi_undefined.tsv` (also in the central `data/halters_multi_undefined.tsv`) (halting cell from plain simulation, cross-checked by a cascr variant test with the other cell defined).
 
 ## Run
 ```

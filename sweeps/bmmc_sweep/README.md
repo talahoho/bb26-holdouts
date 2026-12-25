@@ -37,7 +37,7 @@ Both new checks show a halting step count or a configuration at step t, so they 
 
 ## Results (committed)
 
-`results/hits.tsv` (halters: id, code, steps, macro steps), `results/cycles.tsv` (34 certificates), `results/chunks.tsv.gz` (all statuses), `results/confirmed.tsv`, `results/input.tsv.gz`. Entered into `data/halters.txt` (3,050), `data/nonhalting_proved_bmmc.tsv` (34), `data/halters_multi_undefined_bmmc.tsv` (43 halters with two or more `---` cells, halting cell found by `bmx`).
+`results/hits.tsv` (halters: id, code, steps, macro steps), `results/cycles.tsv` (34 certificates), `results/chunks.tsv.gz` (all statuses), `results/confirmed.tsv`, `results/input.tsv.gz`. Entered into `data/halters.txt` (3,050), `data/nonhalting_proved_bmmc.tsv` (34), `data/halters_multi_undefined.tsv` (the central list; this sweep's 43 halters with two or more `---` cells, halting cell found by `bmx`, are also in `results/halters_multi_undefined.tsv`).
 
 ## Reproduce
 

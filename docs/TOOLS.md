@@ -68,4 +68,5 @@ Definitions of the reported fields are in the header of `tools/cyc.c`. `mu` for 
 | `tools/decide.py` | decider ladder on one machine; named tiers of parameter rungs |
 | `tools/verify_cert.py` | re-check a certificate without searching |
 | `tools/build_status.py` | rebuild status table and undecided list |
+| `tools/multi_undefined_halters.py` | check / extend `data/halters_multi_undefined.tsv` (halting cell of multi-`---` halters) |
 | `sweeps/*/sweep.py` | resumable whole-list drivers; `sweeps/run_queue.sh` resumes the 12-08 sweeps |

@@ -30,11 +30,15 @@ None of the proofs is a Lean proof: "proved" means a separately coded Python che
 | hlw hashlife sweep (one setting, 363,372 machines): halters confirmed by plain simulation (`fast.c`, `fast2.c`), bmm, acck or Cascade | 2,472 halters (all new halts found); the last 70 confirmed by `cascr` (Cascade + chain rule, fixed radius, small table) | 121 core-h + about 40 core-h of confirmation | `sweeps/hlw_sweep/`, `data/halters.txt` |
 | hlw sweep: translated-cycle certificates (window), accepted by `cycler_check.py` | 148 proofs (156 found) | | `data/nonhalting_proved_hlw.tsv` |
 | cascr sweep (Cascade window memo, fixed radius 8, 1 s per machine, 360,745 machines): 525 halted, all confirmed by plain simulation (`fast2`, 501), acck (11), Cascade windows (6) or bmm (7, tuned per machine) | 525 halters (518 by plain/acck/Cascade, the 7 longest by bmm) | about 100 core-h | `sweeps/cascr_sweep/`, `data/halters.txt` |
-| bmmc sweep (block-macro + symbolic excursion memo, b=8, 4e8 macro steps, prune at 2^20; 360,222 machines, 17 core-h): halters confirmed by the memo-free replay and a second engine (acck 2,944, fast2, hl2, `bmx` 104); cycles accepted by `cycler_check.py` with exact reachability from `bmx` | 3,050 halters (up to 2.2e16 steps, includes 299234) and 34 non-halting proofs (33 translated windows, 1 run-away) | 17 core-h sweep, about 20 core-h verification | `sweeps/bmmc_sweep/`, `data/nonhalting_proved_bmmc.tsv`, `data/bmmc_cycle_certificates.tsv`, `data/bmmc_halter_confirmation.tsv`, `data/halters_multi_undefined_bmmc.tsv` |
+| bmmc sweep (block-macro + symbolic excursion memo, b=8, 4e8 macro steps, prune at 2^20; 360,222 machines, 17 core-h): halters confirmed by the memo-free replay and a second engine (acck 2,944, fast2, hl2, `bmx` 104); cycles accepted by `cycler_check.py` with exact reachability from `bmx` | 3,050 halters (up to 2.2e16 steps, includes 299234) and 34 non-halting proofs (33 translated windows, 1 run-away) | 17 core-h sweep, about 20 core-h verification | `sweeps/bmmc_sweep/`, `data/nonhalting_proved_bmmc.tsv`, `data/bmmc_cycle_certificates.tsv`, `data/bmmc_halter_confirmation.tsv`, `data/halters_multi_undefined.tsv` |
 
 The 9 halters found earlier by single-machine work were re-run: all reproduce their step counts (8 with `hl2`, one, 14,824,162,199,562,910 steps, with `acck`). Eight of them were re-found by the bmm and hlw sweeps and count as results of those sweeps; the ninth (299234) is not counted. The block-DFA certificate (299316, not counted) is re-checked by `tests/run.py`.
 
 The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, or for 50 `acck`), and by plain C when under 4e9 steps (252 of them): same exact step count every time, see `sweeps/bmm_sweep/results/confirmed.tsv`. Of the 10 machines that earlier single-machine work had decided, the sweep re-found 3 (299163, 299241, 299356); 299156, 299166, 299245, 299307 and 299319 were re-found by the hlw sweep. Only 299234 (halter) and 299316 (block-DFA proof) remain results of single-machine work only; they are kept in `data/single_machine/` and are not counted (table in `sweeps/bmm_sweep/README.md`).
+
+## Halters with two or more undefined transitions
+
+93 halters have two or more `---` cells and halt at one of them. All are in `data/halters_multi_undefined.tsv` (bmm sweep 17, hlw sweep 30, cascr sweep 3, bmmc sweep 43, including 299234). Sweep folders may keep their own extract in `results/`; `data/` holds only the central file.
 
 ## Data files (`data/`)
 
@@ -46,7 +50,7 @@ The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, o
 | `nonhalting_proved_{far,farx,ruleset,farx2,runaway,hlw}.tsv` | machine_id, machine_code, stage, checker |
 | `nonhalting_proved_bmmc.tsv`, `bmmc_cycle_certificates.tsv` | the 34 bmmc-sweep proofs (33 translated windows, 1 run-away) and their certificates (JSON for `tools/cycler_check.py --reach-bmx`) |
 | `bmmc_halter_confirmation.tsv` | for each of the 3,050 bmmc halters: memo-free replay and the second engine that reproduced the exact step count |
-| `halters_multi_undefined_bmmc.tsv` | the 43 bmmc halters with two or more undefined (`---`) cells and the halting cell |
+| `halters_multi_undefined.tsv` | the one central list of all halters with two or more undefined (`---`) cells: halting cell, finding sweep, how the cell was checked |
 | `runaway_certificates.tsv` | the four run-away certificates (JSON, for `tools/cycler_check.py`), step counts found by hl2, bmm and plain simulation |
 | `undecided_current.txt.gz` | machine_id, machine_code (generated) |
 | `machine_status_389503.tsv.gz` | status, detail, hashlife reach, deepest FAR stage (generated) |
