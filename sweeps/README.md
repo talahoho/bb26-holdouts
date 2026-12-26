@@ -9,6 +9,7 @@
 | `ruleset_sweep/` | rule-set induction | 4,089 proofs |
 | `farx2_sweep/` | farx d8 mirrored | 1,956 proofs |
 | `bmmc_sweep/` | block-macro + symbolic excursion memo (b=8, 4e8 macro steps), decides 299234 | 3,050 halters, 34 non-halting proofs |
+| `bdfa_sweep/` | tagged block-DFA closure ladder (48 settings), decides 299316 | 31,827 proofs |
 
 All are complete. Settings, yields and costs are in each folder; the summary is `../docs/RESULTS.md`. Counts quoted inside a sweep's report are as of its date. Each driver skips finished chunks, so a rerun resumes.
 

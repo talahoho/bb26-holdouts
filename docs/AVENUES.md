@@ -3,6 +3,7 @@
 Ordered roughly by expected return. None of these is a result.
 
 ## New provers (the sqrt and log classes need them)
+0. (2026-12-26) Extend the bdfa sweep (8.9% yield): more settings and new tag functions on the 325,311 survivors (tags that use neighbouring cells or head-turn counts), the same tags as symbols for FAR/SAT search, larger caps on the near misses. Sqrt yield is already 1.3%.
 1. **Counter-aware prover for nested odometers**: two-level rules such as `A^m B^p -> C^m D^(p+m)` with proved inductive steps, a rule inference step and a checker. This is the main gap: 169,483 sqrt machines were hit by only a 0.05% side effect.
 2. Extend rule-set induction: word variables and opaque tails (counter strings), matching a configuration against a lemma with solved parameters, lemmas applied twice (Hanoi-style), exponents containing 2^x.
 3. **busycoq `Inductive` / `UBRRBA`** run natively (`Inductive_inf.v`, any alphabet). Needs Coq 8.20 with a native OCaml build, which failed in the sandbox; try elsewhere. UBRRBA can also prove halting.

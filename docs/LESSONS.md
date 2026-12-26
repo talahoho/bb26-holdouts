@@ -1,5 +1,11 @@
 # Lessons
 
+## bdfa sweep (2026-12-26): tags turn block-DFA from zero into the largest non-halting source
+
+* Plain RWL_mod histories prove almost nothing on survivors. Tagging each written block with its last two writing states and a visit count mod 3 proves about 9% of them (31,827; 21% of the log class), in 7.9 core-h. Decorating the machine is sound for any tag function, and the checker is the old closure check over a bigger alphabet.
+* Proofs are small (median 505 states): use small caps and many settings rather than large caps.
+* The old "zero proofs on random survivors" was true of the generators tried, not of the method. When a certificate format is more general than its generator, vary the generator.
+
 ## What decides machines on this list
 
 | Method | Yield on its input | Proofs per core-hour | Where it works |

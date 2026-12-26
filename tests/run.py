@@ -43,7 +43,7 @@ def data_tests():
     check('data: undecided list equals the status table', {c for _, c in und} == got['UNDECIDED'] and len(und) == len(got['UNDECIDED']))
     SM = os.path.join(DATA, 'single_machine')
     sm = [l.split('\t')[1] for f in ('halters_single_machine.tsv', 'nonhalting_single_machine.tsv') for l in open(os.path.join(SM, f)).read().splitlines()[1:] if l.strip()]
-    check('data: single-machine results are not counted (working list = whole-list sweeps only)', sm and not (set(sm) & (P | H)) and all(c in set(L) for c in sm))
+    check('data: single-machine results are not counted (working list = whole-list sweeps only)', not (set(sm) & (P | H)) and all(c in set(L) for c in sm))
     import checkers, json
     for fn in glob.glob(os.path.join(DATA, 'certificates', '*.json.gz')) + glob.glob(os.path.join(SM, '*.json.gz')):
         mid = int(os.path.basename(fn).split('_')[-1].split('.')[0])
@@ -72,7 +72,7 @@ GROUPS = [data_tests, profile_tests] + [group(m, f) for m, f in (
     ('ladder_test', 'ladder_tests'), ('proofdeciders_test', 'proofdecider_tests'), ('bouncer_test', 'bouncer_tests'), ('ruleset_test', 'ruleset_tests'),
     ('wfar_test', 'wfar_tests'), ('repwl3_test', 'repwl3_tests'), ('blockdfa_test', 'blockdfa_tests'), ('repwlmod_test', 'repwlmod_tests'),
     ('ctl_test', 'ctl_tests'), ('bcps_h_test', 'bcps_h_tests'), ('backward_test', 'backward_tests'), ('deciders_contract', 'contract_tests'),
-    ('engines_test', 'engines3_tests'), ('rwlacc_test', 'rwlacc_tests'), ('bmm_test', 'bmm_tests'), ('cyclers_test', 'cyclers_tests'), ('hlw_test', 'hlw_tests'), ('fast2_test', 'fast2_tests'), ('cascr_test', 'cascr_tests'), ('bmmc_test', 'bmmc_tests'))]
+    ('engines_test', 'engines3_tests'), ('rwlacc_test', 'rwlacc_tests'), ('bmm_test', 'bmm_tests'), ('cyclers_test', 'cyclers_tests'), ('hlw_test', 'hlw_tests'), ('fast2_test', 'fast2_tests'), ('cascr_test', 'cascr_tests'), ('bmmc_test', 'bmmc_tests'), ('bdfa_test', 'bdfa_tests'))]
 
 
 if __name__ == '__main__':

@@ -70,3 +70,7 @@ Definitions of the reported fields are in the header of `tools/cyc.c`. `mu` for 
 | `tools/build_status.py` | rebuild status table and undecided list |
 | `tools/multi_undefined_halters.py` | check / extend `data/halters_multi_undefined.tsv` (halting cell of multi-`---` halters) |
 | `sweeps/*/sweep.py` | resumable whole-list drivers; `sweeps/run_queue.sh` resumes the 12-08 sweeps |
+
+## bdfa (tagged block-DFA closure)
+
+`sweeps/bdfa_sweep/bdfa.cpp`: C++ engine, `./bdfa ladder.txt [--all] [--cert] < "id machine" lines`. Wrapper `tools/deciders/bdfa.py` (plug-in `bdfa`), independent checker `tools/deciders/blockdfa_tag_check.py`.

@@ -4,13 +4,13 @@ Deciding the machines of the 389,503-machine BB(2,6) holdout list (2 states, 6 s
 
 **The working holdout list contains only results of whole-list sweeps.** A machine counts as decided only if a sweep over the whole list decided it. Single-machine results (hand work, the old 500000-500500 list, pilots) are kept in `data/single_machine/` and are not counted.
 
-## Status (2026-12-24)
+## Status (2026-12-26)
 
 | Class | Machines |
 |---|---|
 | Halts (found by simulation) | 8,290 |
-| Non-halting, certificate accepted by an independent checker | 24,075 |
-| **Undecided** | **357,138** |
+| Non-halting, certificate accepted by an independent checker | 55,902 |
+| **Undecided** | **325,311** |
 
 ## Layout
 
