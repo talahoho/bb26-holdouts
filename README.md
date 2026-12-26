@@ -2,7 +2,7 @@
 
 Deciding the machines of the 389,503-machine BB(2,6) holdout list (2 states, 6 symbols): whole-list sweeps, their results, the tools, and what to try next.
 
-**The working holdout list contains only results of whole-list sweeps.** A machine counts as decided only if a sweep over the whole list decided it. Single-machine results (hand work, the old 500000-500500 list, pilots) are kept in `data/single_machine/` and are not counted.
+**The working holdout list contains only results of whole-list sweeps.** A machine counts as decided only if a sweep over the whole list decided it.
 
 ## Status (2026-12-26)
 
@@ -16,7 +16,7 @@ Deciding the machines of the 389,503-machine BB(2,6) holdout list (2 states, 6 s
 
 | Path | Contents |
 |---|---|
-| `data/` | the list, halters, proof lists, certificates, per-machine status, tape-growth classes (see `docs/RESULTS.md`); `data/single_machine/` results not counted |
+| `data/` | the list, halters, proof lists, certificates, per-machine status, tape-growth classes (see `docs/RESULTS.md`) |
 | `sweeps/` | one folder per whole-list sweep: driver, report, results |
 | `tools/` | simulators and halt-hunting engines (`cyc.c`, `hl2.cpp` and `bmm` also detect run-aways, in-place and translated cycles with checked certificates, `cycler_check.py`); `tools/deciders/` non-halting deciders and their checkers |
 | `tests/` | soundness tests for deciders, checkers, engines and data |

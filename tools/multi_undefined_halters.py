@@ -9,7 +9,7 @@ usage:
                                                       and any table row that disagrees with halters.txt (run after every sweep)
   multi_undefined_halters.py add --sweep NAME [--detail TEXT] [--cell ID=A4 ...] [--secs 600]
                                                       determine the halting cell of every missing halter and append rows.
-                                                      NAME = the sweep folder that found it (sweeps/NAME), or 'single-machine'.
+                                                      NAME = the sweep folder that found it (sweeps/NAME).
                                                       Halting cell: hl2 (tools/hl2.cpp prints haltq= halts=); halters of at most
                                                       2e10 steps are also run by plain simulation (tools/fast2.c) and the two must agree.
                                                       If hl2 does not finish, decide the cell otherwise (for example the

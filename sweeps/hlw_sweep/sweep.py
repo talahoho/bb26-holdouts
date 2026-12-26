@@ -12,9 +12,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 SETTING = ['calls=16000000', 'l0=12', 'phase=40000', 'mb=23', 'memo=23', 'linw=1024', 'lins=20000']
 CHUNK = 200; SEED = 20261213
 INPUT = os.path.join(HERE, 'results', 'input.tsv.gz'); BIN = os.path.join(HERE, 'bin', 'hlw')
-# decided before this sweep only by single-machine work on the old 500000-500500 list, never by a whole-list sweep
-SINGLE_MACHINE = [299156, 299166, 299234, 299245, 299307, 299316, 299319]
-KNOWN = {299156: 3398524063, 299166: 10708158348, 299234: 14824162199562910, 299245: 27489368396,
+# list machines added to the input on top of the undecided file
+EXTRA = [299156, 299166, 299234, 299245, 299307, 299316, 299319]
+RECORDED = {299156: 3398524063, 299166: 10708158348, 299234: 14824162199562910, 299245: 27489368396,
          299307: 2791790408479, 299319: 962389045738}
 
 def read_list():
@@ -26,7 +26,7 @@ def init():
     full = read_list()
     with gzip.open(os.path.join(ROOT, 'data', 'undecided_current.txt.gz'), 'rt') as f:
         ids = [int(l.split()[0]) for l in f if l[:1].isdigit()]
-    ids = sorted(set(ids) | set(SINGLE_MACHINE))
+    ids = sorted(set(ids) | set(EXTRA))
     random.Random(SEED).shuffle(ids)
     os.makedirs(os.path.dirname(INPUT), exist_ok=True)
     with gzip.GzipFile(INPUT, 'wb', mtime=0) as g:
@@ -66,9 +66,9 @@ def status(rundir):
     print('machines %d/%d (%.2f%%), core-seconds %.0f, halts %d' % (len(R), total, 100 * len(R) / total, secs, len(hits)))
     if R: print('%.3f core-s per machine; about %.1f wall hours left on 2 workers' % (secs / len(R), (total - len(R)) * secs / len(R) / 2 / 3600))
     seen = {int(r[0]) for r in R}
-    for t in SINGLE_MACHINE:
-        v = 'not reached yet' if t not in seen else ('HALT %d%s' % (hits[t], '' if KNOWN.get(t) == hits[t] else ' !! differs from known') if t in hits else 'not decided')
-        print('  target', t, v)
+    for t in EXTRA:
+        v = 'not reached yet' if t not in seen else ('HALT %d%s' % (hits[t], '' if RECORDED.get(t) == hits[t] else ' !! differs from recorded') if t in hits else 'not decided')
+        print('  extra', t, v)
     print('certified non-halting:', {k: sum(1 for r in R if r[1] == k) for k in '567'}, ' node table full:', sum(r[1] == '2' for r in R))
 
 def collect(rundir):

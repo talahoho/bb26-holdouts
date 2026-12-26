@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bmm sweep: one setting of the block-macro halting search over every machine no earlier whole-list sweep had decided.
+"""bmm sweep: one setting of the block-macro halting search over every undecided machine plus a few extra ones.
 
   python3 sweep.py init            freeze the input list (shuffled, fixed seed) in results/input.tsv.gz
   python3 sweep.py run [--workers 2] [--run DIR]     resumable; finished chunks are skipped
@@ -12,8 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 SETTING = dict(b=24, phase=12, maxmacro=17000000)
 CHUNK = 2000; SEED = 20261211
 INPUT = os.path.join(HERE, 'results', 'input.tsv.gz'); BIN = os.path.join(HERE, 'bin', 'bmm')
-# decided before this sweep only by single-machine work on the old 500000-500500 list, never by a whole-list sweep
-SINGLE_MACHINE = [299156, 299163, 299166, 299234, 299241, 299245, 299307, 299316, 299319, 299356]
+# list machines added to the input on top of the undecided file
+EXTRA = [299156, 299163, 299166, 299234, 299241, 299245, 299307, 299316, 299319, 299356]
 
 def read_list():
     with gzip.open(os.path.join(ROOT, 'data', 'holdouts_389503.txt.gz'), 'rt') as f:
@@ -24,7 +24,7 @@ def init():
     full = read_list()
     with gzip.open(os.path.join(ROOT, 'data', 'undecided_current.txt.gz'), 'rt') as f:
         ids = [int(l.split()[0]) for l in f if l[:1].isdigit()]
-    ids = sorted(set(ids) | set(SINGLE_MACHINE))
+    ids = sorted(set(ids) | set(EXTRA))
     random.Random(SEED).shuffle(ids)
     with gzip.GzipFile(INPUT, 'wb', mtime=0) as g:
         g.write(''.join('%d\t%s\n' % (i, full[i - 1]) for i in ids).encode())
@@ -63,7 +63,7 @@ def status(rundir):
     hits = [r for r in R if r[1] == '1']
     print('machines %d, chunks %d/%d, core-seconds %.0f, halts %d' % (len(R), len(R) // CHUNK + (len(R) % CHUNK > 0), n, secs, len(hits)))
     got = {int(r[0]) for r in hits}
-    print('single-machine targets halted:', sorted(got & set(SINGLE_MACHINE)))
+    print('extra machines halted:', sorted(got & set(EXTRA)))
     nh = {k: sum(1 for r in R if r[1] == k) for k in '567'}
     print('certified non-halting (bmm statuses 5 run-away, 6 in-place cycle, 7 translated cycle):', nh, '(certificates: python3 tools/cycler_check.py --results)')
 

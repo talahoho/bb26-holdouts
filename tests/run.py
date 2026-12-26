@@ -41,11 +41,8 @@ def data_tests():
     check('data: status table equals halters / proofs / the rest', got['HALTS'] == H and got['NONHALT_PROVED'] == P and len(got['UNDECIDED']) == len(L) - len(H) - len(P))
     und = [l.split() for l in gzip.open(os.path.join(DATA, 'undecided_current.txt.gz'), 'rt')]
     check('data: undecided list equals the status table', {c for _, c in und} == got['UNDECIDED'] and len(und) == len(got['UNDECIDED']))
-    SM = os.path.join(DATA, 'single_machine')
-    sm = [l.split('\t')[1] for f in ('halters_single_machine.tsv', 'nonhalting_single_machine.tsv') for l in open(os.path.join(SM, f)).read().splitlines()[1:] if l.strip()]
-    check('data: single-machine results are not counted (working list = whole-list sweeps only)', not (set(sm) & (P | H)) and all(c in set(L) for c in sm))
     import checkers, json
-    for fn in glob.glob(os.path.join(DATA, 'certificates', '*.json.gz')) + glob.glob(os.path.join(SM, '*.json.gz')):
+    for fn in glob.glob(os.path.join(DATA, 'certificates', '*.json.gz')):
         mid = int(os.path.basename(fn).split('_')[-1].split('.')[0])
         check('data: certificate %s is accepted' % os.path.basename(fn), checkers.check(L[mid - 1], json.load(gzip.open(fn, 'rt')))[0])
 

@@ -11,7 +11,7 @@ Each proof decider has a separately coded checker `*_check.py` (n-gram: `certche
 | `sweeps/farx_sweep/src/farx.cpp` | FAR, one start state, C++ + Kissat; checked by `far_check.py` | proof | **swept** (d6, d7, d8 mirrored) |
 | `far.py` | FAR, separate or shared automata, SAT via python-sat | proof | **swept** |
 | `ruleset.py` | induction with lemmas for nested-loop bouncers | proof | **swept** |
-| `blockdfa.py` | closure over generated block DFAs (mxdys RWL_mod) | proof | pilots 0; one single-machine proof (299316, not counted) |
+| `blockdfa.py` | closure over generated block DFAs (mxdys RWL_mod) | proof | pilots 0 with untagged histories (tagged version swept: `bdfa`) |
 | `bcps_h.py`, `block_cps.py`, `ngram_cps.py` | closed position sets, with or without history | proof | pilots 0 (C++ ports: `sweeps/nonhalting_far/bcps.cpp`, `tools/ngc_ngram_cps.cpp`) |
 | `repwl.py`, `repwl3.py`, `repwlmod.py` | repeated word lists | proof | pilots 0 |
 | `ctl.py` | closed tape language | proof | pilots 0 |

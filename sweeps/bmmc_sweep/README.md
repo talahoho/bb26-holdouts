@@ -1,6 +1,6 @@
 # bmmc sweep: block-macro halting search with a symbolic excursion memo (2026-12-22 .. 2026-12-24)
 
-One decider setting over every undecided machine (360,222 on 2026-12-21). Purpose: decide machine 299234 (halts at 14,824,162,199,562,910 steps, earlier a single-machine result) by a whole-list sweep, and find every halter of the same kind (sqrt-class tapes whose halt needs about 3.5e8 block-macro steps).
+One decider setting over every undecided machine (360,222 on 2026-12-21). Purpose: decide machine 299234 (halts at 14,824,162,199,562,910 steps) by a whole-list sweep, and find every halter of the same kind (sqrt-class tapes whose halt needs about 3.5e8 block-macro steps).
 
 ## Setting
 

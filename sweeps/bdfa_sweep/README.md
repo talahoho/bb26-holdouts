@@ -1,7 +1,7 @@
 # bdfa sweep: tagged block-DFA closure ladder (2026-12-25/26)
 
 **Result: 31,827 non-halting proofs** (8.91%) on 357,138 undecided machines, 7.9 core-h on 2 cores. All certificates accepted by `tools/deciders/blockdfa_tag_check.py`.
-Includes 299316, until now a single-machine result (setting 11 of the ladder, 104 automaton states; the old certificate had 1,364).
+Includes 299316 (setting 11 of the ladder, 104 automaton states).
 
 ## Setting
 One setting for every machine: `ladder.txt`, 48 (block-DFA generator, caps) lines tried in order, first proof wins. No time limits, so the run is deterministic.

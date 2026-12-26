@@ -54,7 +54,7 @@
 
 * A cheap macro engine run over the whole list found 1,922 halters (0.5% of the undecided list) in 6.6 core-hours after hashlife hunts had found 313: the earlier engines left a large pool of halters of 1e8-1e13 steps behind. Measure each engine on the known halters before choosing one (bmm re-finds 73 of 322, hashlife with a fixed call budget about half, and they overlap only partly).
 * Use work budgets (macro steps, hashlife calls), not seconds, so a sweep is reproducible.
-* A pilot hit on the earlier-work targets is not a result; only the single full-list run is counted. The same holds for single-machine results: the working list counts whole-list sweep results only (`data/single_machine/`).
+* A pilot hit on a target machine is not a result; only the single full-list run is counted. The working list counts whole-list sweep results only.
 
 ## Cyclers, translated cyclers and run-aways: where they can still be (2026-12-12)
 
