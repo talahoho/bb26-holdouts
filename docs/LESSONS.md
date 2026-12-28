@@ -1,5 +1,15 @@
 # Lessons
 
+## bdfa2 sweep (2026-12-28): what to put in the tag matters more than how much
+
+* A second bdfa sweep found 11.3% of the survivors of the first (36,871 in 4.6 core-h). The old settings were exhausted (ordinary mutations: 4 proofs in 4,000); new *kinds* of information were not.
+* Count visits where the head crosses a block, not every visit (147 against 4 in the same screen). Keep the tag when nothing changes.
+* Parity of the number of each symbol on each side of the head, carried in the history state, is the other large gain. It needs no checker change: history state only chooses the automata, the checker reads the edge tables.
+* Block size 1 suffices for 98% of the new proofs. Proofs are small (median 271 states) and the cheapest rung proves 2.7% in 0.1 ms per machine.
+* Screen one new feature at a time against a control of ordinary mutations, then search combinations. The search levelled off near 11.7%; a new feature class is needed for more.
+* A 94% pilot yield was a lookup-key collision in the engine. Treat any jump as a bug until the independent checker accepts a random sample of certificates.
+* A cleanup that left one old history update in place cancelled it (XOR twice). Compare the frozen engine's output with the pilot engine's before sweeping.
+
 ## bdfa sweep (2026-12-26): tags turn block-DFA from zero into the largest non-halting source
 
 * Plain RWL_mod histories prove almost nothing on survivors. Tagging each written block with its last two writing states and a visit count mod 3 proves about 9% of them (31,827; 21% of the log class), in 7.9 core-h. Decorating the machine is sound for any tag function, and the checker is the old closure check over a bigger alphabet.

@@ -74,3 +74,7 @@ Definitions of the reported fields are in the header of `tools/cyc.c`. `mu` for 
 ## bdfa (tagged block-DFA closure)
 
 `sweeps/bdfa_sweep/bdfa.cpp`: C++ engine, `./bdfa ladder.txt [--all] [--cert] < "id machine" lines`. Wrapper `tools/deciders/bdfa.py` (plug-in `bdfa`), independent checker `tools/deciders/blockdfa_tag_check.py`.
+
+## bdfa2 (block-DFA closure with crossing counters, side parities, head register)
+
+`sweeps/bdfa2_sweep/bdfa2.cpp`: C++ engine, `./bdfa2 ladder.txt [--all] [--cert] < "id machine" lines`. Wrapper `tools/deciders/bdfa2.py` (plug-in `bdfa2`), independent checker `tools/deciders/blockdfa_reg_check.py` (certificate kind `blockdfa_reg`; it recomputes the tag and register rules from the rung string). Setting keys: `sweeps/bdfa2_sweep/README.md`.

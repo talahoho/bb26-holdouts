@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import controls, accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset, rwlacc, bdfa
+import controls, accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset, rwlacc, bdfa, bdfa2
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -560,7 +560,34 @@ class BDFA(_CertDecider):
                 Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, r('2,3,1,3,1,3,1,3,1,0,31,3000,40000,0'), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK(), RWLAcc(), BDFA())}
+class BDFA2(_CertDecider):
+    name = 'bdfa2'; version = bdfa2.VERSION + '+' + checkers.CHECKERS['blockdfa_reg'].VERSION
+    def available(self):
+        import shutil
+        return (bool(shutil.which('g++')), 'needs g++')
+    def run(self, string, **kw):
+        return _prove_and_check(bdfa2, string, kw)
+    def corruptions(self, string, cert):
+        out = []
+        c = copy.deepcopy(cert); c['tuples'] = [t for t in c['tuples'] if t != [0, 0, 0, 0, 0]]; out.append(('start tuple removed', c))
+        c = copy.deepcopy(cert); c['edgesL'] = [e for e in c['edgesL'] if e[:2] != [0, 0]]; out.append(('left blank loop removed', c))
+        c = copy.deepcopy(cert); c['edgesR'] = []; out.append(('right edge table emptied', c))
+        c = copy.deepcopy(cert); c['tags'][0] = 1; out.append(('blank symbol tagged', c))
+        c = copy.deepcopy(cert); c['blocks'] = c['blocks'][:1]; c['tags'] = c['tags'][:1]; out.append(('symbol table truncated', c))
+        c = copy.deepcopy(cert); c['b'] += 1; out.append(('block size changed', c))
+        c = copy.deepcopy(cert); c['tuples'] = []; out.append(('empty tuple set', c))
+        c = copy.deepcopy(cert); c['rung'] = c['rung'] + ' rg=1'; out.append(('head register rule changed', c))
+        return out
+    def selftests(self):
+        r = lambda s: dict(rung=s)
+        return [Case('right-mover is proved', RIGHT_MOVER, r('b=1 Ln=2 Lm=1 La=2 Rn=2 Rm=1 Ra=2 wd=1 vm=2 rg=0'), 'prove'),
+                Case('right-mover is proved (register, second counter, mirrored)', RIGHT_MOVER, r('b=1 Ln=2 Lm=1 La=2 Rn=2 Rm=1 Ra=2 wd=2 vm=3 ev=7 ex=5 rg=8 um=2 ue=3 bag=5 mir=1'), 'prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, r('b=1 Ln=1 Lm=1 La=1 Rn=1 Rm=1 Ra=1 vm=3'), 'not_prove'),
+                Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, r('b=2 Ln=1 Lm=1 La=1 Rn=1 Rm=1 Ra=1 ev=6 rg=2'), 'not_prove'),
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, r('b=1 Ln=3 Lm=2 La=4 Rn=3 Rm=2 Ra=4 ev=7 bag=5 S=3000 T=40000'), 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK(), RWLAcc(), BDFA(), BDFA2())}
 
 
 def positive(result):

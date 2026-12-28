@@ -1,0 +1,5 @@
+bdfa2
+results/chunks/
+results/input.txt.gz
+results/proofs.tsv
+results/verified.tsv

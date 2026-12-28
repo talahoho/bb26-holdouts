@@ -1,0 +1,70 @@
+b=1 Ln=1 Lm=3 La=2 Lz=0 Rn=1 Rm=3 Ra=2 Rz=0 pm=4 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=4 vm=12 ev=7 ex=5 keep=1 rg=8 S=300 T=4000 mir=1 em=0 rm=0 bs=2 ue=0 um=1
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=4 vm=1 ev=6 ex=0 keep=1 rg=0 S=300 T=4000 mir=1 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=2 La=2 Lz=0 Rn=1 Rm=2 Ra=2 Rz=0 pm=2 pmw=0 wv=0 wt=0 bag=16 wd=2 vc=0 vm=3 ev=12 ex=7 keep=0 rg=0 S=300 T=4000 mir=0 em=0 rm=0 bs=1 ue=3 um=3
+b=1 Ln=3 Lm=2 La=4 Lz=1 Rn=1 Rm=2 Ra=3 Rz=1 pm=4 pmw=0 wv=0 wt=0 bag=13 wd=2 vc=2 vm=3 ev=7 ex=10 keep=1 rg=0 S=800 T=12000 mir=1 em=0 rm=0 bs=2 ue=0 um=1
+b=1 Ln=1 Lm=3 La=2 Lz=1 Rn=6 Rm=1 Ra=2 Rz=0 pm=2 pmw=5 wv=0 wt=0 bag=16 wd=4 vc=2 vm=3 ev=6 ex=10 keep=1 rg=0 S=300 T=4000 mir=0 em=0 rm=0 bs=1 ue=0 um=1
+b=1 Ln=1 Lm=2 La=2 Lz=0 Rn=1 Rm=2 Ra=2 Rz=0 pm=2 pmw=0 wv=0 wt=0 bag=5 wd=2 vc=0 vm=3 ev=12 ex=7 keep=0 rg=0 S=800 T=12000 mir=0 em=0 rm=0 bs=1 ue=3 um=3
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=0 pm=2 pmw=5 wv=0 wt=0 bag=5 wd=4 vc=0 vm=8 ev=7 ex=0 keep=0 rg=9 S=300 T=4000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=1 La=1 Lz=1 Rn=1 Rm=1 Ra=2 Rz=0 pm=2 pmw=6 wv=102912 wt=1 bag=7 wd=3 vc=4 vm=3 ev=7 ex=1 keep=1 rg=9 S=300 T=4000 mir=1 em=0 rm=0 bs=0 ue=6 um=2
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=3 Rm=3 Ra=2 Rz=0 pm=4 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=4 vm=12 ev=7 ex=5 keep=0 rg=9 S=300 T=4000 mir=1 em=0 rm=0 bs=2 ue=0 um=1
+b=1 Ln=4 Lm=1 La=2 Lz=0 Rn=6 Rm=1 Ra=2 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=2 vc=0 vm=3 ev=12 ex=7 keep=0 rg=0 S=800 T=12000 mir=1 em=0 rm=0 bs=0 ue=4 um=2
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=0 pm=2 pmw=6 wv=102912 wt=1 bag=11 wd=4 vc=0 vm=4 ev=7 ex=0 keep=0 rg=9 S=800 T=12000 mir=1 em=0 rm=0
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=4 vm=6 ev=3 ex=10 keep=1 rg=0 S=800 T=12000 mir=1 em=0 rm=0 bs=0 ue=5 um=2
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=4 vc=2 vm=4 ev=7 ex=6 keep=1 rg=0 S=300 T=4000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=2 Lm=2 La=4 Lz=1 Rn=2 Rm=2 Ra=4 Rz=1 pm=4 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=2 vm=3 ev=7 ex=0 keep=0 rg=0 S=1600 T=25000 mir=0 em=0 rm=0 bs=0 ue=6 um=4
+b=1 Ln=1 Lm=1 La=2 Lz=1 Rn=1 Rm=1 Ra=2 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=8 wd=4 vc=6 vm=8 ev=7 ex=1 keep=1 rg=0 S=800 T=12000 mir=1 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=1 La=3 Lz=1 Rn=1 Rm=1 Ra=2 Rz=1 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=2 vc=4 vm=1 ev=6 ex=0 keep=1 rg=0 S=300 T=4000 mir=0 em=0 rm=0 bs=0 ue=7 um=2
+b=1 Ln=1 Lm=3 La=4 Lz=1 Rn=1 Rm=3 Ra=4 Rz=1 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=4 vm=12 ev=16 ex=1 keep=0 rg=4 S=300 T=4000 mir=0 em=91 rm=132 bs=0 ue=0 um=1
+b=1 Ln=3 Lm=2 La=3 Lz=0 Rn=3 Rm=3 Ra=3 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=2 vc=0 vm=8 ev=3 ex=0 keep=0 rg=0 S=800 T=12000 mir=0 em=0 rm=0
+b=2 Ln=1 Lm=1 La=1 Lz=0 Rn=3 Rm=1 Ra=1 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=2 vc=0 vm=3 ev=3 ex=9 keep=0 rg=9 S=300 T=4000 mir=1 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=2 La=3 Lz=0 Rn=1 Rm=2 Ra=3 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=3 vc=4 vm=12 ev=6 ex=1 keep=0 rg=0 S=3000 T=40000 mir=1 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=0 pm=2 pmw=6 wv=102912 wt=1 bag=5 wd=2 vc=3 vm=1 ev=0 ex=0 keep=0 rg=0 S=300 T=4000 mir=1 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=4 Lm=2 La=5 Lz=0 Rn=4 Rm=2 Ra=5 Rz=0 pm=2 pmw=0 wv=0 wt=0 bag=0 wd=4 vc=6 vm=3 ev=7 ex=1 keep=0 rg=0 S=300 T=4000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=3 La=2 Lz=1 Rn=6 Rm=1 Ra=2 Rz=0 pm=2 pmw=5 wv=0 wt=0 bag=5 wd=4 vc=2 vm=3 ev=6 ex=10 keep=1 rg=0 S=300 T=4000 mir=0 em=0 rm=0
+b=1 Ln=1 Lm=1 La=3 Lz=0 Rn=1 Rm=1 Ra=3 Rz=0 pm=4 pmw=0 wv=0 wt=0 bag=5 wd=2 vc=0 vm=3 ev=16 ex=10 keep=1 rg=0 S=1600 T=25000 mir=0 em=112 rm=128 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=4 vm=12 ev=7 ex=6 keep=0 rg=0 S=300 T=4000 mir=0 em=0 rm=0 bs=0 ue=2 um=3
+b=2 Ln=1 Lm=1 La=1 Lz=0 Rn=3 Rm=1 Ra=1 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=2 vc=0 vm=3 ev=3 ex=9 keep=0 rg=9 S=300 T=4000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=2 La=2 Lz=0 Rn=1 Rm=2 Ra=2 Rz=0 pm=2 pmw=0 wv=0 wt=0 bag=16 wd=2 vc=0 vm=3 ev=12 ex=7 keep=0 rg=0 S=800 T=12000 mir=1 em=0 rm=0 bs=1 ue=3 um=3
+b=1 Ln=3 Lm=3 La=4 Lz=1 Rn=1 Rm=1 Ra=2 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=4 vc=3 vm=1 ev=6 ex=0 keep=1 rg=1 S=300 T=4000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=3 Lm=2 La=4 Lz=1 Rn=1 Rm=1 Ra=2 Rz=1 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=2 vc=4 vm=1 ev=1 ex=0 keep=0 rg=0 S=300 T=4000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=4 Lm=1 La=4 Lz=1 Rn=3 Rm=1 Ra=3 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=2 vc=3 vm=3 ev=12 ex=7 keep=0 rg=0 S=800 T=12000 mir=0 em=0 rm=0 bs=0 ue=5 um=2
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=4 vc=3 vm=1 ev=4 ex=0 keep=0 rg=1 S=300 T=4000 mir=1 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=4 Lm=2 La=5 Lz=0 Rn=4 Rm=2 Ra=5 Rz=0 pm=2 pmw=0 wv=0 wt=0 bag=0 wd=4 vc=6 vm=3 ev=7 ex=1 keep=0 rg=0 S=800 T=12000 mir=1 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=4 Lm=1 La=4 Lz=1 Rn=3 Rm=1 Ra=3 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=2 vc=3 vm=3 ev=12 ex=7 keep=0 rg=0 S=3000 T=40000 mir=0 em=0 rm=0 bs=0 ue=5 um=2
+b=3 Ln=3 Lm=1 La=1 Lz=0 Rn=3 Rm=1 Ra=1 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=2 vc=0 vm=3 ev=3 ex=9 keep=1 rg=4 S=300 T=4000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=2 La=2 Lz=0 Rn=1 Rm=2 Ra=2 Rz=0 pm=2 pmw=0 wv=0 wt=0 bag=5 wd=2 vc=0 vm=3 ev=12 ex=7 keep=0 rg=0 S=800 T=12000 mir=1 em=0 rm=0 bs=1 ue=3 um=3
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=1 pm=4 pmw=0 wv=0 wt=0 bag=5 wd=4 vc=2 vm=3 ev=7 ex=10 keep=1 rg=0 S=1600 T=25000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=3 Lm=2 La=3 Lz=0 Rn=4 Rm=4 Ra=3 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=3 vc=2 vm=6 ev=7 ex=9 keep=0 rg=0 S=800 T=12000 mir=1 em=0 rm=0 bs=0 ue=8 um=3
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=0 pm=2 pmw=5 wv=0 wt=0 bag=5 wd=4 vc=0 vm=8 ev=7 ex=0 keep=0 rg=9 S=3000 T=40000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=4 Lm=1 La=5 Lz=0 Rn=4 Rm=4 Ra=5 Rz=0 pm=4 pmw=0 wv=0 wt=0 bag=0 wd=4 vc=6 vm=3 ev=6 ex=10 keep=1 rg=0 S=3000 T=40000 mir=0 em=0 rm=0
+b=1 Ln=3 Lm=1 La=1 Lz=2 Rn=3 Rm=1 Ra=1 Rz=2 pm=2 pmw=6 wv=102912 wt=1 bag=5 wd=3 vc=4 vm=3 ev=16 ex=1 keep=0 rg=12 S=800 T=12000 mir=0 em=91 rm=132 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=2 La=4 Lz=2 Rn=1 Rm=1 Ra=2 Rz=0 pm=3 pmw=1 wv=0 wt=0 bag=5 wd=2 vc=2 vm=3 ev=16 ex=10 keep=1 rg=0 S=1600 T=25000 mir=0 em=182 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=3 La=4 Lz=1 Rn=1 Rm=3 Ra=4 Rz=1 pm=4 pmw=5 wv=0 wt=0 bag=1 wd=1 vc=3 vm=12 ev=16 ex=1 keep=0 rg=4 S=800 T=12000 mir=0 em=91 rm=132 bs=0 ue=0 um=1
+b=1 Ln=6 Lm=3 La=3 Lz=2 Rn=1 Rm=1 Ra=4 Rz=0 pm=4 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=0 vm=8 ev=7 ex=0 keep=1 rg=8 S=3000 T=40000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=2 La=2 Lz=0 Rn=1 Rm=2 Ra=2 Rz=0 pm=2 pmw=0 wv=0 wt=0 bag=16 wd=2 vc=0 vm=3 ev=12 ex=7 keep=0 rg=0 S=3000 T=40000 mir=0 em=0 rm=0 bs=1 ue=3 um=3
+b=1 Ln=2 Lm=4 La=4 Lz=3 Rn=2 Rm=2 Ra=2 Rz=3 pm=4 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=2 vm=3 ev=16 ex=10 keep=1 rg=0 S=1600 T=25000 mir=1 em=22 rm=128 bs=0 ue=0 um=1
+b=1 Ln=2 Lm=4 La=4 Lz=3 Rn=2 Rm=2 Ra=2 Rz=3 pm=4 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=2 vm=3 ev=16 ex=10 keep=1 rg=0 S=1600 T=25000 mir=0 em=22 rm=128 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=4 vm=6 ev=3 ex=10 keep=1 rg=0 S=3000 T=40000 mir=0 em=0 rm=0 bs=0 ue=5 um=2
+b=1 Ln=1 Lm=1 La=3 Lz=1 Rn=1 Rm=1 Ra=3 Rz=1 pm=4 pmw=0 wv=0 wt=0 bag=5 wd=2 vc=2 vm=5 ev=7 ex=10 keep=1 rg=0 S=1600 T=25000 mir=1 em=0 rm=0 bs=0 ue=7 um=2
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=1 Ra=2 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=2 vc=0 vm=1 ev=3 ex=6 keep=1 rg=0 S=3000 T=40000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=3 Lm=2 La=3 Lz=1 Rn=1 Rm=1 Ra=2 Rz=0 pm=2 pmw=1 wv=0 wt=0 bag=8 wd=2 vc=4 vm=1 ev=7 ex=10 keep=0 rg=8 S=3000 T=40000 mir=1 em=0 rm=0 bs=0 ue=6 um=3
+b=1 Ln=1 Lm=1 La=3 Lz=0 Rn=1 Rm=1 Ra=3 Rz=0 pm=4 pmw=0 wv=0 wt=0 bag=5 wd=2 vc=0 vm=3 ev=16 ex=10 keep=1 rg=0 S=1600 T=25000 mir=1 em=112 rm=128 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=1 La=3 Lz=1 Rn=1 Rm=1 Ra=3 Rz=1 pm=2 pmw=6 wv=102912 wt=1 bag=9 wd=3 vc=2 vm=6 ev=7 ex=0 keep=0 rg=2 S=1600 T=25000 mir=0 em=0 rm=0 bs=0 ue=6 um=4
+b=1 Ln=1 Lm=3 La=4 Lz=1 Rn=1 Rm=3 Ra=4 Rz=1 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=3 vc=4 vm=12 ev=16 ex=1 keep=0 rg=4 S=10000 T=150000 mir=0 em=91 rm=132 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=1 La=2 Lz=1 Rn=1 Rm=1 Ra=2 Rz=1 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=4 vc=4 vm=1 ev=3 ex=0 keep=1 rg=0 S=3000 T=40000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=2 Ln=1 Lm=1 La=2 Lz=0 Rn=1 Rm=3 Ra=2 Rz=2 pm=2 pmw=4 wv=0 wt=0 bag=8 wd=3 vc=4 vm=3 ev=7 ex=1 keep=0 rg=8 S=3000 T=40000 mir=1 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=2 Lm=2 La=5 Lz=3 Rn=1 Rm=2 Ra=3 Rz=1 pm=4 pmw=0 wv=0 wt=0 bag=5 wd=2 vc=0 vm=3 ev=7 ex=10 keep=0 rg=0 S=1600 T=25000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=1 La=3 Lz=0 Rn=1 Rm=1 Ra=3 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=5 wd=4 vc=2 vm=3 ev=7 ex=10 keep=1 rg=2 S=1600 T=25000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=2 Ln=1 Lm=1 La=1 Lz=0 Rn=3 Rm=1 Ra=1 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=2 vc=0 vm=3 ev=3 ex=9 keep=0 rg=9 S=3000 T=40000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=4 Lm=1 La=4 Lz=1 Rn=3 Rm=1 Ra=3 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=2 vc=3 vm=3 ev=12 ex=7 keep=0 rg=0 S=10000 T=150000 mir=0 em=0 rm=0 bs=0 ue=5 um=2
+b=1 Ln=3 Lm=3 La=4 Lz=0 Rn=3 Rm=3 Ra=4 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=2 vc=1 vm=2 ev=6 ex=0 keep=1 rg=1 S=3000 T=40000 mir=0 em=0 rm=0
+b=1 Ln=3 Lm=1 La=1 Lz=2 Rn=3 Rm=1 Ra=1 Rz=2 pm=2 pmw=6 wv=102912 wt=1 bag=5 wd=3 vc=4 vm=3 ev=16 ex=1 keep=0 rg=12 S=3000 T=40000 mir=0 em=91 rm=132 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=2 La=3 Lz=0 Rn=1 Rm=2 Ra=3 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=3 vc=4 vm=12 ev=5 ex=1 keep=0 rg=0 S=3000 T=40000 mir=0 em=0 rm=0
+b=1 Ln=4 Lm=3 La=3 Lz=0 Rn=3 Rm=2 Ra=3 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=2 vc=1 vm=12 ev=10 ex=0 keep=0 rg=0 S=3000 T=40000 mir=1
+b=1 Ln=6 Lm=1 La=3 Lz=3 Rn=1 Rm=3 Ra=4 Rz=0 pm=4 pmw=0 wv=0 wt=0 bag=19 wd=3 vc=3 vm=12 ev=7 ex=0 keep=0 rg=8 S=3000 T=40000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=2 La=3 Lz=0 Rn=1 Rm=2 Ra=3 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=19 wd=3 vc=4 vm=12 ev=7 ex=1 keep=0 rg=0 S=3000 T=40000 mir=0 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=1 La=2 Lz=0 Rn=2 Rm=1 Ra=2 Rz=0 pm=2 pmw=6 wv=102912 wt=1 bag=11 wd=4 vc=0 vm=4 ev=7 ex=0 keep=0 rg=9 S=3000 T=40000 mir=1 em=0 rm=0 bs=0 ue=0 um=1
+b=1 Ln=1 Lm=1 La=3 Lz=2 Rn=1 Rm=2 Ra=2 Rz=0 pm=2 pmw=6 wv=102912 wt=1 bag=5 wd=4 vc=0 vm=12 ev=7 ex=0 keep=0 rg=8 S=3000 T=40000 mir=0 em=0 rm=0
+b=1 Ln=1 Lm=1 La=1 Lz=1 Rn=1 Rm=1 Ra=2 Rz=0 pm=2 pmw=6 wv=102912 wt=1 bag=7 wd=3 vc=4 vm=3 ev=7 ex=1 keep=1 rg=9 S=3000 T=40000 mir=1 em=0 rm=0 bs=0 ue=6 um=2
+b=1 Ln=3 Lm=2 La=3 Lz=0 Rn=4 Rm=4 Ra=3 Rz=0 pm=0 pmw=0 wv=0 wt=0 bag=0 wd=3 vc=2 vm=6 ev=7 ex=9 keep=0 rg=0 S=3000 T=40000 mir=0 em=0 rm=0 bs=0 ue=8 um=3
+b=1 Ln=1 Lm=2 La=2 Lz=0 Rn=1 Rm=2 Ra=2 Rz=0 pm=2 pmw=0 wv=0 wt=0 bag=16 wd=2 vc=0 vm=3 ev=12 ex=7 keep=0 rg=0 S=10000 T=150000 mir=0 em=0 rm=0 bs=1 ue=3 um=3
