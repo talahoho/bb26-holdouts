@@ -26,3 +26,5 @@ sweeps/cascr_sweep/conf*.log
 sweeps/bmmc_sweep/bin/
 sweeps/bmmc_sweep/run/
 sweeps/bmmc_sweep/*.log
+sweeps/bdfa4_sweep/results/chunks/
+sweeps/bdfa4_sweep/results/input.txt.gz
