@@ -1,38 +1,8 @@
 # Lessons
 
-## bdfa4 sweep (2026-12-29): keep one side exact
+Standing lessons (by topic) come first. Dated sections follow, oldest first: add a new one at the end. A later section overrides an earlier one where they disagree.
 
-* 6,481 proofs (2.31%) on the bdfa3 survivors in 4.3 core-h. Replacing one side's history DFA by an exact pushdown stack (post* saturation) worked on the first untuned try: 34 proofs on 4,000 machines the full bdfa3 ladder left, with the same tags.
-* A change of the closure itself paid more than more features in the tag. When a ladder saturates, ask which abstraction is shared by all its settings.
-* Small caps are far the best value (a `T=8000` rung proves about 1% at under 0.5 ms per machine). Screen at large caps, then re-measure the best settings at small ones.
-* Check that the checker implements every key value the setting search can draw, and verify certificates of **every ladder rung** before the sweep: 679 proofs first failed on one missing register rule.
-* Counterexample-guided refinement of the histories added nothing over a control with plain short histories.
-
-## bdfa3 sweep (2026-12-29): time-stamp the blocks with a whole-tape quantity
-
-* 7,578 proofs (2.63%) on the bdfa2 survivors in 2.4 core-h. The new ingredient: the tag stores the head register, and the register holds a quantity of the whole tape (mostly the parity of each symbol). Removing either part of the best setting took it from 47 pilot proofs to 0.
-* Ablate a lucky setting at once: the first hit looked like "cross-side parity helps the histories", and the ablation showed the histories' parities were irrelevant.
-* Other clocks (turn counts, fresh cells, one-side parities) reach the same machines or fewer. The family looks near saturation on run-length histories: 360 further stamp variants on 3,851 ladder survivors added 0.
-* The ladder was still adding about 350 proofs per 10 rungs where it was cut.
-* Keep tool waits short and jobs resumable: the session paused several times and design had to be cut short near the usage limit.
-
-## bdfa2 sweep (2026-12-28): what to put in the tag matters more than how much
-
-* A second bdfa sweep found 11.3% of the survivors of the first (36,871 in 4.6 core-h). The old settings were exhausted (ordinary mutations: 4 proofs in 4,000); new *kinds* of information were not.
-* Count visits where the head crosses a block, not every visit (147 against 4 in the same screen). Keep the tag when nothing changes.
-* Parity of the number of each symbol on each side of the head, carried in the history state, is the other large gain. It needs no checker change: history state only chooses the automata, the checker reads the edge tables.
-* Block size 1 suffices for 98% of the new proofs. Proofs are small (median 271 states) and the cheapest rung proves 2.7% in 0.1 ms per machine.
-* Screen one new feature at a time against a control of ordinary mutations, then search combinations. The search levelled off near 11.7%; a new feature class is needed for more.
-* A 94% pilot yield was a lookup-key collision in the engine. Treat any jump as a bug until the independent checker accepts a random sample of certificates.
-* A cleanup that left one old history update in place cancelled it (XOR twice). Compare the frozen engine's output with the pilot engine's before sweeping.
-
-## bdfa sweep (2026-12-26): tags turn block-DFA from zero into the largest non-halting source
-
-* Plain RWL_mod histories prove almost nothing on survivors. Tagging each written block with its last two writing states and a visit count mod 3 proves about 9% of them (31,827; 21% of the log class), in 7.9 core-h. Decorating the machine is sound for any tag function, and the checker is the old closure check over a bigger alphabet.
-* Proofs are small (median 505 states): use small caps and many settings rather than large caps.
-* The old "zero proofs on random survivors" was true of the generators tried, not of the method. When a certificate format is more general than its generator, vary the generator.
-
-## What decides machines on this list
+## What decides machines on this list (measured to 2026-12-10, before the bdfa sweeps)
 
 | Method | Yield on its input | Proofs per core-hour | Where it works |
 |---|---|---|---|
@@ -76,7 +46,13 @@
 * A bounded run without a halt is not evidence of non-halting (one machine here halts at 3,398,524,063 after a clean 3e9-step run).
 * Never type machine strings: one wrong transition once produced a clean proof about the wrong machine.
 
-## Halting sweeps
+## Operations
+
+* The cloud sandbox only keeps jobs alive while a session is active and restarts every 4-10 hours: small atomic chunks, a driver that skips finished ones, a frozen shuffled input list.
+* One commit per finished sweep; no per-chunk checkpoint commits.
+* The git proxy refuses tag pushes and branch deletion.
+
+## bmm sweep (2026-12-11): halting sweeps
 
 * A cheap macro engine run over the whole list found 1,922 halters (0.5% of the undecided list) in 6.6 core-hours after hashlife hunts had found 313: the earlier engines left a large pool of halters of 1e8-1e13 steps behind. Measure each engine on the known halters before choosing one (bmm re-finds 73 of 322, hashlife with a fixed call budget about half, and they overlap only partly).
 * Use work budgets (macro steps, hashlife calls), not seconds, so a sweep is reproducible.
@@ -95,12 +71,6 @@ Thesis: if the detectors are correct, no machine on this list has one of these b
   * Not yet checked, no detection added: `acck`, `casc`, `hl3`, `jitk`/`jitck`, `brent.c` (exact in-place cycles only, 8,192-cell region), `fast.c`. TBD.
 * Consequence for future sweeps: a pass of `cyc batch` or the new `bmm batch` over the list measures the in-place and translated cases directly; an accelerator result of "no cycle found" should be read together with its detection limits above.
 
-## Operations
-
-* The cloud sandbox only keeps jobs alive while a session is active and restarts every 4-10 hours: small atomic chunks, a driver that skips finished ones, a frozen shuffled input list.
-* One commit per finished sweep; no per-chunk checkpoint commits.
-* The git proxy refuses tag pushes and branch deletion.
-
 ## cascr sweep (2026-12-21)
 
 * After hlw, bmm and the hashlife hunts, a fixed-radius Cascade run (radius 8, 1 s) still found 525 new halters (0.146%), none known; 93% of them at 1e8-1e10 steps, which plain simulation then reproduces in seconds. Halters of 1e8-1e10 steps are far from exhausted; a 1 s cheap engine pays at about 5 per core-hour.
@@ -118,3 +88,34 @@ Thesis: if the detectors are correct, no machine on this list has one of these b
 * Verification of very long runs (1e13-1e16 steps): hashlife and Cascade engines fail within minutes; a second, simple block-macro implementation with another block size and phase is cheap (3-60 s per machine) and reaches every one of them. The same engine, stopped at exactly step t, makes the translated-cycle certificates (t up to 2.3e14) checkable; earlier they stayed CONDITIONAL.
 * Container restarts killed several long jobs: every driver must be resumable, and a long checker run should write results as it goes (`python3 -u`).
 
+## bdfa sweep (2026-12-26): tags turn block-DFA from zero into the largest non-halting source
+
+* Plain RWL_mod histories prove almost nothing on survivors. Tagging each written block with its last two writing states and a visit count mod 3 proves about 9% of them (31,827; 21% of the log class), in 7.9 core-h. Decorating the machine is sound for any tag function, and the checker is the old closure check over a bigger alphabet.
+* Proofs are small (median 505 states): use small caps and many settings rather than large caps.
+* The old "zero proofs on random survivors" was true of the generators tried, not of the method. When a certificate format is more general than its generator, vary the generator.
+
+## bdfa2 sweep (2026-12-28): what to put in the tag matters more than how much
+
+* A second bdfa sweep found 11.3% of the survivors of the first (36,871 in 4.6 core-h). The old settings were exhausted (ordinary mutations: 4 proofs in 4,000); new *kinds* of information were not.
+* Count visits where the head crosses a block, not every visit (147 against 4 in the same screen). Keep the tag when nothing changes.
+* Parity of the number of each symbol on each side of the head, carried in the history state, is the other large gain. It needs no checker change: history state only chooses the automata, the checker reads the edge tables.
+* Block size 1 suffices for 98% of the new proofs. Proofs are small (median 271 states) and the cheapest rung proves 2.7% in 0.1 ms per machine.
+* Screen one new feature at a time against a control of ordinary mutations, then search combinations. The search levelled off near 11.7%; a new feature class is needed for more.
+* A 94% pilot yield was a lookup-key collision in the engine. Treat any jump as a bug until the independent checker accepts a random sample of certificates.
+* A cleanup that left one old history update in place cancelled it (XOR twice). Compare the frozen engine's output with the pilot engine's before sweeping.
+
+## bdfa3 sweep (2026-12-29): time-stamp the blocks with a whole-tape quantity
+
+* 7,578 proofs (2.63%) on the bdfa2 survivors in 2.4 core-h. The new ingredient: the tag stores the head register, and the register holds a quantity of the whole tape (mostly the parity of each symbol). Removing either part of the best setting took it from 47 pilot proofs to 0.
+* Ablate a lucky setting at once: the first hit looked like "cross-side parity helps the histories", and the ablation showed the histories' parities were irrelevant.
+* Other clocks (turn counts, fresh cells, one-side parities) reach the same machines or fewer. The family looks near saturation on run-length histories: 360 further stamp variants on 3,851 ladder survivors added 0.
+* The ladder was still adding about 350 proofs per 10 rungs where it was cut.
+* Keep tool waits short and jobs resumable: the session paused several times and design had to be cut short near the usage limit.
+
+## bdfa4 sweep (2026-12-29): keep one side exact
+
+* 6,481 proofs (2.31%) on the bdfa3 survivors in 4.3 core-h. Replacing one side's history DFA by an exact pushdown stack (post* saturation) worked on the first untuned try: 34 proofs on 4,000 machines the full bdfa3 ladder left, with the same tags.
+* A change of the closure itself paid more than more features in the tag. When a ladder saturates, ask which abstraction is shared by all its settings.
+* Small caps are far the best value (a `T=8000` rung proves about 1% at under 0.5 ms per machine). Screen at large caps, then re-measure the best settings at small ones.
+* Check that the checker implements every key value the setting search can draw, and verify certificates of **every ladder rung** before the sweep: 679 proofs first failed on one missing register rule.
+* Counterexample-guided refinement of the histories added nothing over a control with plain short histories.

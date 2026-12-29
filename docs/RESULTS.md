@@ -12,27 +12,49 @@
 
 None of the proofs is a Lean proof: "proved" means a separately coded Python checker accepted the certificate.
 
-## Where each result came from
+## Reduction by sweep (oldest first)
+
+| Finished | Sweep | New halts | New proofs | Undecided after |
+|---|---|---:|---:|---:|
+| | Starting list | | | 389,503 |
+| before 11-22 | halter hunts (hashlife, Cascade) | 313 | | 389,190 |
+| 12-04 | FAR | | 10,281 | 378,909 |
+| 12-07 | farx d6, d7 | | 7,563 | 371,346 |
+| 12-09 | rule-set induction | | 4,089 | 367,257 |
+| 12-10 | farx d8 mirrored | | 1,956 | 365,301 |
+| 12-11 | bmm (4 run-aways certified 12-12) | 1,925 | 4 | 363,372 |
+| 12-15 | hlw (halters confirmed by 12-17) | 2,477 | 148 | 360,747 |
+| 12-21 | cascr | 525 | | 360,222 |
+| 12-24 | bmmc | 3,050 | 34 | 357,138 |
+| 12-26 | bdfa | | 31,827 | 325,311 |
+| 12-28 | bdfa2 | | 36,871 | 288,440 |
+| 12-29 | bdfa3 | | 7,578 | 280,862 |
+| 12-29 | bdfa4 | | 6,481 | 274,381 |
+| | **Total** | **8,290** | **106,832** | **274,381** |
+
+Dates are 2026. The cascr input had 360,745 machines: 299234 and 299316 were left out and were decided later (bmmc, bdfa).
+
+## Where each result came from (oldest first)
 
 | Source | New | Cost | Files |
 |---|---|---|---|
 | Halter hunts: hashlife (sessions 1-2) | 148 halters | | `sweeps/halter_sweeps/reports/01_*` |
 | Halter hunts: Cascade screen + hashlife | 123 halters | about 9 core-h | `sweeps/halter_sweeps/reports/02_*` |
 | Halter hunts: fresh hashlife parameters | 42 halters | about 10 core-h | `sweeps/halter_sweeps/reports/03_*` |
-| bmm block-macro halting sweep (24-cell blocks, 17M macro steps) | 1,925 halters | 6.6 core-h | `sweeps/bmm_sweep/` |
 | FAR (Python + Glucose), stages S1-S5b | 10,281 proofs | 534 core-h | `sweeps/nonhalting_far/` |
 | farx d6, d7 | 7,563 proofs | 87 core-h | `sweeps/farx_sweep/` |
 | Rule-set induction | 4,089 proofs | 19 core-h | `sweeps/ruleset_sweep/` |
 | farx d8 mirrored | 1,956 proofs | 52 core-h | `sweeps/farx2_sweep/` |
+| bmm block-macro halting sweep (24-cell blocks, 17M macro steps) | 1,925 halters | 6.6 core-h | `sweeps/bmm_sweep/` |
 | Run-away over blank tape (machines 149809, 161372, 211174, 286035: seen by bmm, certified later by plain simulation / hashlife / `cycler_check.py` replay) | 4 proofs | seconds | `data/runaway_certificates.tsv`, `data/nonhalting_proved_runaway.tsv` |
-| bdfa sweep (tagged block-DFA ladder, 48 settings, 357,138 machines), includes 299316 | 31,827 proofs | 7.9 core-h | `sweeps/bdfa_sweep/`, `data/nonhalting_proved_bdfa.tsv` |
-| bdfa2 sweep (block-DFA ladder with crossing counters, side parities and a head register, 70 settings, 325,311 machines) | 36,871 proofs | 4.6 core-h | `sweeps/bdfa2_sweep/`, `data/nonhalting_proved_bdfa2.tsv` |
-| bdfa3 sweep (block-DFA ladder whose tags store a head register: whole-tape parities and counters, 60 settings, 288,440 machines) | 7,578 proofs | 2.4 core-h | `sweeps/bdfa3_sweep/`, `data/nonhalting_proved_bdfa3.tsv` |
-| bdfa4 sweep (one-sided pushdown closure: tagged DFA on one side, exact saturated stack on the other, 36 settings, 280,862 machines) | 6,481 proofs | 4.3 core-h | `sweeps/bdfa4_sweep/`, `data/nonhalting_proved_bdfa4.tsv` |
 | hlw hashlife sweep (one setting, 363,372 machines): halters confirmed by plain simulation (`fast.c`, `fast2.c`), bmm, acck or Cascade | 2,477 halters; the last 70 confirmed by `cascr` (Cascade + chain rule, fixed radius, small table) | 121 core-h + about 40 core-h of confirmation | `sweeps/hlw_sweep/`, `data/halters.txt` |
 | hlw sweep: translated-cycle certificates (window), accepted by `cycler_check.py` | 148 proofs (156 found) | | `data/nonhalting_proved_hlw.tsv` |
 | cascr sweep (Cascade window memo, fixed radius 8, 1 s per machine, 360,745 machines): 525 halted, all confirmed by plain simulation (`fast2`, 501), acck (11), Cascade windows (6) or bmm (7, tuned per machine) | 525 halters (518 by plain/acck/Cascade, the 7 longest by bmm) | about 100 core-h | `sweeps/cascr_sweep/`, `data/halters.txt` |
 | bmmc sweep (block-macro + symbolic excursion memo, b=8, 4e8 macro steps, prune at 2^20; 360,222 machines, 17 core-h): halters confirmed by the memo-free replay and a second engine (acck 2,944, fast2, hl2, `bmx` 104); cycles accepted by `cycler_check.py` with exact reachability from `bmx` | 3,050 halters (up to 2.2e16 steps, includes 299234) and 34 non-halting proofs (33 translated windows, 1 run-away) | 17 core-h sweep, about 20 core-h verification | `sweeps/bmmc_sweep/`, `data/nonhalting_proved_bmmc.tsv`, `data/bmmc_cycle_certificates.tsv`, `data/bmmc_halter_confirmation.tsv`, `data/halters_multi_undefined.tsv` |
+| bdfa sweep (tagged block-DFA ladder, 48 settings, 357,138 machines), includes 299316 | 31,827 proofs | 7.9 core-h | `sweeps/bdfa_sweep/`, `data/nonhalting_proved_bdfa.tsv` |
+| bdfa2 sweep (block-DFA ladder with crossing counters, side parities and a head register, 70 settings, 325,311 machines) | 36,871 proofs | 4.6 core-h | `sweeps/bdfa2_sweep/`, `data/nonhalting_proved_bdfa2.tsv` |
+| bdfa3 sweep (block-DFA ladder whose tags store a head register: whole-tape parities and counters, 60 settings, 288,440 machines) | 7,578 proofs | 2.4 core-h | `sweeps/bdfa3_sweep/`, `data/nonhalting_proved_bdfa3.tsv` |
+| bdfa4 sweep (one-sided pushdown closure: tagged DFA on one side, exact saturated stack on the other, 36 settings, 280,862 machines) | 6,481 proofs | 4.3 core-h | `sweeps/bdfa4_sweep/`, `data/nonhalting_proved_bdfa4.tsv` |
 
 The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, or for 50 `acck`), and by plain C when under 4e9 steps (252 of them): same exact step count every time, see `sweeps/bmm_sweep/results/confirmed.tsv`.
 
