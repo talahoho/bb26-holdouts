@@ -1,14 +1,14 @@
 # Results on the 389,503 list
 
-## Totals (2026-12-28)
+## Totals (2026-12-29)
 
 **Working-list rule: only results of whole-list sweeps are counted.**
 
 | Class | Machines |
 |---|---|
 | Halts | 8,290 |
-| Non-halting (checked certificate) | 92,773 |
-| Undecided | 288,440 |
+| Non-halting (checked certificate) | 106,832 |
+| Undecided | 274,381 |
 
 None of the proofs is a Lean proof: "proved" means a separately coded Python checker accepted the certificate.
 
@@ -28,6 +28,7 @@ None of the proofs is a Lean proof: "proved" means a separately coded Python che
 | bdfa sweep (tagged block-DFA ladder, 48 settings, 357,138 machines), includes 299316 | 31,827 proofs | 7.9 core-h | `sweeps/bdfa_sweep/`, `data/nonhalting_proved_bdfa.tsv` |
 | bdfa2 sweep (block-DFA ladder with crossing counters, side parities and a head register, 70 settings, 325,311 machines) | 36,871 proofs | 4.6 core-h | `sweeps/bdfa2_sweep/`, `data/nonhalting_proved_bdfa2.tsv` |
 | bdfa3 sweep (block-DFA ladder whose tags store a head register: whole-tape parities and counters, 60 settings, 288,440 machines) | 7,578 proofs | 2.4 core-h | `sweeps/bdfa3_sweep/`, `data/nonhalting_proved_bdfa3.tsv` |
+| bdfa4 sweep (one-sided pushdown closure: tagged DFA on one side, exact saturated stack on the other, 36 settings, 280,862 machines) | 6,481 proofs | 4.3 core-h | `sweeps/bdfa4_sweep/`, `data/nonhalting_proved_bdfa4.tsv` |
 | hlw hashlife sweep (one setting, 363,372 machines): halters confirmed by plain simulation (`fast.c`, `fast2.c`), bmm, acck or Cascade | 2,477 halters; the last 70 confirmed by `cascr` (Cascade + chain rule, fixed radius, small table) | 121 core-h + about 40 core-h of confirmation | `sweeps/hlw_sweep/`, `data/halters.txt` |
 | hlw sweep: translated-cycle certificates (window), accepted by `cycler_check.py` | 148 proofs (156 found) | | `data/nonhalting_proved_hlw.tsv` |
 | cascr sweep (Cascade window memo, fixed radius 8, 1 s per machine, 360,745 machines): 525 halted, all confirmed by plain simulation (`fast2`, 501), acck (11), Cascade windows (6) or bmm (7, tuned per machine) | 525 halters (518 by plain/acck/Cascade, the 7 longest by bmm) | about 100 core-h | `sweeps/cascr_sweep/`, `data/halters.txt` |
@@ -58,6 +59,7 @@ The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, o
 | `nonhalting_proved_bdfa.tsv` | the 31,827 bdfa proofs; `stage` `bdfa-rN` = setting N (0-based) of `sweeps/bdfa_sweep/ladder.txt` |
 | `nonhalting_proved_bdfa2.tsv` | the 36,871 bdfa2 proofs; `stage` `bdfa2-rN` = setting N (0-based) of `sweeps/bdfa2_sweep/ladder.txt` |
 | `nonhalting_proved_bdfa3.tsv` | the 7,578 bdfa3 proofs; `stage` `bdfa3-rN` = setting N (0-based) of `sweeps/bdfa3_sweep/ladder.txt` |
+| `nonhalting_proved_bdfa4.tsv` | the 6,481 bdfa4 proofs; `stage` `bdfa4-rN` = setting N (0-based) of `sweeps/bdfa4_sweep/ladder.txt` |
 
 Certificates of the other sweeps are in `sweeps/*/results/*/certs.jsonl.gz`.
 

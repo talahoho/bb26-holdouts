@@ -3,6 +3,7 @@
 Ordered roughly by expected return. None of these is a result.
 
 ## New provers (the sqrt and log classes need them)
+0b. (2026-12-29) The bdfa4 sweep (one exact side) took 6,481. Left: a broad new setting search for this closure (only about 750 settings were screened, against 7,000 for bdfa3), large caps on its survivors, the same closure with a DFA that is not history-generated (learned, SAT-chosen, or FAR-style enumeration over block symbols), and two exact sides with a cut point.
 0a. (2026-12-29) The bdfa3 sweep took register time-stamps (7,578). Left: ladder rungs 61-72 and large caps (small), stamps as symbols for FAR / SAT search, and stamps combined with a different history automaton (learned or SAT-chosen rather than run-length).
 0. (2026-12-28) The bdfa2 sweep took the crossing-counter and side-parity tags (11.3% more). Left to try: these tags as symbols for FAR / SAT search, other history automata (the checker accepts any), tags that read neighbouring blocks, and rungs 71-80 of the design run (about 0.2% for 5.8 core-h). Another plain parameter search is unlikely to add much.
 1. **Counter-aware prover for nested odometers**: two-level rules such as `A^m B^p -> C^m D^(p+m)` with proved inductive steps, a rule inference step and a checker. This is the main gap: 169,483 sqrt machines were hit by only a 0.05% side effect.

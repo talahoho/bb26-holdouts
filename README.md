@@ -9,8 +9,8 @@ Deciding the machines of the 389,503-machine BB(2,6) holdout list (2 states, 6 s
 | Class | Machines |
 |---|---|
 | Halts (found by simulation) | 8,290 |
-| Non-halting, certificate accepted by an independent checker | 100,351 |
-| **Undecided** | **280,862** |
+| Non-halting, certificate accepted by an independent checker | 106,832 |
+| **Undecided** | **274,381** |
 
 ## Layout
 

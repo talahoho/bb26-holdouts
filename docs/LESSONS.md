@@ -1,5 +1,13 @@
 # Lessons
 
+## bdfa4 sweep (2026-12-29): keep one side exact
+
+* 6,481 proofs (2.31%) on the bdfa3 survivors in 4.3 core-h. Replacing one side's history DFA by an exact pushdown stack (post* saturation) worked on the first untuned try: 34 proofs on 4,000 machines the full bdfa3 ladder left, with the same tags.
+* A change of the closure itself paid more than more features in the tag. When a ladder saturates, ask which abstraction is shared by all its settings.
+* Small caps are far the best value (a `T=8000` rung proves about 1% at under 0.5 ms per machine). Screen at large caps, then re-measure the best settings at small ones.
+* Check that the checker implements every key value the setting search can draw, and verify certificates of **every ladder rung** before the sweep: 679 proofs first failed on one missing register rule.
+* Counterexample-guided refinement of the histories added nothing over a control with plain short histories.
+
 ## bdfa3 sweep (2026-12-29): time-stamp the blocks with a whole-tape quantity
 
 * 7,578 proofs (2.63%) on the bdfa2 survivors in 2.4 core-h. The new ingredient: the tag stores the head register, and the register holds a quantity of the whole tape (mostly the parity of each symbol). Removing either part of the best setting took it from 47 pilot proofs to 0.

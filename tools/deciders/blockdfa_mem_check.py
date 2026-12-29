@@ -16,7 +16,7 @@ VERSION = 'blockdfa_mem_check-1'
 M64 = (1 << 64) - 1
 EVENTS = (0, 1, 3, 6, 7, 10, 12, 16)
 EXTRAS = (0, 5, 6, 7, 11, 12, 13, 15)
-MEMS = (0, 1, 2, 3, 5, 6, 10, 11, 13, 15, 19, 20, 21, 26, 42)        # head memory components (rg, rg2)
+MEMS = (0, 1, 2, 3, 5, 6, 9, 10, 11, 13, 15, 19, 20, 21, 26, 42)        # head memory components (rg, rg2)
 SUMS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 20)                  # whole-tape sums (gf)
 USED = 'b wd vc vm ev em rm ex keep rg rg2 wk ue um mir gf gm gs wv wv2'.split()
 SEARCH_ONLY = 'Ln Lm La Lz Rn Rm Ra Rz pm pmw wt bag bs S T br bk bm ht hk hm hp hx hs xs xm'.split()   # only steer automaton generation
@@ -46,7 +46,7 @@ def splitmix(x):
 
 
 def mem_size(k, nk):
-    return {0: 1, 1: 4, 2: 2, 3: 2, 5: 4, 6: 2, 10: nk, 11: nk, 13: 9, 15: nk * nk, 19: nk * nk, 20: nk * nk, 21: nk, 26: 1 << nk, 42: 8}[k]
+    return {0: 1, 1: 4, 2: 2, 3: 2, 5: 4, 6: 2, 9: 4, 10: nk, 11: nk, 13: 9, 15: nk * nk, 19: nk * nk, 20: nk * nk, 21: nk, 26: 1 << nk, 42: 8}[k]
 
 
 def mem_next(k, m, nk, qs, d, turn, changed, c, o, t):
@@ -57,6 +57,7 @@ def mem_next(k, m, nk, qs, d, turn, changed, c, o, t):
     if k == 3: return (m + 1) % 2
     if k == 5: return (m + turn) % 4
     if k == 6: return (m + changed) % 2
+    if k == 9: return (m + (1 if d == 1 else 3)) % 4     # up on a right exit, down on a left exit
     if k == 10: return c
     if k == 11: return o
     if k == 13: return t % 9

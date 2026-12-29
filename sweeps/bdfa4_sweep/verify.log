@@ -1,0 +1,3 @@
+first pass: 6481 checked, 5802 accepted, 679 rejected 'rung parameter out of range' (head register rg=9 was not implemented in the checker)
+after adding rg=9 to blockdfa_mem_check.py, second pass:
+checked 679 failed 0 previously done 5802
