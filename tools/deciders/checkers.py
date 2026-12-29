@@ -5,9 +5,9 @@ with the corresponding search (see each module's docstring for the soundness arg
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import certcheck, block_cps_check, repwl_check, far_check, bouncer_check, wfar_check, repwl3_check, blockdfa_check, repwlmod_check, backward_check, ctl_check, bcps_h_check, ruleset_check, blockdfa_tag_check, blockdfa_reg_check
+import certcheck, block_cps_check, repwl_check, far_check, bouncer_check, wfar_check, repwl3_check, blockdfa_check, blockdfa_mem_check, repwlmod_check, backward_check, ctl_check, bcps_h_check, ruleset_check, blockdfa_tag_check, blockdfa_reg_check
 
-CHECKERS = {'ngram_cps': certcheck, 'block_cps': block_cps_check, 'repwl': repwl_check, 'far': far_check, 'bouncer': bouncer_check, 'wfar': wfar_check, 'repwl3': repwl3_check, 'blockdfa': blockdfa_check, 'repwlmod': repwlmod_check, 'backward': backward_check, 'ctl': ctl_check, 'bcps_h': bcps_h_check, 'ruleset': ruleset_check, 'blockdfa_tag': blockdfa_tag_check, 'blockdfa_reg': blockdfa_reg_check}
+CHECKERS = {'blockdfa_mem': blockdfa_mem_check, 'ngram_cps': certcheck, 'block_cps': block_cps_check, 'repwl': repwl_check, 'far': far_check, 'bouncer': bouncer_check, 'wfar': wfar_check, 'repwl3': repwl3_check, 'blockdfa': blockdfa_check, 'repwlmod': repwlmod_check, 'backward': backward_check, 'ctl': ctl_check, 'bcps_h': bcps_h_check, 'ruleset': ruleset_check, 'blockdfa_tag': blockdfa_tag_check, 'blockdfa_reg': blockdfa_reg_check}
 VERSION = '+'.join(m.VERSION for m in CHECKERS.values())
 
 
@@ -46,6 +46,8 @@ def describe(cert):
         return 'block-DFA closure, mxdys RWL_mod form (block size b=%s, count cap %s, modulus %s, history %s+%s runs; %d automaton states, %d tuples, %d blocks)' % (cert['b'], g.get('mnc'), g.get('mod'), g.get('len1'), g.get('len2'), cert['states'], len(cert['tuples']), len(cert['blocks']))
     if k == 'blockdfa_tag':
         return 'tagged block-DFA closure (block size b=%s, tag mode %s%s; %d automaton states, %d tuples, %d symbols)' % (cert['b'], cert['tag'], ', mirrored' if cert.get('mirror') else '', cert['states'], len(cert['tuples']), len(cert['blocks']))
+    if k == 'blockdfa_mem':
+        return 'block-DFA closure with head memory stored in the tags (block size b=%s; %d automaton states, %d tuples, %d symbols; setting: %s)' % (cert['b'], cert['states'], len(cert['tuples']), len(cert['blocks']), cert['rung'])
     if k == 'blockdfa_reg':
         return 'tagged block-DFA closure with head register (block size b=%s; %d automaton states, %d tuples, %d symbols; setting: %s)' % (cert['b'], cert['states'], len(cert['tuples']), len(cert['blocks']), cert['rung'])
     if k == 'backward':

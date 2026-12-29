@@ -1,5 +1,13 @@
 # Lessons
 
+## bdfa3 sweep (2026-12-29): time-stamp the blocks with a whole-tape quantity
+
+* 7,578 proofs (2.63%) on the bdfa2 survivors in 2.4 core-h. The new ingredient: the tag stores the head register, and the register holds a quantity of the whole tape (mostly the parity of each symbol). Removing either part of the best setting took it from 47 pilot proofs to 0.
+* Ablate a lucky setting at once: the first hit looked like "cross-side parity helps the histories", and the ablation showed the histories' parities were irrelevant.
+* Other clocks (turn counts, fresh cells, one-side parities) reach the same machines or fewer. The family looks near saturation on run-length histories: 360 further stamp variants on 3,851 ladder survivors added 0.
+* The ladder was still adding about 350 proofs per 10 rungs where it was cut.
+* Keep tool waits short and jobs resumable: the session paused several times and design had to be cut short near the usage limit.
+
 ## bdfa2 sweep (2026-12-28): what to put in the tag matters more than how much
 
 * A second bdfa sweep found 11.3% of the survivors of the first (36,871 in 4.6 core-h). The old settings were exhausted (ordinary mutations: 4 proofs in 4,000); new *kinds* of information were not.

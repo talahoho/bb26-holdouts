@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import controls, accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset, rwlacc, bdfa, bdfa2
+import controls, accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset, rwlacc, bdfa, bdfa2, bdfa3
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -587,7 +587,24 @@ class BDFA2(_CertDecider):
                 Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, r('b=1 Ln=3 Lm=2 La=4 Rn=3 Rm=2 Ra=4 ev=7 bag=5 S=3000 T=40000'), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK(), RWLAcc(), BDFA(), BDFA2())}
+class BDFA3(BDFA2):
+    name = 'bdfa3'; version = bdfa3.VERSION + '+' + checkers.CHECKERS['blockdfa_mem'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(bdfa3, string, kw)
+    def corruptions(self, string, cert):
+        out = [x for x in super().corruptions(string, cert) if x[0] != 'head register rule changed']
+        c = copy.deepcopy(cert); c['rung'] = c['rung'] + ' rg=3 rg2=0 gf=0'; out.append(('head register rule changed', c))
+        return out
+    def selftests(self):
+        r = lambda s: dict(rung=s)
+        return [Case('right-mover is proved', RIGHT_MOVER, r('b=1 Ln=2 Lm=1 La=2 Rn=2 Rm=1 Ra=2 wd=1 vm=2 rg=0'), 'prove'),
+                Case('right-mover is proved (register stored in tags, whole-tape parity, mirrored)', RIGHT_MOVER, r('b=1 Ln=2 Lm=1 La=2 Rn=2 Rm=1 Ra=2 wd=2 vm=3 ev=7 ex=5 rg=2 gf=1 um=2 ue=3 bag=5 mir=1'), 'prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, r('b=1 Ln=1 Lm=1 La=1 Rn=1 Rm=1 Ra=1 vm=3 ex=5 gf=1'), 'not_prove'),
+                Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, r('b=2 Ln=1 Lm=1 La=1 Rn=1 Rm=1 Ra=1 ev=6 rg=2 ex=5'), 'not_prove'),
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, r('b=1 Ln=3 Lm=2 La=4 Rn=3 Rm=2 Ra=4 ev=7 ex=5 rg=26 bag=5 S=3000 T=40000'), 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK(), RWLAcc(), BDFA(), BDFA2(), BDFA3())}
 
 
 def positive(result):

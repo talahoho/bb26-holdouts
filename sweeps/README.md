@@ -11,6 +11,7 @@
 | `bmmc_sweep/` | block-macro + symbolic excursion memo (b=8, 4e8 macro steps), decides 299234 | 3,050 halters, 34 non-halting proofs |
 | `bdfa_sweep/` | tagged block-DFA closure ladder (48 settings), decides 299316 | 31,827 proofs |
 | `bdfa2_sweep/` | block-DFA ladder with crossing counters, side parities, head register (70 settings) | 36,871 proofs |
+| `bdfa3_sweep/` | block-DFA ladder whose tags store a head register (whole-tape parities and counters, 60 settings) | 7,578 proofs |
 
 All are complete. Settings, yields and costs are in each folder; the summary is `../docs/RESULTS.md`. Counts quoted inside a sweep's report are as of its date. Each driver skips finished chunks, so a rerun resumes.
 
