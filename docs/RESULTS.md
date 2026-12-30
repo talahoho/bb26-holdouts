@@ -1,14 +1,14 @@
 # Results on the 389,503 list
 
-## Totals (2026-12-29)
+## Totals (2026-12-30)
 
 **Working-list rule: only results of whole-list sweeps are counted.**
 
 | Class | Machines |
 |---|---|
 | Halts | 8,290 |
-| Non-halting (checked certificate) | 106,832 |
-| Undecided | 274,381 |
+| Non-halting (checked certificate) | 108,731 |
+| Undecided | 272,482 |
 
 None of the proofs is a Lean proof: "proved" means a separately coded Python checker accepted the certificate.
 
@@ -30,7 +30,8 @@ None of the proofs is a Lean proof: "proved" means a separately coded Python che
 | 12-28 | bdfa2 | | 36,871 | 288,440 |
 | 12-29 | bdfa3 | | 7,578 | 280,862 |
 | 12-29 | bdfa4 | | 6,481 | 274,381 |
-| | **Total** | **8,290** | **106,832** | **274,381** |
+| 12-30 | bdfa5 | | 1,899 | 272,482 |
+| | **Total** | **8,290** | **108,731** | **272,482** |
 
 Dates are 2026. The cascr input had 360,745 machines: 299234 and 299316 were left out and were decided later (bmmc, bdfa).
 
@@ -55,6 +56,7 @@ Dates are 2026. The cascr input had 360,745 machines: 299234 and 299316 were lef
 | bdfa2 sweep (block-DFA ladder with crossing counters, side parities and a head register, 70 settings, 325,311 machines) | 36,871 proofs | 4.6 core-h | `sweeps/bdfa2_sweep/`, `data/nonhalting_proved_bdfa2.tsv` |
 | bdfa3 sweep (block-DFA ladder whose tags store a head register: whole-tape parities and counters, 60 settings, 288,440 machines) | 7,578 proofs | 2.4 core-h | `sweeps/bdfa3_sweep/`, `data/nonhalting_proved_bdfa3.tsv` |
 | bdfa4 sweep (one-sided pushdown closure: tagged DFA on one side, exact saturated stack on the other, 36 settings, 280,862 machines) | 6,481 proofs | 4.3 core-h | `sweeps/bdfa4_sweep/`, `data/nonhalting_proved_bdfa4.tsv` |
+| bdfa5 sweep (bdfa4 with an exact window in the history, new setting search, 80 settings, 274,381 machines) | 1,899 proofs | 10.6 core-h | `sweeps/bdfa5_sweep/`, `data/nonhalting_proved_bdfa5.tsv` |
 
 The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, or for 50 `acck`), and by plain C when under 4e9 steps (252 of them): same exact step count every time, see `sweeps/bmm_sweep/results/confirmed.tsv`.
 
@@ -82,6 +84,7 @@ The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, o
 | `nonhalting_proved_bdfa2.tsv` | the 36,871 bdfa2 proofs; `stage` `bdfa2-rN` = setting N (0-based) of `sweeps/bdfa2_sweep/ladder.txt` |
 | `nonhalting_proved_bdfa3.tsv` | the 7,578 bdfa3 proofs; `stage` `bdfa3-rN` = setting N (0-based) of `sweeps/bdfa3_sweep/ladder.txt` |
 | `nonhalting_proved_bdfa4.tsv` | the 6,481 bdfa4 proofs; `stage` `bdfa4-rN` = setting N (0-based) of `sweeps/bdfa4_sweep/ladder.txt` |
+| `nonhalting_proved_bdfa5.tsv` | the 1,899 bdfa5 proofs; `stage` `bdfa5-rN` = setting N (0-based) of `sweeps/bdfa5_sweep/ladder.txt` |
 
 Certificates of the other sweeps are in `sweeps/*/results/*/certs.jsonl.gz`.
 

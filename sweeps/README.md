@@ -17,6 +17,7 @@ Oldest first.
 | `bdfa2_sweep/` | block-DFA ladder with crossing counters, side parities, head register (70 settings) | 36,871 proofs |
 | `bdfa3_sweep/` | block-DFA ladder whose tags store a head register (whole-tape parities and counters, 60 settings) | 7,578 proofs |
 | `bdfa4_sweep/` | one-sided pushdown closure over tagged blocks (36 settings) | 6,481 proofs |
+| `bdfa5_sweep/` | bdfa4 closure with an exact window in the left history (80 settings) | 1,899 proofs |
 
 All are complete. Settings, yields and costs are in each folder; the summary is `../docs/RESULTS.md`. Counts quoted inside a sweep's report are as of its date. Each driver skips finished chunks, so a rerun resumes.
 

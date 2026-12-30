@@ -119,3 +119,11 @@ Thesis: if the detectors are correct, no machine on this list has one of these b
 * Small caps are far the best value (a `T=8000` rung proves about 1% at under 0.5 ms per machine). Screen at large caps, then re-measure the best settings at small ones.
 * Check that the checker implements every key value the setting search can draw, and verify certificates of **every ladder rung** before the sweep: 679 proofs first failed on one missing register rule.
 * Counterexample-guided refinement of the histories added nothing over a control with plain short histories.
+
+## bdfa5 sweep (2026-12-30): an exact window, and search where the proofs are
+
+* 1,899 proofs (0.69%) on the bdfa4 survivors in 10.6 core-h (179 per core-hour). Keeping the top blocks or runs of the history side exact is new; rerunning the winners with the window keys removed still proves 1,337 of the 1,899, so about 30% depend on the window and the rest come from the wider setting search (mirrored sides, new tag combinations, larger caps).
+* Screen on undecided machines that are one transition away from a proved one: there the search saw settings differ (19 to about 340 proofs on 3,109) where random survivors gave single-digit counts. Then order the ladder on random survivors, or the yield estimate is far too high.
+* Mirroring mattered this time (664 of 1,899 wins, against 172 of 6,481 in bdfa4): re-test discarded symmetries after the abstraction changes.
+* The pilot estimate was 3.7 core-h; the sweep took 10.6, the same binary being about 3 times slower on the same machines after the session resumed. Re-time a sample just before quoting a duration.
+* Sweep settings must pass the checker's `parse_rung` inside the search loop: the engine accepts values (`ex=9`) that the checker rejects.

@@ -79,6 +79,10 @@ Definitions of the reported fields are in the header of `tools/cyc.c`. `mu` for 
 
 `sweeps/bdfa4_sweep/bdfa4.cpp`: C++ engine, `./bdfa4 ladder.txt [--all] [--cert] < "id machine" lines`. Wrapper `tools/deciders/bdfa4.py` (plug-in `bdfa4`), independent checker `tools/deciders/blockdfa_pds_check.py` (certificate kind `blockdfa_pds`), test `tests/bdfa4_test.py`.
 
+## bdfa5 (bdfa4 with an exact window)
+
+`sweeps/bdfa5_sweep/bdfa5.cpp`: the bdfa4 engine plus search-only keys `wn` (window of blocks or runs kept exactly next to the head), `wr`, `wc`, `wi`, `lf`; same usage. Wrapper `tools/deciders/bdfa5.py` (plug-in `bdfa5`), checker `blockdfa_pds_check.py` (same certificate kind; it ignores those keys), test `tests/bdfa5_test.py`.
+
 ## bdfa3 (block-DFA closure whose tags store a head register)
 
 `sweeps/bdfa3_sweep/bdfa3.cpp`: C++ engine, `./bdfa3 ladder.txt [--all] [--cert] < "id machine" lines`. Wrapper `tools/deciders/bdfa3.py`, independent checker `tools/deciders/blockdfa_mem_check.py` (certificate kind `blockdfa_mem`), test `tests/bdfa3_test.py`.

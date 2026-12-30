@@ -19,7 +19,7 @@ from blockdfa_reg_check import run_from
 from blockdfa_mem_check import Sum, decorate, parse_rung as parse_mem_rung
 
 VERSION = 'blockdfa_pds_check-1'
-SEARCH_KEYS = ('pds', 'pc', 'pcR', 'cg', 'cgm')       # only steer the search
+SEARCH_KEYS = ('pds', 'pc', 'pcR', 'cg', 'cgm', 'lf', 'wn', 'wr', 'wc', 'wi')       # only steer the search
 
 
 def parse_rung(text):

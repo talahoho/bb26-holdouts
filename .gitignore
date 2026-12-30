@@ -28,3 +28,6 @@ sweeps/bmmc_sweep/run/
 sweeps/bmmc_sweep/*.log
 sweeps/bdfa4_sweep/results/chunks/
 sweeps/bdfa4_sweep/results/input.txt.gz
+sweeps/bdfa5_sweep/results/chunks/
+sweeps/bdfa5_sweep/results/input.txt.gz
+sweeps/bdfa5_sweep/bdfa5
