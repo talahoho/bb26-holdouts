@@ -127,3 +127,10 @@ Thesis: if the detectors are correct, no machine on this list has one of these b
 * Mirroring mattered this time (664 of 1,899 wins, against 172 of 6,481 in bdfa4): re-test discarded symmetries after the abstraction changes.
 * The pilot estimate was 3.7 core-h; the sweep took 10.6, the same binary being about 3 times slower on the same machines after the session resumed. Re-time a sample just before quoting a duration.
 * Sweep settings must pass the checker's `parse_rung` inside the search loop: the engine accepts values (`ex=9`) that the checker rejects.
+
+## bdfa6 sweep (2026-12-31): start the invariant late
+
+* 1,440 proofs (0.53%) on the bdfa5 survivors in 7.6 core-h (189 per core-hour). A closure or automata proof need not contain the blank starting configuration: simulate a finite prefix, then close from there. Top settings that proved 0 of 3,254 pilot machines proved 23 with `st=5000`. This applies to any closure method (FAR, CPS, RepWL, rule sets): try it wherever the start is hard-coded.
+* In the sweep the late start was needed for 587 of 1,440 (41%); the rest came from larger caps and block sizes found by the same search. Ablate on the final results, not only in pilots, before crediting a feature.
+* Re-run old setting families when the problem they are asked to solve changes: settings that had saturated paid again, and block sizes 2-6 mattered again (48% of wins, against 20% in bdfa5).
+* The earlier "yield is falling fast" (bdfa4 2.31%, bdfa5 0.69%) was about the feature set, not the method (bdfa6 0.53% at about the same rate per core-hour as bdfa5).

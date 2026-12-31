@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import controls, accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset, rwlacc, bdfa, bdfa2, bdfa3, bdfa4, bdfa5
+import controls, accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset, rwlacc, bdfa, bdfa2, bdfa3, bdfa4, bdfa5, bdfa6
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -640,7 +640,20 @@ class BDFA5(BDFA4):
                 Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, r('b=1 Ln=3 Lm=2 La=4 ev=7 ex=5 rg=26 bag=5 wn=4 wr=1 wc=8 lf=1 S=3000 T=40000'), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK(), RWLAcc(), BDFA(), BDFA2(), BDFA3(), BDFA4(), BDFA5())}
+class BDFA6(BDFA4):
+    name = 'bdfa6'; version = bdfa6.VERSION + '+' + checkers.CHECKERS['blockdfa_pds'].VERSION
+    def run(self, string, **kw):
+        return _prove_and_check(bdfa6, string, kw)
+    def selftests(self):
+        r = lambda s: dict(rung=s)
+        return [Case('right-mover is proved (late start)', RIGHT_MOVER, r('b=1 Ln=2 Lm=1 La=2 wd=1 vm=2 st=500'), 'prove'),
+                Case('right-mover is proved (late start, block phase, folding, mirrored)', RIGHT_MOVER, r('b=2 ph=1 st=100 fo=5 fk=2 Ln=2 Lm=1 La=2 wd=2 vm=3 ex=5 rg=3 mir=1'), 'prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, r('b=1 Ln=1 Lm=1 La=1 vm=3 ex=5 st=100'), 'not_prove'),
+                Case('machine halting after 2 steps is not proved', HALT_AFTER_TWO, r('b=1 Ln=1 Lm=1 La=1 ev=6 rg=2 ex=5 st=1'), 'not_prove'),
+                Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, r('b=1 Ln=3 Lm=2 La=4 ev=7 ex=5 rg=26 bag=5 st=100000 S=3000 T=40000'), 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK(), RWLAcc(), BDFA(), BDFA2(), BDFA3(), BDFA4(), BDFA5(), BDFA6())}
 
 
 def positive(result):

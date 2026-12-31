@@ -9,7 +9,12 @@ the real one, so its non-halting implies non-halting of the real machine.  (Afte
 NFA node 0 is the blank tail.  A node listed as [qs, reg, x] is a control node: macro state qs (2*state + entry side), register reg, left DFA state x.
 Invariant proved by the checks below: every configuration reached at a block boundary has a control node (qs, reg, x) matching its state, register and left
 stack, from which the NFA reads head block and right stack up to node 0 (the rest being blank).
-  start:  (0,0,0) and (p0,0,0) are NFA transitions, p0 the control node (0,0,0); (0,0)->0 is a DFA edge.
+  start:  (0,0,0) is an NFA transition and (0,0)->0 is a DFA edge.  Without the keys ph/st also (p0,0,0), p0 the control node (0,0,0).
+          With them (a late start) the checker itself runs the decorated machine from the blank tape for 1 + st block steps (the head
+          starting on cell ph of its block, no halt met) and requires the configuration reached to be covered: the DFA reads the left
+          stack to x, the control node of (qs, reg, x) exists and the NFA reads head block and right stack from it to node 0.  The steps
+          before it are finite and were simulated, the steps after it are covered by the closure.
+          With rs=1 the prefix leaves every tag and the register at 0 (the decoration of the starting configuration is free).
   step:   for each NFA transition (p, a, n) from a control node p, run the block a.  No halt.  If the head leaves rightwards, writing w: the DFA edge
           (x, w) -> x2 exists, and control node p2 = (qs2, reg2, x2) has every outgoing transition of n.  If it leaves leftwards: for EVERY DFA edge
           (x1, c) -> x (the possible blocks now popped from the left stack), p2 = (qs2, reg2, x1) exists and some m has (p2, c, m) and (m, w, n).
@@ -18,12 +23,51 @@ from blockdfa_check import parse_machine
 from blockdfa_reg_check import run_from
 from blockdfa_mem_check import Sum, decorate, parse_rung as parse_mem_rung
 
-VERSION = 'blockdfa_pds_check-1'
-SEARCH_KEYS = ('pds', 'pc', 'pcR', 'cg', 'cgm', 'lf', 'wn', 'wr', 'wc', 'wi')       # only steer the search
+VERSION = 'blockdfa_pds_check-2'
+SEARCH_KEYS = ('pds', 'pc', 'pcR', 'cg', 'cgm', 'lf', 'wn', 'wr', 'wc', 'wi', 'fo', 'fk')       # only steer the search
+START_KEYS = ('ph', 'st', 'rs')        # which configuration the invariant starts from
+MAX_PREFIX = 20_000_000
 
 
 def parse_rung(text):
-    return parse_mem_rung(' '.join(t for t in text.split() if t.split('=')[0] not in SEARCH_KEYS))
+    toks = text.split()
+    r = parse_mem_rung(' '.join(t for t in toks if t.split('=')[0] not in SEARCH_KEYS + START_KEYS))
+    given = dict(t.split('=') for t in toks if t.split('=')[0] in START_KEYS)
+    r['ph'], r['st'], r['rs'] = (int(given.get(k, 0)) for k in START_KEYS)
+    if not (0 <= r['ph'] < r['b'] and 0 <= r['st'] <= MAX_PREFIX and r['rs'] in (0, 1)):
+        raise ValueError('start parameter out of range')
+    return r
+
+
+def prefix(T, r, sm, nk, syms, idx):
+    """Run the decorated machine from the blank tape for 1 + st block steps, the head starting on cell ph of its block
+    (the tape is blank, so any alignment of the blocks is the same machine).  Returns (qs, reg, left, head, right) with the two
+    stacks listed from the far end to the head, or a string saying why it cannot be done."""
+    b = r['b']
+    left, right, head, qs, reg, cache = [], [], 0, 0, 0, {}
+    for k in range(r['st'] + 1):
+        old, t = syms[head]
+        q, side = divmod(qs, 2)
+        pos = r['ph'] if k == 0 else (b - 1 if side else 0)
+        key = (q, pos, old)
+        res = cache.get(key)
+        if res is None:
+            res = cache[key] = run_from(T, b, q, pos, old)
+        if res[0] != 'exit':
+            return 'the machine halts, loops or exceeds the step cap inside the prefix'
+        _, new, d, q2 = res
+        newt, reg = decorate(r, sm, nk, qs, reg, old, t, new, d)
+        if r['rs']:                       # forget the tags and the register: any decoration of the real configuration may start it
+            newt, reg = 0, 0
+        w = idx.get((new, newt))
+        if w is None:
+            return 'symbol table lacks a prefix symbol'
+        qs = 2 * q2 + (0 if d == 1 else 1)
+        push, pop = (left, right) if d == 1 else (right, left)
+        if w or push:
+            push.append(w)
+        head = pop.pop() if pop else 0
+    return qs, reg, left, head, right
 
 
 def check(string, cert, max_size=3_000_000):
@@ -79,13 +123,34 @@ def check(string, cert, max_size=3_000_000):
             out[n].add((c, m)); count += 1
         if count > max_size:
             return False, 'certificate too large', {}
-        p0 = control.get((0, 0, 0))
-        if (0, 0) not in out[0] or p0 is None or (0, 0) not in out[p0]:
-            return False, 'start configuration not covered', {}
+        if (0, 0) not in out[0]:
+            return False, 'the blank tail loop is missing', {}
+        if not (r['ph'] or r['st']):
+            p0 = control.get((0, 0, 0))
+            if p0 is None or (0, 0) not in out[p0]:
+                return False, 'start configuration not covered', {}
         heads = [dict() for _ in range(M)]          # per node: symbol -> set of targets
         for n in range(M):
             for c, m in out[n]:
                 heads[n].setdefault(c, set()).add(m)
+        if r['ph'] or r['st']:
+            got = prefix(T, r, sm, nk, syms, idx)
+            if isinstance(got, str):
+                return False, got, {}
+            qs, reg, left, head, right = got
+            x = 0
+            for c in left:
+                x = E.get((x, c))
+                if x is None:
+                    return False, 'start configuration: the left stack leaves the DFA', {}
+            p = control.get((qs, reg, x))
+            if p is None:
+                return False, 'start configuration: no control node', {}
+            here = {p}
+            for c in [head] + right[::-1]:
+                here = set().union(*(heads[n].get(c, ()) for n in here)) if here else here
+            if 0 not in here:
+                return False, 'start configuration: the right stack is not accepted', {}
         cache = {}
         for (qs, reg, x), p in control.items():
             for a, n in out[p]:
