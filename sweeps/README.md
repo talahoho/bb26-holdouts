@@ -19,6 +19,7 @@ Oldest first.
 | `bdfa4_sweep/` | one-sided pushdown closure over tagged blocks (36 settings) | 6,481 proofs |
 | `bdfa5_sweep/` | bdfa4 closure with an exact window in the left history (80 settings) | 1,899 proofs |
 | `bdfa6_sweep/` | bdfa5 closure with a late start, block phase and state folding (45 settings) | 1,440 proofs |
+| `ind_sweep/` | loop rules and a round map, halting and non-halting (one setting) | 148 halters, 1,066 proofs |
 
 All are complete. Settings, yields and costs are in each folder; the summary is `../docs/RESULTS.md`. Counts quoted inside a sweep's report are as of its date. Each driver skips finished chunks, so a rerun resumes.
 

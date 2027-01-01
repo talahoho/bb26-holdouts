@@ -1,14 +1,14 @@
 # Results on the 389,503 list
 
-## Totals (2026-12-31)
+## Totals (2027-01-01)
 
 **Working-list rule: only results of whole-list sweeps are counted.**
 
 | Class | Machines |
 |---|---|
-| Halts | 8,290 |
-| Non-halting (checked certificate) | 110,171 |
-| Undecided | 271,042 |
+| Halts | 8,438 |
+| Non-halting (checked certificate) | 111,237 |
+| Undecided | 269,828 |
 
 None of the proofs is a Lean proof: "proved" means a separately coded Python checker accepted the certificate.
 
@@ -32,9 +32,10 @@ None of the proofs is a Lean proof: "proved" means a separately coded Python che
 | 12-29 | bdfa4 | | 6,481 | 274,381 |
 | 12-30 | bdfa5 | | 1,899 | 272,482 |
 | 12-31 | bdfa6 | | 1,440 | 271,042 |
-| | **Total** | **8,290** | **110,171** | **271,042** |
+| 01-01 (2027) | ind | 148 | 1,066 | 269,828 |
+| | **Total** | **8,438** | **111,237** | **269,828** |
 
-Dates are 2026. The cascr input had 360,745 machines: 299234 and 299316 were left out and were decided later (bmmc, bdfa).
+Dates are 2026 unless marked. The cascr input had 360,745 machines: 299234 and 299316 were left out and were decided later (bmmc, bdfa).
 
 ## Where each result came from (oldest first)
 
@@ -59,6 +60,7 @@ Dates are 2026. The cascr input had 360,745 machines: 299234 and 299316 were lef
 | bdfa4 sweep (one-sided pushdown closure: tagged DFA on one side, exact saturated stack on the other, 36 settings, 280,862 machines) | 6,481 proofs | 4.3 core-h | `sweeps/bdfa4_sweep/`, `data/nonhalting_proved_bdfa4.tsv` |
 | bdfa5 sweep (bdfa4 with an exact window in the history, new setting search, 80 settings, 274,381 machines) | 1,899 proofs | 10.6 core-h | `sweeps/bdfa5_sweep/`, `data/nonhalting_proved_bdfa5.tsv` |
 | bdfa6 sweep (bdfa5 closure with a late start, block phase and state folding, 45 settings, 272,482 machines) | 1,440 proofs | 7.6 core-h | `sweeps/bdfa6_sweep/`, `data/nonhalting_proved_bdfa6.tsv` |
+| ind (rules and round map) | 148 halters, 1,066 proofs | 9.2 core-h | `sweeps/ind_sweep/` |
 
 The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, or for 50 `acck`), and by plain C when under 4e9 steps (252 of them): same exact step count every time, see `sweeps/bmm_sweep/results/confirmed.tsv`.
 
@@ -88,6 +90,8 @@ The bmm halters were each re-run by a second engine (`hl2` unbounded hashlife, o
 | `nonhalting_proved_bdfa4.tsv` | the 6,481 bdfa4 proofs; `stage` `bdfa4-rN` = setting N (0-based) of `sweeps/bdfa4_sweep/ladder.txt` |
 | `nonhalting_proved_bdfa5.tsv` | the 1,899 bdfa5 proofs; `stage` `bdfa5-rN` = setting N (0-based) of `sweeps/bdfa5_sweep/ladder.txt` |
 | `nonhalting_proved_bdfa6.tsv` | the 1,440 bdfa6 proofs; `stage` `bdfa6-rN` = setting N (0-based) of `sweeps/bdfa6_sweep/ladder.txt` |
+| `nonhalting_proved_ind.tsv` | the 1,066 ind proofs; `stage` `ind-closed-map` or `ind-infinite-rule` |
+| `halters_certified.tsv` | 146 halters with a checked certificate and no exact step count (halting cell, rounds, size of the final exponent) |
 
 Certificates of the other sweeps are in `sweeps/*/results/*/certs.jsonl.gz`.
 
@@ -97,4 +101,5 @@ Certificates of the other sweeps are in `sweeps/*/results/*/certs.jsonl.gz`.
 * Halters above about 5e10 steps from the earlier whole-list hunts rest on hashlife only. The bmm halters above 4e9 steps rest on two engines (bmm plus `hl2` or `acck`), not plain simulation.
 * Halting steps exclude the halting transition.
 * "Undecided" says nothing about a machine.
+* The 146 certified halters of the ind sweep rest on one method (search and separately coded checker); no second engine reached them.
 * The run-away proofs are replay proofs (`tools/cycler_check.py` re-simulates the machine for the certificate's step count with its own kernel and checks the blank tape beyond the head and the blank chain); they are not Python-checker certificates of `tools/deciders/checkers.py`, so `tests/run.py` does not re-run them in its data tests.

@@ -134,3 +134,10 @@ Thesis: if the detectors are correct, no machine on this list has one of these b
 * In the sweep the late start was needed for 587 of 1,440 (41%); the rest came from larger caps and block sizes found by the same search. Ablate on the final results, not only in pilots, before crediting a feature.
 * Re-run old setting families when the problem they are asked to solve changes: settings that had saturated paid again, and block sizes 2-6 mattered again (48% of wins, against 20% in bdfa5).
 * The earlier "yield is falling fast" (bdfa4 2.31%, bdfa5 0.69%) was about the feature set, not the method (bdfa6 0.53% at about the same rate per core-hour as bdfa5).
+
+## ind sweep (2027-01-01): rules plus a round map, halting and non-halting
+
+* A second level above loop rules pays off: proving the map from one round to the next and iterating it by divide and conquer on residues reaches 1e8 rounds in seconds. It gave 139 of the 148 halters.
+* The yield (0.45%) was set by what the rule finder and the one-exponent anchor can express, not by time: 7x the budget found nothing more on a 2,000-machine pilot.
+* Failures on that pilot: no anchor (several large exponents or irregular tape), a round that never closes, and an unbounded set of tape words (counters). Each needs a richer language, not more time.
+* Checker strictness costs proofs: a later rule can change the route of a symbolic run, so the checker retries with fewer rules.

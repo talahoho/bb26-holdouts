@@ -71,6 +71,7 @@ _CTLS = [_ctl(k, c, b, o) for (c, b, o) in ((100, 1, 0), (200, 2, 0), (200, 2, 1
 
 # Named ladders (rungs ordered by expected cost).  What each decider can do: docs/TOOLS.md.
 TIERS = {
+    'ind': [('ind', {})],
     'quick': [_ng(2), _ng(3), _ng(4), _ng(2, 1), _ng(3, 1), _ng(2, 2), _ng(2, 12, True), _ng(3, 2), _ng(3, 12, True),
               _far(2), _far(3), _bc(2, 3), _rw(1, 3, 3), _rw(2, 3, 3)],
     'standard': [_ng(2), _ng(3), _ng(4), _ng(5, secs=60, max_ctx=400_000), _ng(2, 1), _ng(3, 1), _ng(2, 2), _ng(2, 12, True), _ng(3, 2), _ng(3, 12, True),

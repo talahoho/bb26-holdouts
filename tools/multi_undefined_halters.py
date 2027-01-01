@@ -24,6 +24,7 @@ import os, sys, re, subprocess, argparse, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HALTERS = os.path.join(ROOT, 'data', 'halters.txt')
+CERTIFIED = os.path.join(ROOT, 'data', 'halters_certified.tsv')
 TABLE = os.path.join(ROOT, 'data', 'halters_multi_undefined.tsv')
 COLS = ['machine_id', 'machine_code', 'steps', 'n_undefined', 'undefined_cells', 'halt_cell', 'found_in_sweep', 'found_detail', 'halt_cell_method']
 
@@ -43,6 +44,10 @@ def read_halters():
         if l.strip():
             i, c, st = l.split()[:3]
             out[i] = (c, st)
+    if os.path.exists(CERTIFIED):       # no exact step count: 'certified', with the halting cell from the checker
+        for l in open(CERTIFIED).read().splitlines()[1:]:
+            q = l.split('\t')
+            out[q[0]] = (q[1], 'certified')
     return out
 
 
@@ -104,7 +109,10 @@ def cmd_add(a):
     for i in missing:
         c, st = H[i]
         u = undefined_cells(c)
-        if i in manual:
+        if st == 'certified':
+            cell = [l.split('\t')[2] for l in open(CERTIFIED).read().splitlines()[1:] if l.split('\t')[0] == i][0]
+            method = 'ind_check'
+        elif i in manual:
             cell, method = manual[i], 'manual'
         else:
             r = hl2_cell(c, a.secs, tmp)

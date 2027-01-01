@@ -26,12 +26,14 @@ def data_tests():
     check('data: 389,503 distinct well-formed machines', len(L) == 389503 and len(set(L)) == len(L), str(len(L)))
     halters = [l.split() for l in open(os.path.join(DATA, 'halters.txt')).read().splitlines()[1:]]
     check('data: halter ids and codes match the list', all(L[int(i) - 1] == c for i, c, _ in halters))
+    cert = [l.split('\t') for l in open(os.path.join(DATA, 'halters_certified.tsv')).read().splitlines()[1:]]
+    check('data: certified halter ids and codes match the list, none also in halters.txt', all(L[int(q[0]) - 1] == q[1] for q in cert) and not {q[1] for q in cert} & {h[1] for h in halters})
     proved = []
     for fn in glob.glob(os.path.join(DATA, 'nonhalting_proved_*.tsv')):
         proved += [l.split('\t') for l in open(fn).read().splitlines()[1:]]
     check('data: proof ids and codes match the list', all(L[int(q[0]) - 1] == q[1] for q in proved))
-    P = {q[1] for q in proved}; H = {h[1] for h in halters}
-    check('data: no machine is both halting and proved, no duplicates', not (P & H) and len(P) == len(proved) and len(H) == len(halters))
+    P = {q[1] for q in proved}; H = {h[1] for h in halters} | {q[1] for q in cert}
+    check('data: no machine is both halting and proved, no duplicates', not (P & H) and len(P) == len(proved) and len(H) == len(halters) + len(cert))
     import multi_undefined_halters as mu
     miss, bad = mu.problems()
     check('data: every halter with >= 2 undefined transitions is in halters_multi_undefined.tsv, with a valid halt cell', not miss and not bad, str(miss[:3] + bad[:3]))
@@ -69,7 +71,7 @@ GROUPS = [data_tests, profile_tests] + [group(m, f) for m, f in (
     ('ladder_test', 'ladder_tests'), ('proofdeciders_test', 'proofdecider_tests'), ('bouncer_test', 'bouncer_tests'), ('ruleset_test', 'ruleset_tests'),
     ('wfar_test', 'wfar_tests'), ('repwl3_test', 'repwl3_tests'), ('blockdfa_test', 'blockdfa_tests'), ('repwlmod_test', 'repwlmod_tests'),
     ('ctl_test', 'ctl_tests'), ('bcps_h_test', 'bcps_h_tests'), ('backward_test', 'backward_tests'), ('deciders_contract', 'contract_tests'),
-    ('engines_test', 'engines3_tests'), ('rwlacc_test', 'rwlacc_tests'), ('bmm_test', 'bmm_tests'), ('cyclers_test', 'cyclers_tests'), ('hlw_test', 'hlw_tests'), ('fast2_test', 'fast2_tests'), ('cascr_test', 'cascr_tests'), ('bmmc_test', 'bmmc_tests'), ('bdfa_test', 'bdfa_tests'), ('bdfa2_test', 'bdfa2_tests'), ('bdfa3_test', 'bdfa3_tests'), ('bdfa4_test', 'bdfa4_tests'), ('bdfa5_test', 'bdfa5_tests'), ('bdfa6_test', 'bdfa6_tests'))]
+    ('engines_test', 'engines3_tests'), ('rwlacc_test', 'rwlacc_tests'), ('bmm_test', 'bmm_tests'), ('cyclers_test', 'cyclers_tests'), ('hlw_test', 'hlw_tests'), ('fast2_test', 'fast2_tests'), ('cascr_test', 'cascr_tests'), ('bmmc_test', 'bmmc_tests'), ('bdfa_test', 'bdfa_tests'), ('bdfa2_test', 'bdfa2_tests'), ('bdfa3_test', 'bdfa3_tests'), ('bdfa4_test', 'bdfa4_tests'), ('bdfa5_test', 'bdfa5_tests'), ('bdfa6_test', 'bdfa6_tests'), ('ind_test', 'ind_tests'))]
 
 
 if __name__ == '__main__':

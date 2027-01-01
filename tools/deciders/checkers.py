@@ -5,9 +5,9 @@ with the corresponding search (see each module's docstring for the soundness arg
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import certcheck, block_cps_check, repwl_check, far_check, bouncer_check, wfar_check, repwl3_check, blockdfa_check, blockdfa_mem_check, repwlmod_check, backward_check, ctl_check, bcps_h_check, ruleset_check, blockdfa_tag_check, blockdfa_reg_check, blockdfa_pds_check
+import certcheck, block_cps_check, repwl_check, far_check, bouncer_check, wfar_check, repwl3_check, blockdfa_check, blockdfa_mem_check, repwlmod_check, backward_check, ctl_check, bcps_h_check, ruleset_check, blockdfa_tag_check, blockdfa_reg_check, blockdfa_pds_check, ind_check
 
-CHECKERS = {'blockdfa_mem': blockdfa_mem_check, 'ngram_cps': certcheck, 'block_cps': block_cps_check, 'repwl': repwl_check, 'far': far_check, 'bouncer': bouncer_check, 'wfar': wfar_check, 'repwl3': repwl3_check, 'blockdfa': blockdfa_check, 'repwlmod': repwlmod_check, 'backward': backward_check, 'ctl': ctl_check, 'bcps_h': bcps_h_check, 'ruleset': ruleset_check, 'blockdfa_tag': blockdfa_tag_check, 'blockdfa_reg': blockdfa_reg_check, 'blockdfa_pds': blockdfa_pds_check}
+CHECKERS = {'blockdfa_mem': blockdfa_mem_check, 'ngram_cps': certcheck, 'block_cps': block_cps_check, 'repwl': repwl_check, 'far': far_check, 'bouncer': bouncer_check, 'wfar': wfar_check, 'repwl3': repwl3_check, 'blockdfa': blockdfa_check, 'repwlmod': repwlmod_check, 'backward': backward_check, 'ctl': ctl_check, 'bcps_h': bcps_h_check, 'ruleset': ruleset_check, 'blockdfa_tag': blockdfa_tag_check, 'blockdfa_reg': blockdfa_reg_check, 'blockdfa_pds': blockdfa_pds_check, 'ind': ind_check}
 VERSION = '+'.join(m.VERSION for m in CHECKERS.values())
 
 
@@ -20,12 +20,14 @@ def check(string, cert):
 
 
 CHECKER_FILE = {'ngram_cps': 'tools/deciders/certcheck.py', 'block_cps': 'tools/deciders/block_cps_check.py',
-                'repwl': 'tools/deciders/repwl_check.py', 'far': 'tools/deciders/far_check.py', 'bouncer': 'tools/deciders/bouncer_check.py', 'wfar': 'tools/deciders/wfar_check.py', 'repwl3': 'tools/deciders/repwl3_check.py', 'blockdfa': 'tools/deciders/blockdfa_check.py', 'repwlmod': 'tools/deciders/repwlmod_check.py', 'backward': 'tools/deciders/backward_check.py', 'ctl': 'tools/deciders/ctl_check.py', 'bcps_h': 'tools/deciders/bcps_h_check.py', 'ruleset': 'tools/deciders/ruleset_check.py', 'blockdfa_tag': 'tools/deciders/blockdfa_tag_check.py', 'blockdfa_reg': 'tools/deciders/blockdfa_reg_check.py', 'blockdfa_pds': 'tools/deciders/blockdfa_pds_check.py'}
+                'repwl': 'tools/deciders/repwl_check.py', 'far': 'tools/deciders/far_check.py', 'bouncer': 'tools/deciders/bouncer_check.py', 'wfar': 'tools/deciders/wfar_check.py', 'repwl3': 'tools/deciders/repwl3_check.py', 'blockdfa': 'tools/deciders/blockdfa_check.py', 'repwlmod': 'tools/deciders/repwlmod_check.py', 'backward': 'tools/deciders/backward_check.py', 'ctl': 'tools/deciders/ctl_check.py', 'bcps_h': 'tools/deciders/bcps_h_check.py', 'ruleset': 'tools/deciders/ruleset_check.py', 'blockdfa_tag': 'tools/deciders/blockdfa_tag_check.py', 'blockdfa_reg': 'tools/deciders/blockdfa_reg_check.py', 'blockdfa_pds': 'tools/deciders/blockdfa_pds_check.py', 'ind': 'tools/deciders/ind_check.py'}
 
 
 def describe(cert):
     """One-line description of a certificate for notes (what kind, which parameters)."""
     k = cert['kind']
+    if k == 'ind':
+        return 'inductive accelerator: loop rules and round map (%s)' % cert['text'].split('\n')[2]
     if k == 'ngram_cps':
         return 'n-gram closed position set (n=%s, history=%s%s)' % (cert['n'], cert['hist'], ' LRU' if cert['lru'] else '')
     if k == 'block_cps':

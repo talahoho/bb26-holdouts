@@ -1,0 +1,5 @@
+machines 271042
+halt 148
+nonhalt 1066
+cpu_hours 9.2
+machines_killed_or_crashed 0

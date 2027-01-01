@@ -15,7 +15,7 @@ unverified, never reported as Proved), INCONCLUSIVE, HALT_REACHABLE_IN_ABSTRACTI
 import copy, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-import controls, accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset, rwlacc, bdfa, bdfa2, bdfa3, bdfa4, bdfa5, bdfa6
+import controls, accelk, tm, ngram_cps, certcheck, external, checkers, repwl, block_cps, far, macro_ref, bouncer, wfar, repwl3, blockdfa, repwlmod, backward, ctl, bcps_h, ruleset, rwlacc, bdfa, bdfa2, bdfa3, bdfa4, bdfa5, bdfa6, ind
 
 # Cheap fixed machines used as controls (strings are checked by tm.validate when a Case is built).
 RIGHT_MOVER = '1RA1RA1RA1RA1RA1RA_1RA1RA1RA1RA1RA1RA'        # translated cycler: non-halting, every proof method should get it
@@ -653,7 +653,41 @@ class BDFA6(BDFA4):
                 Case('a halter (halts after 3,398,524,063 steps) is not proved', controls.HALTS_3E9, r('b=1 Ln=3 Lm=2 La=4 ev=7 ex=5 rg=26 bag=5 st=100000 S=3000 T=40000'), 'not_prove')]
 
 
-REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK(), RWLAcc(), BDFA(), BDFA2(), BDFA3(), BDFA4(), BDFA5(), BDFA6())}
+class Inductive(_CertDecider):
+    """Loop rules + round map (tools/ind/ind.cpp).  Also certifies halting (d['halts']), which this contract does not call a proof."""
+    name = 'ind'; version = ind.VERSION + '+' + checkers.CHECKERS['ind'].VERSION
+    def run(self, string, **kw):
+        d = ind.decide(string, **kw)
+        if d['result'] == 'PROVED_NONHALT':
+            ok, msg = self.check(string, d['cert'])
+            d['check'] = {'ok': ok, 'msg': msg}
+            if not ok:
+                d['result'] = 'CERTIFICATE_REJECTED'
+        return d
+    def corruptions(self, string, cert):
+        lines = cert['text'].splitlines()
+        def edit(f):
+            return {'kind': 'ind', 'text': '\n'.join(x for x in map(f, lines) if x is not None) + '\n'}
+        def bump_delta(x):
+            if not x.startswith('rule '):
+                return x
+            return ' '.join(':'.join(t.split(':')[:-1] + [str(int(t.split(':')[-1]) + 1)]) if ':v:' in t else t for t in x.split(' '))
+        def bump_image(x):
+            if x.startswith('entry ') and 'HALT' not in x:
+                head, nums = x.rsplit('|', 1)
+                A, C, ymin = nums.split()
+                return '%s| %s %d %s' % (head, A, int(C) + 1, ymin)
+            return x
+        return [('every rule delta raised by one', edit(bump_delta)), ('every map image shifted by one', edit(bump_image)),
+                ('all map entries removed', edit(lambda x: None if x.startswith('entry ') else x)),
+                ('closed-set statement removed', edit(lambda x: None if x.startswith('closed_map') else x))]
+    def selftests(self):
+        return [Case('closed round map is found (1 loop rule)', '1RB3LA4LB1RA5LB0RB_2LA1LA3LA3RB2LB---', {}, 'prove'),
+                Case('a machine halting after 19 rounds is not proved', '1RB3RA---1LA4RB3RB_2LB3RB1LB4LA5LB1LA', {}, 'not_prove'),
+                Case('machine halting at once is not proved', HALT_AT_ONCE, {}, 'not_prove')]
+
+
+REGISTRY = {d.name: d for d in (NGram(), RepWL(), RepWL3(), RepWLMod(), BlockDFA(), Backward(), CTL(), BlockCPSHist(), BlockCPS(), FAR(), Bouncer(), RuleSet(), WFAR(), LigockiCPS(), LigockiCTL(), LigockiMacro(), AccelK(), RWLAcc(), BDFA(), BDFA2(), BDFA3(), BDFA4(), BDFA5(), BDFA6(), Inductive())}
 
 
 def positive(result):

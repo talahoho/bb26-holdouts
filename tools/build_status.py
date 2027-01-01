@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Rebuild data/machine_status_389503.tsv.gz and data/undecided_current.txt.gz from the list, the halter list and the proof lists.
 
-Inputs in data/:  holdouts_389503.txt.gz, halters.txt (machine_id machine_code steps, with header) and every
+Inputs in data/:  holdouts_389503.txt.gz, halters.txt (machine_id machine_code steps, with header), halters_certified.tsv
+(halting certificates without an exact step count) and every
 nonhalting_proved_*.tsv (machine_id, machine_code, stage, checker).  To add results, append to those files (or add a new
 nonhalting_proved_<name>.tsv) and run this.  The reach_log10 and deepest_far_stage columns are carried over from the
 existing table.  A machine that is both a halter and proved non-halting stops the build."""
@@ -10,6 +11,11 @@ import gzip, os, sys, glob, collections
 H = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data')
 codes = [l.strip() for l in gzip.open(H + '/holdouts_389503.txt.gz', 'rt') if l.strip()]
 halt = {l.split()[1]: l.split()[2] for l in open(H + '/halters.txt').read().splitlines()[1:] if l.strip()}
+# halters proved by a checked certificate whose exact step count is not known (columns: see the header)
+for l in open(H + '/halters_certified.tsv').read().splitlines()[1:]:
+    q = l.split('\t')
+    assert codes[int(q[0]) - 1] == q[1] and q[1] not in halt, 'bad row in halters_certified.tsv: ' + l
+    halt[q[1]] = 'certified, final exponent 10^%s' % q[4]
 proved = {}
 for fn in sorted(glob.glob(H + '/nonhalting_proved_*.tsv')):
     for l in open(fn).read().splitlines()[1:]:
